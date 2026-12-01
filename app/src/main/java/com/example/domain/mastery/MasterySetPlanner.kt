@@ -14,33 +14,36 @@ object MasterySetPlanner {
     fun isRpStandard(code: String): Boolean =
         code.startsWith("6.RP") || code.startsWith("7.RP") || code.contains(".RP.")
 
-
     fun minNonPilotSlots(nonPilotCount: Int, slotCount: Int): Int {
         if (nonPilotCount <= 0 || slotCount <= 0) return 0
         return MIN_NON_PILOT_SLOTS.coerceAtMost(nonPilotCount).coerceAtMost(slotCount)
     }
 
     /**
-     * Plans a daily set close to a 60/25/15 active/review/interleaved mix, while
-     * reserving at least 1–2 slots for non-pilot (non-RP) topics when they exist.
+     * Plans a daily set close to a 60/25/15 active/review/interleaved mix.
+     *
+     * [activeCodes] is the sequence-aware pool of standards being introduced or practiced now
+     * (already ordered by the teaching sequence and filtered by prerequisites). [interleaveCodes]
+     * holds standards the learner has already met, used for interleaved items. Due reviews are
+     * never gated by the sequence. At least 1–2 slots go to non-RP standards when the sequence
+     * currently offers them, so other topics stay fresh without skipping ahead.
      */
     fun planDaily(
         slotCount: Int,
         dueReviewCodes: List<String>,
-        unmasteredPilot: List<String>,
-        unmasteredNonPilot: List<String>,
-        allPilot: List<String>,
-        allNonPilot: List<String>,
+        activeCodes: List<String>,
+        interleaveCodes: List<String>,
+        catalogCodes: Set<String>,
         seed: Long
     ): List<MasterySetTarget> {
         val count = slotCount.coerceAtLeast(0)
         if (count == 0) return emptyList()
 
-        val unmastered = unmasteredPilot + unmasteredNonPilot
-        val all = allPilot + allNonPilot
-        if (all.isEmpty()) return emptyList()
+        val everything = (activeCodes + interleaveCodes + dueReviewCodes).distinct()
+        if (everything.isEmpty()) return emptyList()
 
-        val activePool = unmastered.ifEmpty { all }
+        val activePool = activeCodes.ifEmpty { interleaveCodes.ifEmpty { dueReviewCodes } }
+        val interleavePool = (interleaveCodes + activeCodes).distinct().ifEmpty { activePool }
         val plan = PilotDailyMixer.plan(
             slotCount = count,
             dueReviewCodes = dueReviewCodes,
@@ -49,37 +52,30 @@ object MasterySetPlanner {
         )
         val rng = Random(seed xor 0x5F3759DFL)
         val reviews = dueReviewCodes.toMutableList()
-        val activeCycle = activePool.toMutableList()
         var activeIndex = 0
 
         fun mark(kind: PilotSlotKind, code: String) = MasterySetTarget(
             kind = kind,
             standardCode = code,
-            isPilot = allPilot.contains(code)
+            isPilot = catalogCodes.contains(code)
         )
 
         val assigned = plan.slots.map { kind ->
             when (kind) {
                 PilotSlotKind.REVIEW -> {
-                    val code = reviews.removeFirstOrNull()
-                        ?: activeCycle[activeIndex++ % activeCycle.size]
+                    val code = reviews.removeFirstOrNull() ?: activePool[activeIndex++ % activePool.size]
                     mark(kind, code)
                 }
-                PilotSlotKind.ACTIVE -> {
-                    val code = activeCycle[activeIndex++ % activeCycle.size]
-                    mark(kind, code)
-                }
-                PilotSlotKind.INTERLEAVED -> {
-                    val pool = all.ifEmpty { activeCycle }
-                    mark(kind, pool.random(rng))
-                }
+                PilotSlotKind.ACTIVE -> mark(kind, activePool[activeIndex++ % activePool.size])
+                PilotSlotKind.INTERLEAVED -> mark(kind, interleavePool.random(rng))
             }
         }.toMutableList()
 
-        enforceNonPilotQuota(
+        enforceNonRpQuota(
             assigned = assigned,
-            allNonPilot = allNonPilot,
-            preferredNonPilot = unmasteredNonPilot.ifEmpty { allNonPilot },
+            nonRpActive = activePool.filterNot { isRpStandard(it) },
+            nonRpInterleave = interleavePool.filterNot { isRpStandard(it) },
+            catalogCodes = catalogCodes,
             rng = rng
         )
         return assigned
@@ -87,61 +83,50 @@ object MasterySetPlanner {
 
     fun pickProgressionTarget(
         dueReviewCodes: List<String>,
-        unmasteredPilot: List<String>,
-        unmasteredNonPilot: List<String>,
-        allPilot: List<String>,
-        allNonPilot: List<String>,
+        activeCodes: List<String>,
+        interleaveCodes: List<String>,
+        catalogCodes: Set<String>,
         seed: Long
     ): MasterySetTarget? {
-        val all = allPilot + allNonPilot
-        if (all.isEmpty()) return null
         val rng = Random(seed)
-        val unmastered = unmasteredPilot + unmasteredNonPilot
         val code = when {
             dueReviewCodes.isNotEmpty() -> dueReviewCodes[seed.mod(dueReviewCodes.size.toLong()).toInt()]
-            unmastered.isNotEmpty() -> unmastered[seed.mod(unmastered.size.toLong()).toInt()]
-            else -> all.random(rng)
+            activeCodes.isNotEmpty() -> activeCodes[seed.mod(activeCodes.size.toLong()).toInt()]
+            interleaveCodes.isNotEmpty() -> interleaveCodes.random(rng)
+            else -> return null
         }
         val kind = when {
             dueReviewCodes.contains(code) -> PilotSlotKind.REVIEW
-            unmastered.contains(code) -> PilotSlotKind.ACTIVE
+            activeCodes.contains(code) -> PilotSlotKind.ACTIVE
             else -> PilotSlotKind.INTERLEAVED
         }
-        return MasterySetTarget(
-            kind = kind,
-            standardCode = code,
-            isPilot = allPilot.contains(code)
-        )
+        return MasterySetTarget(kind = kind, standardCode = code, isPilot = catalogCodes.contains(code))
     }
 
-    private fun enforceNonPilotQuota(
+    private fun enforceNonRpQuota(
         assigned: MutableList<MasterySetTarget>,
-        allNonPilot: List<String>,
-        preferredNonPilot: List<String>,
+        nonRpActive: List<String>,
+        nonRpInterleave: List<String>,
+        catalogCodes: Set<String>,
         rng: Random
     ) {
-        val min = minNonPilotSlots(allNonPilot.size, assigned.size)
+        val replacements = nonRpActive.ifEmpty { nonRpInterleave }
+        if (replacements.isEmpty()) return
+        val min = minNonPilotSlots((nonRpActive + nonRpInterleave).distinct().size, assigned.size)
         if (min == 0) return
         var count = assigned.count { !isRpStandard(it.standardCode) }
         if (count >= min) return
-        val replacements = preferredNonPilot.ifEmpty { allNonPilot }.ifEmpty { return }
         val shuffled = replacements.shuffled(rng)
         val candidateIndices = assigned.indices
-            .filter { isRpStandard(assigned[it].standardCode) }
-            .sortedBy { index ->
-                when (assigned[index].kind) {
-                    PilotSlotKind.INTERLEAVED -> 0
-                    PilotSlotKind.ACTIVE -> 1
-                    PilotSlotKind.REVIEW -> 2
-                }
-            }
+            .filter { isRpStandard(assigned[it].standardCode) && assigned[it].kind != PilotSlotKind.REVIEW }
+            .sortedBy { index -> if (assigned[index].kind == PilotSlotKind.INTERLEAVED) 0 else 1 }
         var i = 0
         for (idx in candidateIndices) {
             if (count >= min) break
             val replacement = shuffled[i % shuffled.size]
             assigned[idx] = assigned[idx].copy(
                 standardCode = replacement,
-                isPilot = replacement.count { it == '.' } >= 2
+                isPilot = catalogCodes.contains(replacement)
             )
             i += 1
             count += 1

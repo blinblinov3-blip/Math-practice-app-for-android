@@ -19,7 +19,9 @@
       "officialExamples": [
         "Create a story context for (2/3) ÷ (3/4) and use a visual fraction model to show the quotient; use the relationship between multiplication and division to explain that (2/3) ÷ (3/4) = 8/9 because 3/4 of 8/9 is 2/3. (In general, (a/b) ÷ (c/d) = ad/bc.) How much chocolate will each person get if 3 people share 1/2 lb of chocolate equally? How many 3/4-cup servings are in 2/3 of a cup of yogurt? How wide is a rectangular strip of land with length 3/4 mi and area 1/2 square mi?"
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "6.RP.A.2"
+      ],
       "subSkills": [
         {
           "id": "6.NS.A.1.interpret-quotient",
@@ -111,7 +113,10 @@
             "realWorldApplication": "A hiking loop is 3/4 mile, marked every 1/4 mile. You pass 3 markers for a full loop."
           }
         }
-      ]
+      ],
+      "teachingOrder": 8,
+      "unit": 4,
+      "unitTitle": "Dividing Fractions"
     },
     {
       "code": "6.NS.B.2",
@@ -182,7 +187,10 @@
             "realWorldApplication": "A team of 43 cannot leave 3 people behind — the remainder means one more vehicle."
           }
         }
-      ]
+      ],
+      "teachingOrder": 9,
+      "unit": 5,
+      "unitTitle": "Decimals, Factors & Multiples"
     },
     {
       "code": "6.NS.B.3",
@@ -191,7 +199,9 @@
       "clusterTitle": "Compute fluently with multi-digit numbers and find common factors and multiples.",
       "officialWording": "Fluently add, subtract, multiply, and divide multi-digit decimals using the standard algorithm for each operation.",
       "officialExamples": [],
-      "prerequisites": [],
+      "prerequisites": [
+        "6.NS.B.2"
+      ],
       "subSkills": [
         {
           "id": "6.NS.B.3.decimal-add-sub",
@@ -283,7 +293,10 @@
             "realWorldApplication": "A 3.6 km trail marked every 0.4 km has 9 segments."
           }
         }
-      ]
+      ],
+      "teachingOrder": 10,
+      "unit": 5,
+      "unitTitle": "Decimals, Factors & Multiples"
     },
     {
       "code": "6.NS.B.4",
@@ -294,7 +307,9 @@
       "officialExamples": [
         "Express 36 + 8 as 4 (9 + 2)."
       ],
-      "prerequisites": [],
+      "prerequisites": [
+        "6.NS.B.2"
+      ],
       "subSkills": [
         {
           "id": "6.NS.B.4.gcf",
@@ -386,7 +401,10 @@
             "realWorldApplication": "42 apples and 18 oranges can be packed as 6 boxes of (7 apples + 3 oranges)."
           }
         }
-      ]
+      ],
+      "teachingOrder": 11,
+      "unit": 5,
+      "unitTitle": "Decimals, Factors & Multiples"
     },
     {
       "code": "6.NS.C.5",
@@ -457,7 +475,10 @@
             "realWorldApplication": "Penalty cards that subtract points only make sense if everyone agrees that 0 is the starting line."
           }
         }
-      ]
+      ],
+      "teachingOrder": 21,
+      "unit": 7,
+      "unitTitle": "Negative Numbers & the Coordinate Plane"
     },
     {
       "code": "6.NS.C.6",
@@ -467,7 +488,8 @@
       "officialWording": "Understand a rational number as a point on the number line. Extend number line diagrams and coordinate axes familiar from previous grades to represent points on the line and in the plane with negative number coordinates.",
       "officialExamples": [],
       "prerequisites": [
-        "6.NS.C.5"
+        "6.NS.C.5",
+        "6.NS.B.3"
       ],
       "subSkills": [
         {
@@ -563,7 +585,10 @@
           },
           "officialWording": "Find and position integers and other rational numbers on a horizontal or vertical number line diagram; find and position pairs of integers and other rational numbers on a coordinate plane."
         }
-      ]
+      ],
+      "teachingOrder": 22,
+      "unit": 7,
+      "unitTitle": "Negative Numbers & the Coordinate Plane"
     },
     {
       "code": "6.NS.C.7",
@@ -700,7 +725,10 @@
           },
           "officialWording": "Distinguish comparisons of absolute value from statements about order."
         }
-      ]
+      ],
+      "teachingOrder": 23,
+      "unit": 7,
+      "unitTitle": "Negative Numbers & the Coordinate Plane"
     },
     {
       "code": "6.NS.C.8",
@@ -710,7 +738,8 @@
       "officialWording": "Solve real-world and mathematical problems by graphing points in all four quadrants of the coordinate plane. Include use of coordinates and absolute value to find distances between points with the same first coordinate or the same second coordinate.",
       "officialExamples": [],
       "prerequisites": [
-        "6.NS.C.6"
+        "6.NS.C.6",
+        "6.NS.C.7"
       ],
       "subSkills": [
         {
@@ -773,7 +802,10 @@
             "realWorldApplication": "A north-south walking path from y = 5 to y = −1 on the same street is 6 blocks long."
           }
         }
-      ]
+      ],
+      "teachingOrder": 24,
+      "unit": 7,
+      "unitTitle": "Negative Numbers & the Coordinate Plane"
     },
     {
       "code": "6.EE.A.1",
@@ -844,7 +876,10 @@
             "realWorldApplication": "A score of 2 times a 5-point bonus squared, plus 1 extra point, is 2 × 5² + 1 = 51."
           }
         }
-      ]
+      ],
+      "teachingOrder": 12,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.A.2",
@@ -854,7 +889,8 @@
       "officialWording": "Write, read, and evaluate expressions in which letters stand for numbers.",
       "officialExamples": [],
       "prerequisites": [
-        "6.EE.A.1"
+        "6.EE.A.1",
+        "6.NS.B.3"
       ],
       "subSkills": [
         {
@@ -950,7 +986,10 @@
           },
           "officialWording": "Evaluate expressions at specific values of their variables. Include expressions that arise from formulas used in real-world problems. Perform arithmetic operations, including those involving whole-number exponents, in the conventional order when there are no parentheses to specify a particular order (Order of Operations)."
         }
-      ]
+      ],
+      "teachingOrder": 13,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.A.3",
@@ -962,7 +1001,8 @@
         "Apply the distributive property to the expression 3 (2 + x) to produce the equivalent expression 6 + 3x; apply the distributive property to the expression 24x + 18y to produce the equivalent expression 6 (4x + 3y); apply properties of operations to y + y + y to produce the equivalent expression 3y."
       ],
       "prerequisites": [
-        "6.EE.A.2"
+        "6.EE.A.2",
+        "6.NS.B.4"
       ],
       "subSkills": [
         {
@@ -1025,7 +1065,10 @@
             "realWorldApplication": "Three equal piles of y cards each can be described as one pile of 3y cards."
           }
         }
-      ]
+      ],
+      "teachingOrder": 14,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.A.4",
@@ -1100,7 +1143,10 @@
             "realWorldApplication": "A 'triple the tickets' deal is not the same as 'tickets plus three,' which you can see by trying 0 tickets."
           }
         }
-      ]
+      ],
+      "teachingOrder": 15,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.B.5",
@@ -1173,7 +1219,10 @@
             "realWorldApplication": "If a ride allows heights strictly under 5 feet and the measured heights are 1, 3, 5, and 7 feet, only 1 and 3 may board."
           }
         }
-      ]
+      ],
+      "teachingOrder": 16,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.B.6",
@@ -1246,7 +1295,10 @@
             "realWorldApplication": "An online cart that multiplies $8 by the quantity and then subtracts one coupon is using 8b − 3."
           }
         }
-      ]
+      ],
+      "teachingOrder": 17,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.B.7",
@@ -1257,7 +1309,9 @@
       "officialExamples": [],
       "prerequisites": [
         "6.EE.B.5",
-        "6.EE.B.6"
+        "6.EE.B.6",
+        "6.NS.B.3",
+        "6.NS.A.1"
       ],
       "subSkills": [
         {
@@ -1320,7 +1374,10 @@
             "realWorldApplication": "A 10 kg grocery run split into 4 equal bags is 2.5 kg each."
           }
         }
-      ]
+      ],
+      "teachingOrder": 18,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.B.8",
@@ -1393,7 +1450,10 @@
             "realWorldApplication": "A 'below 2 kg' shipping limit is an arrow of allowed weights to the left of 2 on a scale."
           }
         }
-      ]
+      ],
+      "teachingOrder": 19,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.EE.C.9",
@@ -1499,9 +1559,15 @@
             },
             "realWorldApplication": "A 20 km/h ride recorded at 3 hours should show 60 km on both the trip log and the distance-time graph.",
             "visualType": "LINEAR_SLOPE"
-          }
+          },
+          "requires": [
+            "6.G.A.3"
+          ]
         }
-      ]
+      ],
+      "teachingOrder": 20,
+      "unit": 6,
+      "unitTitle": "Expressions & Equations"
     },
     {
       "code": "6.G.A.1",
@@ -1602,7 +1668,10 @@
             "realWorldApplication": "A parallelogram-shaped garden bed 9 m along the walk and 4 m high covers 36 m² of soil."
           }
         }
-      ]
+      ],
+      "teachingOrder": 1,
+      "unit": 1,
+      "unitTitle": "Area & Surface Area"
     },
     {
       "code": "6.G.A.2",
@@ -1612,7 +1681,7 @@
       "officialWording": "Find the volume of a right rectangular prism with fractional edge lengths by packing it with unit cubes of the appropriate unit fraction edge lengths, and show that the volume is the same as would be found by multiplying the edge lengths of the prism. Apply the formulas V = l w h and V = b h to find volumes of right rectangular prisms with fractional edge lengths in the context of solving real-world and mathematical problems.",
       "officialExamples": [],
       "prerequisites": [
-        "6.NS.A.1"
+        "6.G.A.1"
       ],
       "subSkills": [
         {
@@ -1673,9 +1742,15 @@
               "conclusion": "The volume is 4 in³."
             },
             "realWorldApplication": "A 3/2 by 2 by 4/3 inch parts box holds 4 cubic inches of packing foam."
-          }
+          },
+          "requires": [
+            "6.NS.A.1"
+          ]
         }
-      ]
+      ],
+      "teachingOrder": 4,
+      "unit": 1,
+      "unitTitle": "Area & Surface Area"
     },
     {
       "code": "6.G.A.3",
@@ -1685,7 +1760,7 @@
       "officialWording": "Draw polygons in the coordinate plane given coordinates for the vertices; use coordinates to find the length of a side joining points with the same first coordinate or the same second coordinate. Apply these techniques in the context of solving real-world and mathematical problems.",
       "officialExamples": [],
       "prerequisites": [
-        "6.NS.C.8"
+        "6.G.A.1"
       ],
       "subSkills": [
         {
@@ -1746,9 +1821,15 @@
               "conclusion": "Each vertical side is 5 units long."
             },
             "realWorldApplication": "A rectangular lot with those corners has north-south fences 5 units long."
-          }
+          },
+          "requires": [
+            "6.NS.C.8"
+          ]
         }
-      ]
+      ],
+      "teachingOrder": 3,
+      "unit": 1,
+      "unitTitle": "Area & Surface Area"
     },
     {
       "code": "6.G.A.4",
@@ -1821,7 +1902,10 @@
             "realWorldApplication": "A 3 cm cube gift needs 54 cm² of wrapping paper to cover every face."
           }
         }
-      ]
+      ],
+      "teachingOrder": 2,
+      "unit": 1,
+      "unitTitle": "Area & Surface Area"
     },
     {
       "code": "6.SP.A.1",
@@ -1894,7 +1978,10 @@
             "realWorldApplication": "A class reading log almost never shows the same number of books for every student."
           }
         }
-      ]
+      ],
+      "teachingOrder": 25,
+      "unit": 8,
+      "unitTitle": "Statistics"
     },
     {
       "code": "6.SP.A.2",
@@ -1967,7 +2054,10 @@
             "realWorldApplication": "A week of weather with six mild days and one heat spike should be described that way, not as if every day were 29°C."
           }
         }
-      ]
+      ],
+      "teachingOrder": 26,
+      "unit": 8,
+      "unitTitle": "Statistics"
     },
     {
       "code": "6.SP.A.3",
@@ -1977,7 +2067,8 @@
       "officialWording": "Recognize that a measure of center for a numerical data set summarizes all of its values with a single number, while a measure of variation describes how its values vary with a single number.",
       "officialExamples": [],
       "prerequisites": [
-        "6.SP.A.2"
+        "6.SP.A.2",
+        "6.NS.B.3"
       ],
       "subSkills": [
         {
@@ -2040,7 +2131,10 @@
             "realWorldApplication": "Two teams with the same average can still feel very different if one is consistent and the other is streaky."
           }
         }
-      ]
+      ],
+      "teachingOrder": 27,
+      "unit": 8,
+      "unitTitle": "Statistics"
     },
     {
       "code": "6.SP.B.4",
@@ -2143,7 +2237,10 @@
             "realWorldApplication": "A coach comparing two teams can put two box plots on the same scale and see center and spread at once."
           }
         }
-      ]
+      ],
+      "teachingOrder": 28,
+      "unit": 8,
+      "unitTitle": "Statistics"
     },
     {
       "code": "6.SP.B.5",
@@ -2154,7 +2251,8 @@
       "officialExamples": [],
       "prerequisites": [
         "6.SP.A.3",
-        "6.SP.B.4"
+        "6.SP.B.4",
+        "6.NS.B.3"
       ],
       "subSkills": [
         {
@@ -2281,7 +2379,10 @@
           },
           "officialWording": "Relating the choice of measures of center and variability to the shape of the data distribution and the context in which the data were gathered."
         }
-      ]
+      ],
+      "teachingOrder": 29,
+      "unit": 8,
+      "unitTitle": "Statistics"
     }
   ]
 }

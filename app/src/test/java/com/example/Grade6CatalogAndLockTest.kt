@@ -66,7 +66,7 @@ class Grade6CatalogAndLockTest {
         val grade6 = catalog.standards.filter { it.grade == 6 }.map { it.code }
         assertEquals(expectedGrade6Codes.toSet(), grade6.toSet())
         assertEquals(expectedGrade6Codes, expectedGrade6Codes.filter { it in catalog.standardsByCode })
-        assertEquals(expectedGrade6Codes, repository.masteryRepository.requiredCodesForTier(1))
+        assertEquals(expectedGrade6Codes.toSet(), repository.masteryRepository.requiredCodesForTier(1).toSet())
         catalog.standards.filter { it.grade == 6 }.forEach { standard ->
             assertTrue("${standard.code} should have 2–5 sub-skills", standard.subSkills.size in 2..5)
             assertTrue(standard.officialWording.isNotBlank())
@@ -158,7 +158,7 @@ class Grade6CatalogAndLockTest {
     fun grade7UnlocksOnlyWhenEveryGrade6StandardIsMasteredAndMostlyRetained() = runBlocking {
         repository.masteryRepository.ensureSeeded()
         val codes = repository.masteryRepository.requiredCodesForTier(1)
-        assertEquals(expectedGrade6Codes, codes)
+        assertEquals(expectedGrade6Codes.toSet(), codes.toSet())
         val retainedNeeded = kotlin.math.ceil(codes.size * 0.80).toInt()
 
         codes.forEach { code ->

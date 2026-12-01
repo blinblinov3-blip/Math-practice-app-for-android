@@ -30,10 +30,9 @@ object MasteryTargetedProblems {
         val plan = MasterySetPlanner.planDaily(
             slotCount = slotCount,
             dueReviewCodes = pools.dueReviewCodes,
-            unmasteredPilot = pools.unmasteredPilot,
-            unmasteredNonPilot = pools.unmasteredNonPilot,
-            allPilot = pools.allPilot,
-            allNonPilot = pools.allNonPilot,
+            activeCodes = pools.activeCodes,
+            interleaveCodes = pools.interleaveCodes,
+            catalogCodes = pools.catalogCodes,
             seed = seed
         )
         val rng = Random(seed * 1009L + 13L)
@@ -62,10 +61,9 @@ object MasteryTargetedProblems {
         val pools = pools(tier, lesson, curriculum, masteryProgress, nonPilotProgress, todayEpochDay)
         val target = MasterySetPlanner.pickProgressionTarget(
             dueReviewCodes = pools.dueReviewCodes,
-            unmasteredPilot = pools.unmasteredPilot,
-            unmasteredNonPilot = pools.unmasteredNonPilot,
-            allPilot = pools.allPilot,
-            allNonPilot = pools.allNonPilot,
+            activeCodes = pools.activeCodes,
+            interleaveCodes = pools.interleaveCodes,
+            catalogCodes = pools.catalogCodes,
             seed = seed
         ) ?: return null
         return problemFor(
@@ -99,11 +97,12 @@ object MasteryTargetedProblems {
     }
 
     internal data class StandardPools(
-        val allPilot: List<String>,
-        val allNonPilot: List<String>,
+        val catalogCodes: Set<String>,
         val dueReviewCodes: List<String>,
-        val unmasteredPilot: List<String>,
-        val unmasteredNonPilot: List<String>
+        /** Sequence-aware standards to introduce/practice now, in teaching order. */
+        val activeCodes: List<String>,
+        /** Standards the learner has already met (for interleaved items). */
+        val interleaveCodes: List<String>
     )
 
     internal fun pools(
@@ -119,34 +118,30 @@ object MasteryTargetedProblems {
             MathTier.GRADE_7_CCSSM -> 7
             else -> null
         }
-        val catalogCodes = if (grade != null) {
-            curriculum.standardsForGrade(grade).map { it.code }
-        } else {
-            emptyList()
-        }
-        val allPilot = catalogCodes
+        val catalog = if (grade != null) curriculum.standardsForGrade(grade) else emptyList()
+        val catalogCodes = catalog.map { it.code }
         val leftoverTopics = lesson.standardTopics
             .map { it.code }
             .filterNot { topicCode -> isCoveredByPilot(topicCode, catalogCodes) }
-        val allNonPilot = catalogCodes.filterNot { MasterySetPlanner.isRpStandard(it) } + leftoverTopics
+        // Reviews are never gated by the teaching sequence.
         val dueReviewCodes = MasteryEngine.dueReviews(
-            allPilot.map { code -> masteryProgress[code] ?: StandardMasteryProgress(code) },
+            catalogCodes.map { code -> masteryProgress[code] ?: StandardMasteryProgress(code) },
             todayEpochDay
         ).map { it.standardCode }
-        val unmasteredPilot = allPilot.filter { code ->
-            val stage = masteryProgress[code]?.stage ?: MasteryStage.NOT_STARTED
-            !stage.isAtLeast(MasteryStage.MASTERED)
-        }
-        val unmasteredNonPilot = allNonPilot.filter { code ->
+        val activeCatalog = MasterySequence.activeStandards(catalog, masteryProgress).map { it.code }
+        val unmasteredLeftover = leftoverTopics.filter { code ->
             val row = nonPilotProgress[code]
             row == null || (!row.isCompleted && row.masteryCount < 3)
         }
+        val introduced = catalog.sortedBy { it.teachingOrder }.map { it.code }.filter { code ->
+            (masteryProgress[code]?.stage ?: MasteryStage.NOT_STARTED) != MasteryStage.NOT_STARTED ||
+                MasterySequence.hasBegunPractice(code, masteryProgress)
+        }
         return StandardPools(
-            allPilot = allPilot,
-            allNonPilot = allNonPilot,
+            catalogCodes = catalogCodes.toSet(),
             dueReviewCodes = dueReviewCodes,
-            unmasteredPilot = unmasteredPilot,
-            unmasteredNonPilot = unmasteredNonPilot
+            activeCodes = activeCatalog + unmasteredLeftover,
+            interleaveCodes = (introduced + leftoverTopics).distinct()
         )
     }
 
@@ -169,7 +164,8 @@ object MasteryTargetedProblems {
                 curriculum = curriculum,
                 progress = masteryProgress[target.standardCode],
                 rng = rng,
-                id = id
+                id = id,
+                allProgress = masteryProgress
             )
         } else {
             generateNonPilotProblem(
@@ -188,7 +184,8 @@ object MasteryTargetedProblems {
         curriculum: MasteryCurriculum,
         progress: StandardMasteryProgress?,
         rng: Random,
-        id: String
+        id: String,
+        allProgress: Map<String, StandardMasteryProgress> = emptyMap()
     ): MathProblem {
         val standard = curriculum.standardsByCode.getValue(code)
         val stage = progress?.stage ?: MasteryStage.NOT_STARTED
@@ -205,13 +202,21 @@ object MasteryTargetedProblems {
             stage.isAtLeast(MasteryStage.LEARNED) -> MasteryItemKind.PRACTICE
             else -> MasteryItemKind.GUIDED
         }
+        // Mastered/retained standards have passed every sub-skill, so reviews may use any of them.
+        val reviewing = resolvedKind == MasteryItemKind.REVIEW &&
+            (stage == MasteryStage.MASTERED || stage == MasteryStage.RETAINED)
+        val openSkills = if (reviewing) {
+            standard.subSkills
+        } else {
+            MasterySequence.unlockedSubSkills(standard, allProgress).ifEmpty { standard.subSkills }
+        }
         val skill = when {
             resolvedKind == MasteryItemKind.MIXED_CHECK -> {
-                standard.subSkills.firstOrNull { item ->
+                openSkills.firstOrNull { item ->
                     progress?.subSkillProgress?.get(item.id)?.mixedCheckPassed != true
-                } ?: standard.subSkills.random(rng)
+                } ?: openSkills.random(rng)
             }
-            else -> standard.subSkills.random(rng)
+            else -> openSkills.random(rng)
         }
         val difficulty = when (resolvedKind) {
             MasteryItemKind.GUIDED -> MasteryDifficulty.BASIC

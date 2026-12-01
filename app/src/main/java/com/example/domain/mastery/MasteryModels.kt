@@ -98,7 +98,9 @@ data class MasterySubSkill(
     val description: String,
     val sortOrder: Int,
     val officialWording: String? = null,
-    val lesson: SubSkillLesson
+    val lesson: SubSkillLesson,
+    /** Standard codes that must reach [MasterySequence.READY_STAGE] before this sub-skill is practiced. */
+    val requiresStandards: List<String> = emptyList()
 )
 
 data class MasteryStandard(
@@ -110,7 +112,11 @@ data class MasteryStandard(
     val officialExamples: List<String>,
     val officialFootnote: String? = null,
     val prerequisites: List<String>,
-    val subSkills: List<MasterySubSkill>
+    val subSkills: List<MasterySubSkill>,
+    /** Position in the Grade 6 teaching sequence (lower comes first); 0 means unspecified. */
+    val teachingOrder: Int = 0,
+    val unit: Int = 0,
+    val unitTitle: String = ""
 ) {
     val tier: MathTier
         get() = if (grade <= 6) MathTier.GRADE_6_CCSSM else MathTier.GRADE_7_CCSSM

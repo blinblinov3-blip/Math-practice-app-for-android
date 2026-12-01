@@ -4,64 +4,79 @@ import com.example.domain.mastery.MasterySetPlanner
 import com.example.domain.mastery.PilotDailyMixer
 import com.example.domain.mastery.PilotSlotKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MasterySetPlannerTest {
 
-    private val pilot = listOf("6.RP.A.1", "6.RP.A.2", "6.RP.A.3")
-    private val nonPilot = listOf("6.NS", "6.EE", "6.G", "6.SP")
+    private val catalog = setOf("6.G.A.1", "6.G.A.4", "6.RP.A.1", "6.RP.A.2", "6.NS.B.2")
 
     @Test
     fun sixSlotMixStaysNearSixtyTwentyFiveFifteen() {
+        val active = listOf("6.G.A.1", "6.RP.A.1", "6.NS.B.2")
         val plan = MasterySetPlanner.planDaily(
             slotCount = 6,
-            dueReviewCodes = listOf("6.RP.A.1"),
-            unmasteredPilot = listOf("6.RP.A.2", "6.RP.A.3"),
-            unmasteredNonPilot = nonPilot,
-            allPilot = pilot,
-            allNonPilot = nonPilot,
+            dueReviewCodes = listOf("6.RP.A.2"),
+            activeCodes = active,
+            interleaveCodes = listOf("6.RP.A.2") + active,
+            catalogCodes = catalog,
+            seed = 42L
+        )
+        val expected = PilotDailyMixer.plan(
+            slotCount = 6,
+            dueReviewCodes = listOf("6.RP.A.2"),
+            activeStandardCodes = active,
             seed = 42L
         )
         val kinds = plan.map { it.kind }
-        val expected = PilotDailyMixer.plan(
-            slotCount = 6,
-            dueReviewCodes = listOf("6.RP.A.1"),
-            activeStandardCodes = listOf("6.RP.A.2", "6.RP.A.3") + nonPilot,
-            seed = 42L
-        )
         assertEquals(6, plan.size)
         assertEquals(expected.reviewCount, kinds.count { it == PilotSlotKind.REVIEW })
-        assertTrue(plan.count { !MasterySetPlanner.isRpStandard(it.standardCode) } >= MasterySetPlanner.minNonPilotSlots(nonPilot.size, 6))
+        assertEquals(expected.interleavedCount, kinds.count { it == PilotSlotKind.INTERLEAVED })
+        assertTrue(plan.count { !MasterySetPlanner.isRpStandard(it.standardCode) } >= 2)
     }
 
     @Test
-    fun gradeSixDailyMixKeepsAtLeastTwoNonRpSlots() {
-        val seeds = listOf(1L, 7L, 17L, 42L, 99L, 20410L, 99991L)
-        seeds.forEach { seed ->
+    fun nonRpQuotaNeverPullsStandardsOutsideTheSequencePool() {
+        val active = listOf("6.G.A.1", "6.RP.A.1")
+        val interleave = active
+        listOf(1L, 7L, 17L, 42L, 99L, 20410L, 99991L).forEach { seed ->
             val plan = MasterySetPlanner.planDaily(
                 slotCount = 6,
-                dueReviewCodes = listOf("6.RP.A.1", "6.RP.A.2"),
-                unmasteredPilot = listOf("6.RP.A.3"),
-                unmasteredNonPilot = nonPilot,
-                allPilot = pilot,
-                allNonPilot = nonPilot,
+                dueReviewCodes = emptyList(),
+                activeCodes = active,
+                interleaveCodes = interleave,
+                catalogCodes = catalog,
                 seed = seed
             )
-            val nonRp = plan.count { !MasterySetPlanner.isRpStandard(it.standardCode) }
-            assertTrue("seed $seed only reserved $nonRp non-RP slots: $plan", nonRp >= 2)
-            assertTrue(plan.all { it.standardCode in (pilot + nonPilot) })
+            assertTrue("seed $seed escaped the pool: $plan", plan.all { it.standardCode in active })
+            assertTrue(plan.any { it.standardCode == "6.G.A.1" })
         }
     }
 
     @Test
-    fun progressionPrefersDueReviewsThenUnmastered() {
+    fun activeSlotsIntroduceStandardsInPoolOrder() {
+        val active = listOf("6.G.A.1", "6.G.A.4", "6.RP.A.1")
+        val plan = MasterySetPlanner.planDaily(
+            slotCount = 6,
+            dueReviewCodes = emptyList(),
+            activeCodes = active,
+            interleaveCodes = active,
+            catalogCodes = catalog,
+            seed = 3L
+        )
+        val activeSlots = plan.filter { it.kind == PilotSlotKind.ACTIVE }.map { it.standardCode }
+        // The cycle starts at the first standard in the pool, so earlier standards are never skipped.
+        assertEquals("6.G.A.1", activeSlots.first())
+    }
+
+    @Test
+    fun progressionPrefersDueReviewsThenActivePool() {
         val review = MasterySetPlanner.pickProgressionTarget(
             dueReviewCodes = listOf("6.RP.A.1"),
-            unmasteredPilot = listOf("6.RP.A.2"),
-            unmasteredNonPilot = listOf("6.NS"),
-            allPilot = pilot,
-            allNonPilot = nonPilot,
+            activeCodes = listOf("6.G.A.1"),
+            interleaveCodes = listOf("6.G.A.1", "6.RP.A.1"),
+            catalogCodes = catalog,
             seed = 5L
         )!!
         assertEquals("6.RP.A.1", review.standardCode)
@@ -69,13 +84,13 @@ class MasterySetPlannerTest {
 
         val active = MasterySetPlanner.pickProgressionTarget(
             dueReviewCodes = emptyList(),
-            unmasteredPilot = listOf("6.RP.A.2"),
-            unmasteredNonPilot = emptyList(),
-            allPilot = pilot,
-            allNonPilot = nonPilot,
+            activeCodes = listOf("6.G.A.1"),
+            interleaveCodes = listOf("6.G.A.1", "6.RP.A.1"),
+            catalogCodes = catalog,
             seed = 5L
         )!!
-        assertEquals("6.RP.A.2", active.standardCode)
+        assertEquals("6.G.A.1", active.standardCode)
         assertEquals(PilotSlotKind.ACTIVE, active.kind)
+        assertNotNull(active)
     }
 }

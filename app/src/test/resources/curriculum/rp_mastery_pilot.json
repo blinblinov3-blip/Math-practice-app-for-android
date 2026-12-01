@@ -120,7 +120,10 @@
             "visualType": "LINEAR_SLOPE"
           }
         }
-      ]
+      ],
+      "teachingOrder": 5,
+      "unit": 2,
+      "unitTitle": "Ratios & Equivalent Ratios"
     },
     {
       "code": "6.RP.A.2",
@@ -234,7 +237,10 @@
           }
         }
       ],
-      "officialFootnote": "Expectations for unit rates in this grade are limited to non-complex fractions."
+      "officialFootnote": "Expectations for unit rates in this grade are limited to non-complex fractions.",
+      "teachingOrder": 6,
+      "unit": 2,
+      "unitTitle": "Ratios & Equivalent Ratios"
     },
     {
       "code": "6.RP.A.3",
@@ -347,7 +353,10 @@
             },
             "realWorldApplication": "You got 18 questions right, and that is 75% of the quiz. The whole quiz has 18 ÷ 0.75 = 24 questions. Thinking “18 is 75 out of every 100” leads to the same whole.",
             "visualType": "LINEAR_SLOPE"
-          }
+          },
+          "requires": [
+            "6.NS.B.3"
+          ]
         },
         {
           "id": "6.RP.A.3d.convert-units",
@@ -381,9 +390,16 @@
             },
             "realWorldApplication": "A 500-meter school race is easier to picture in kilometers: 500 m × (1 km / 1000 m) = 0.5 km. Flipping the fraction would incorrectly turn 500 meters into 500,000 kilometers.",
             "visualType": "LINEAR_SLOPE"
-          }
+          },
+          "requires": [
+            "6.NS.B.3",
+            "6.NS.A.1"
+          ]
         }
-      ]
+      ],
+      "teachingOrder": 7,
+      "unit": 3,
+      "unitTitle": "Unit Rates & Percents"
     },
     {
       "code": "7.RP.A.1",
@@ -495,7 +511,10 @@
             "visualType": "LINEAR_SLOPE"
           }
         }
-      ]
+      ],
+      "teachingOrder": 101,
+      "unit": 9,
+      "unitTitle": "Grade 7: Proportional Relationships"
     },
     {
       "code": "7.RP.A.2",
@@ -640,7 +659,10 @@
             "visualType": "LINEAR_SLOPE"
           }
         }
-      ]
+      ],
+      "teachingOrder": 102,
+      "unit": 9,
+      "unitTitle": "Grade 7: Proportional Relationships"
     },
     {
       "code": "7.RP.A.3",
@@ -784,7 +806,10 @@
             "visualType": "LINEAR_SLOPE"
           }
         }
-      ]
+      ],
+      "teachingOrder": 103,
+      "unit": 9,
+      "unitTitle": "Grade 7: Proportional Relationships"
     }
   ],
   "lessonVoice": "student-v1"

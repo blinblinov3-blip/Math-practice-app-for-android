@@ -93,7 +93,7 @@ class MasteryRepository(
                 officialWording = standard.officialWording,
                 officialExamplesJson = JSONArray(standard.officialExamples).toString(),
                 officialFootnote = standard.officialFootnote,
-                sortOrder = index
+                sortOrder = if (standard.teachingOrder > 0) standard.teachingOrder else index
             )
         }
         val subSkillEntities = catalog.standards.flatMap { standard ->

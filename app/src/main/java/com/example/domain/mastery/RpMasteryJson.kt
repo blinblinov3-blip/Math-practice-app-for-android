@@ -22,7 +22,7 @@ object RpMasteryJson {
                     if (seen.add(standard.code)) add(standard)
                 }
             }
-        }
+        }.sortedBy { if (it.teachingOrder > 0) it.teachingOrder else Int.MAX_VALUE }
         return primary.copy(
             pilotId = "grade-6-ccssm-with-rp-pilot",
             standards = standards
@@ -83,7 +83,10 @@ object RpMasteryJson {
             officialExamples = stringList(obj.optJSONArray("officialExamples")),
             officialFootnote = obj.optString("officialFootnote").takeIf { it.isNotBlank() },
             prerequisites = stringList(obj.optJSONArray("prerequisites")),
-            subSkills = subSkills
+            subSkills = subSkills,
+            teachingOrder = obj.optInt("teachingOrder", 0),
+            unit = obj.optInt("unit", 0),
+            unitTitle = obj.optString("unitTitle")
         )
     }
 
@@ -111,7 +114,8 @@ object RpMasteryJson {
                 workedExample = parseWorkedExample(lessonObj),
                 realWorldApplication = lessonObj.optString("realWorldApplication"),
                 visualTypeName = lessonObj.optString("visualType").takeIf { it.isNotBlank() }
-            )
+            ),
+            requiresStandards = stringList(obj.optJSONArray("requires"))
         )
     }
 

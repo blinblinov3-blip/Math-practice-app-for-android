@@ -498,9 +498,13 @@ fun CurriculumScreen(
                             val catalogForTier = uiState.allPilotStandards.filter { it.grade == if (tier.level == 1) 6 else if (tier.level == 2) 7 else -1 }
                             if (catalogForTier.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(12.dp))
-                                catalogForTier.groupBy { it.clusterTitle.ifBlank { it.clusterCode } }.forEach { (clusterTitle, standards) ->
+                                catalogForTier
+                                    .sortedBy { it.teachingOrder }
+                                    .groupBy { it.unit to it.unitTitle.ifBlank { it.clusterTitle.ifBlank { it.clusterCode } } }
+                                    .forEach { (unitKey, standards) ->
+                                    val unitHeading = if (unitKey.first in 1..8) "Unit ${unitKey.first} · ${unitKey.second}" else unitKey.second
                                     PilotStandardsSection(
-                                        title = clusterTitle,
+                                        title = unitHeading,
                                         standards = standards,
                                         progressByCode = uiState.masteryProgressByCode,
                                         onOpenStandard = if (isTierLocked) { _ -> } else onOpenPilotStandard,
