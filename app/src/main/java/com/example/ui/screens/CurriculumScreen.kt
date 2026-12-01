@@ -60,6 +60,8 @@ import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.PilotStandardsSection
 import com.example.domain.mastery.MasterySequence
+import com.example.domain.mastery.LessonPlanner
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PilotTierAdvanceCard
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalAxiomColors
@@ -76,9 +78,17 @@ fun CurriculumScreen(
     onOpenPilotStandard: (String) -> Unit = {},
     onOpenSubSkill: (String) -> Unit = {},
     onOpenStandard: (String) -> Unit = {},
+    /** Sub-skill ids (or standard codes) behind today's unfinished problems whose lesson is unread. */
+    todayNeeds: List<String> = emptyList(),
+    /** Recent understanding-item results per standard. */
+    ruleResults: Map<String, LessonPlanner.RuleResults> = emptyMap(),
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
+    // "Not now" skips, oldest first; they go to the back of the line (kept for this app session).
+    val notNow = rememberSaveable(saver = androidx.compose.runtime.saveable.listSaver<androidx.compose.runtime.snapshots.SnapshotStateList<String>, String>(
+        save = { it.toList() }, restore = { androidx.compose.runtime.mutableStateListOf<String>().apply { addAll(it) } }
+    )) { androidx.compose.runtime.mutableStateListOf<String>() }
     val track = uiState.highSchoolTrack
     var expandedChecklistTiers by remember { mutableStateOf(setOf(uiState.currentTier.level)) }
 
@@ -100,45 +110,44 @@ fun CurriculumScreen(
                 modifier = Modifier.testTag("lessons_header")
             )
             Text(
-                text = "Pick a grade, then a skill. Each skill has its own lesson and practice.",
+                text = "Start with Up Next. Everything else is one tap away.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Visual Header Banner
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .border(1.dp, axiomColors.hairline, MaterialTheme.shapes.medium)
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.img_math_banner_1795134676276),
-                    contentDescription = "Mathematical curves and vector streamlines illustration",
-                    modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
-                )
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(12.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f))
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = "Active: Tier ${uiState.currentTier.level} · ${uiState.currentTier.displayTitle(track)}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+            val planGrade = when (uiState.currentTier.level) { 1 -> 6; 2 -> 7; else -> -1 }
+            val gradeStandards = remember(uiState.allPilotStandards, planGrade) {
+                uiState.allPilotStandards.filter { it.grade == planGrade }
             }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
+            val plan = remember(gradeStandards, uiState.masteryProgressByCode, uiState.todayEpochDay, todayNeeds, ruleResults, notNow.toList()) {
+                LessonPlanner.plan(gradeStandards, uiState.masteryProgressByCode, uiState.todayEpochDay, todayNeeds, ruleResults, notNow.toList())
+            }
+            val hasPlan = gradeStandards.isNotEmpty()
+            var tab by rememberSaveable { mutableStateOf(if (hasPlan) LessonsTab.THIS_UNIT else LessonsTab.ALL_UNITS) }
+            if (hasPlan) {
+                LessonsHomeTop(
+                    plan = plan,
+                    onOpenSubSkill = onOpenSubSkill,
+                    onNotNow = { id -> notNow.remove(id); notNow.add(id) }
+                )
+                Spacer(modifier = Modifier.height(18.dp))
+            }
+            LessonsTabRow(selected = tab, onSelect = { tab = it })
+            Spacer(modifier = Modifier.height(12.dp))
+            when (tab) {
+                LessonsTab.THIS_UNIT -> ThisUnitTab(
+                    rows = remember(gradeStandards, plan.currentUnit, uiState.masteryProgressByCode) {
+                        LessonPlanner.unitSkills(gradeStandards, plan.currentUnit, uiState.masteryProgressByCode)
+                    },
+                    stepsDone = { s, k -> LessonPlanner.stepsDone(s, k, uiState.masteryProgressByCode) },
+                    onOpenSubSkill = onOpenSubSkill
+                )
+                LessonsTab.REVIEW -> ReviewTab(review = plan.review, onOpenSubSkill = onOpenSubSkill)
+                LessonsTab.ALL_UNITS -> Unit
+            }
+            if (tab == LessonsTab.ALL_UNITS) {
             Text(
                 text = "YOUR GRADE LEVELS",
                 style = MaterialTheme.typography.labelSmall,
@@ -513,7 +522,8 @@ fun CurriculumScreen(
                                         progressByCode = uiState.masteryProgressByCode,
                                         onOpenStandard = if (isTierLocked) { _ -> } else onOpenPilotStandard,
                                         onOpenSubSkill = if (isTierLocked) { _ -> } else onOpenSubSkill,
-                                        recommendedLaterCodes = if (isTierLocked) emptySet() else recommendedLater
+                                        recommendedLaterCodes = if (isTierLocked) emptySet() else recommendedLater,
+                                        collapsible = true
                                     )
                                 }
                                 if (isActive) {
@@ -527,6 +537,7 @@ fun CurriculumScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
+            }
             }
 
             Spacer(modifier = Modifier.height(20.dp))

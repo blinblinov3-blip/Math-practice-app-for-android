@@ -45,4 +45,9 @@ class StatsRepository @Inject constructor(
     /** All-time accuracy on procedure vs understanding items (practice and placement). */
     suspend fun understandingSplit(): UnderstandingSplit =
         UnderstandingSplit.of(statsDao.kindAccuracy(0L).map { Triple(it.conceptual, it.answered, it.correct) })
+
+    /** Recent understanding-item results per standard code, for the Lessons tab's next pick. */
+    suspend fun ruleResults(days: Int = 14): Map<String, com.example.domain.mastery.LessonPlanner.RuleResults> =
+        statsDao.conceptualByStandard(clock.todayEpochDay() - (days - 1))
+            .associate { it.standardCode to com.example.domain.mastery.LessonPlanner.RuleResults(it.answered, it.correct) }
 }

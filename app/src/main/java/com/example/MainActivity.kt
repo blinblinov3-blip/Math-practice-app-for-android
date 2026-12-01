@@ -304,8 +304,26 @@ private fun AxiomAppRoot(
                             )
                         }
                         composable(TopDestination.Lessons.route) {
+                            val lessonsStats: com.example.ui.viewmodel.StatsViewModel = viewModel()
+                            val ruleResults by lessonsStats.ruleResults.collectAsStateWithLifecycle()
+                            LaunchedEffect(Unit) { lessonsStats.refresh() }
+                            val todayNeeds = remember(problemUiState.dailyProblems, uiState.masteryProgressByCode, uiState.allPilotStandards, uiState.standardProgressByModule) {
+                                val curriculum = com.example.domain.curriculum.DailyLessonSupport.curriculumFrom(uiState.allPilotStandards)
+                                val opened = uiState.standardProgressByModule.values.flatMap { rows ->
+                                    rows.values.mapNotNull { row -> row.standardCode.takeIf { row.howToOpenedAtMillis != null } }
+                                }.toSet()
+                                com.example.domain.curriculum.DailyLessonSupport.linksForProblems(
+                                    problemUiState.dailyProblems.filterNot { it.isSubmitted }.map { it.problem },
+                                    curriculum,
+                                    uiState.highSchoolTrack
+                                ).filterNot {
+                                    com.example.domain.curriculum.DailyLessonSupport.isLessonRead(it, uiState.masteryProgressByCode, opened)
+                                }.map { it.navigationKey }
+                            }
                             CurriculumScreen(
                                 uiState = uiState,
+                                todayNeeds = todayNeeds,
+                                ruleResults = ruleResults,
                                 onSelectTier = { tier ->
                                     viewModel.selectActiveTier(tier, openLessonAfter = false)
                                     mathProblemViewModel.clearTransientAttemptState()

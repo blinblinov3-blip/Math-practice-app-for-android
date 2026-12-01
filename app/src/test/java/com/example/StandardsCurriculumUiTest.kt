@@ -91,7 +91,7 @@ class StandardsCurriculumUiTest {
         composeTestRule.onNodeWithTag("lessons_header")
             .assertIsDisplayed()
             .assertTextContains("Lessons")
-        composeTestRule.onNodeWithText("Pick a grade, then a skill. Each skill has its own lesson and practice.")
+        composeTestRule.onNodeWithText("Start with Up Next. Everything else is one tap away.")
             .assertIsDisplayed()
 
         // Tier 1 displays CCSSM 6.RP-SP badge and 0/5 Topics Covered while 6.RP is at partial 1/3 mastery

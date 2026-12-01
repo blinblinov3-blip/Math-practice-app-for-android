@@ -32,6 +32,8 @@ data class AnswerKindEventEntity(
 
 data class KindAccuracyRow(val conceptual: Boolean, val answered: Int, val correct: Int)
 
+data class StandardKindRow(val standardCode: String, val answered: Int, val correct: Int)
+
 data class DayTotalRow(val epochDay: Long, val answered: Int, val correct: Int)
 
 data class TagCountRow(val misconceptionId: String, val count: Int)
@@ -68,6 +70,14 @@ interface StatsDao {
             "FROM answer_kind_events WHERE epochDay >= :fromEpochDay GROUP BY conceptual"
     )
     suspend fun kindAccuracy(fromEpochDay: Long): List<KindAccuracyRow>
+
+    /** Understanding-item results per standard since [fromEpochDay] (for "rules repeatedly missed"). */
+    @Query(
+        "SELECT standardCode AS standardCode, COUNT(*) AS answered, " +
+            "SUM(CASE WHEN isCorrect = 1 THEN 1 ELSE 0 END) AS correct " +
+            "FROM answer_kind_events WHERE conceptual = 1 AND epochDay >= :fromEpochDay GROUP BY standardCode"
+    )
+    suspend fun conceptualByStandard(fromEpochDay: Long): List<StandardKindRow>
 
     @Query("DELETE FROM answer_kind_events")
     suspend fun clearAnswerKindEvents()

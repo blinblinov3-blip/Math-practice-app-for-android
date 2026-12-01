@@ -122,16 +122,24 @@ fun PilotStandardsSection(
     onOpenStandard: (String) -> Unit,
     onOpenSubSkill: (String) -> Unit = {},
     recommendedLaterCodes: Set<String> = emptySet(),
+    /** When true the section starts collapsed to its title row (the All Units map). */
+    collapsible: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     if (standards.isEmpty()) return
+    var expanded by androidx.compose.runtime.saveable.rememberSaveable(title) { androidx.compose.runtime.mutableStateOf(!collapsible) }
     Column(modifier = modifier.testTag("pilot_standards_section"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val stageCounts = standards.count { (progressByCode[it.code]?.stage ?: MasteryStage.NOT_STARTED).isAtLeast(MasteryStage.MASTERED) }
         Text(
-            text = title,
+            text = if (collapsible) "${if (expanded) "▾" else "▸"} $title  ·  $stageCounts/${standards.size} mastered" else title,
             style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurface
+            color = if (collapsible) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+            modifier = if (collapsible) {
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { expanded = !expanded }
+                    .padding(vertical = 6.dp).testTag("unit_toggle_${standards.first().unit}")
+            } else Modifier
         )
-        standards.forEach { standard ->
+        if (expanded) standards.forEach { standard ->
             val stage = progressByCode[standard.code]?.stage ?: MasteryStage.NOT_STARTED
             Row(
                 modifier = Modifier

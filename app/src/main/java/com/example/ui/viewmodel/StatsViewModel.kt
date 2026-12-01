@@ -18,9 +18,14 @@ class StatsViewModel @Inject constructor(
     private val _stats = MutableStateFlow<StatsSnapshot?>(null)
     val stats: StateFlow<StatsSnapshot?> = _stats.asStateFlow()
 
+    private val _ruleResults = MutableStateFlow<Map<String, com.example.domain.mastery.LessonPlanner.RuleResults>>(emptyMap())
+    /** Recent understanding-item results per standard (drives "rules repeatedly missed" on Lessons). */
+    val ruleResults: StateFlow<Map<String, com.example.domain.mastery.LessonPlanner.RuleResults>> = _ruleResults.asStateFlow()
+
     init { refresh() }
 
     fun refresh() {
         viewModelScope.launch { _stats.value = statsRepository.load() }
+        viewModelScope.launch { _ruleResults.value = statsRepository.ruleResults() }
     }
 }
