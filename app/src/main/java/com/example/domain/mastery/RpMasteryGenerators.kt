@@ -39,9 +39,13 @@ object RpMasteryGenerators {
             "7.RP.A.3.percent-increase-decrease" -> ::percentIncreaseDecrease
             "7.RP.A.3.interest-tips-commission" -> ::interestTipsCommission
             "7.RP.A.3.percent-error-fees" -> ::percentErrorFees
-            else -> error("No generator for sub-skill ${subSkill.id}")
+            else -> null
         }
-        return builder(standard, subSkill, difficulty, kind, rng, id)
+        return if (builder != null) {
+            builder(standard, subSkill, difficulty, kind, rng, id)
+        } else {
+            Grade6MasteryGenerators.generate(standard, subSkill, difficulty, kind, rng, id)
+        }
     }
 
     /**

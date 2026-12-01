@@ -11,6 +11,10 @@ data class MasterySetTarget(
 object MasterySetPlanner {
     const val MIN_NON_PILOT_SLOTS = 2
 
+    fun isRpStandard(code: String): Boolean =
+        code.startsWith("6.RP") || code.startsWith("7.RP") || code.contains(".RP.")
+
+
     fun minNonPilotSlots(nonPilotCount: Int, slotCount: Int): Int {
         if (nonPilotCount <= 0 || slotCount <= 0) return 0
         return MIN_NON_PILOT_SLOTS.coerceAtMost(nonPilotCount).coerceAtMost(slotCount)
@@ -118,12 +122,12 @@ object MasterySetPlanner {
     ) {
         val min = minNonPilotSlots(allNonPilot.size, assigned.size)
         if (min == 0) return
-        var count = assigned.count { !it.isPilot }
+        var count = assigned.count { !isRpStandard(it.standardCode) }
         if (count >= min) return
         val replacements = preferredNonPilot.ifEmpty { allNonPilot }.ifEmpty { return }
         val shuffled = replacements.shuffled(rng)
         val candidateIndices = assigned.indices
-            .filter { assigned[it].isPilot }
+            .filter { isRpStandard(assigned[it].standardCode) }
             .sortedBy { index ->
                 when (assigned[index].kind) {
                     PilotSlotKind.INTERLEAVED -> 0
@@ -135,7 +139,10 @@ object MasterySetPlanner {
         for (idx in candidateIndices) {
             if (count >= min) break
             val replacement = shuffled[i % shuffled.size]
-            assigned[idx] = assigned[idx].copy(standardCode = replacement, isPilot = false)
+            assigned[idx] = assigned[idx].copy(
+                standardCode = replacement,
+                isPilot = replacement.count { it == '.' } >= 2
+            )
             i += 1
             count += 1
         }

@@ -99,8 +99,8 @@ class MasteryDailyAndProgressionTest {
 
         val nonRpProblem = problems.first { !it.masteryMeta!!.standardCode.startsWith("6.RP") }
         val nonRpCode = nonRpProblem.masteryMeta!!.standardCode
-        val lesson = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, HighSchoolTrack.CCSSM_TRADITIONAL)
-        val beforeRow = db.standardLessonProgressDao().getStandardProgress(lesson.id, nonRpCode)
+        repository.masteryRepository.markLessonOpened(nonRpCode)
+        val beforeOther = repository.masteryRepository.snapshot()[nonRpCode]
         repository.submitProblemAnswer(
             epochDay = day,
             problemIndex = problems.indexOf(nonRpProblem),
@@ -108,9 +108,14 @@ class MasteryDailyAndProgressionTest {
             userAnswer = nonRpProblem.correctAnswer,
             isBonus = false
         )
-        val afterRow = db.standardLessonProgressDao().getStandardProgress(lesson.id, nonRpCode)
-        assertNotNull(afterRow)
-        assertEquals((beforeRow?.masteryCount ?: 0) + 1, afterRow!!.masteryCount)
+        val afterOther = repository.masteryRepository.snapshot()[nonRpCode]
+        assertNotNull(afterOther)
+        assertTrue(
+            "non-RP catalog practice should update mastery; before=$beforeOther after=$afterOther",
+            (afterOther!!.practiceLadderIndex > (beforeOther?.practiceLadderIndex ?: 0)) ||
+                afterOther.stage.ordinal > (beforeOther?.stage ?: MasteryStage.NOT_STARTED).ordinal ||
+                afterOther.updatedAtMillis > (beforeOther?.updatedAtMillis ?: 0L)
+        )
     }
 
     @Test

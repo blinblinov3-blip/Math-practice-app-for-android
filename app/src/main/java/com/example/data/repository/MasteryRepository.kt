@@ -52,8 +52,10 @@ class MasteryRepository(
         masteryDao = masteryDao,
         clock = clock,
         catalogLoader = {
-            context.assets.open(RpMasteryJson.ASSET_PATH).bufferedReader().use { it.readText() }
-                .let(RpMasteryJson::parse)
+            val texts = (listOf(RpMasteryJson.ASSET_PATH) + RpMasteryJson.EXTRA_ASSET_PATHS).map { path ->
+                context.assets.open(path).bufferedReader().use { it.readText() }
+            }
+            RpMasteryJson.merge(texts.map(RpMasteryJson::parse))
         }
     )
 
@@ -362,9 +364,17 @@ class MasteryRepository(
         tierLevel: Int,
         progress: Map<String, StandardMasteryProgress>
     ): PilotTierAdvanceStatus? {
-        val required = MasteryEngine.requiredCodesForTier(tierLevel)
+        val required = requiredCodesForTier(tierLevel)
         if (required.isEmpty()) return null
         return MasteryEngine.evaluateTierAdvance(tierLevel, required, progress)
+    }
+
+    fun requiredCodesForTier(tierLevel: Int): List<String> = when (tierLevel) {
+        1 -> curriculum.standardsForGrade(6).map { it.code }
+        2 -> curriculum.standardsForGrade(7).map { it.code }.ifEmpty {
+            MasteryEngine.requiredCodesForTier(2)
+        }
+        else -> MasteryEngine.requiredCodesForTier(tierLevel)
     }
 
     private fun problemFor(

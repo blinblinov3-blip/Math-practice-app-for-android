@@ -515,24 +515,30 @@ class MathProgressRepository @Inject constructor(
     }
 
 
+    suspend fun focusedPracticeTier(requested: MathTier): MathTier {
+        if (requested.level <= MathTier.GRADE_6_CCSSM.level) return MathTier.GRADE_6_CCSSM
+        return if (canAdvanceFromTier(MathTier.GRADE_6_CCSSM)) requested else MathTier.GRADE_6_CCSSM
+    }
+
     suspend fun generateMasteryTargetedDailyProblems(
         tier: MathTier,
         epochDay: Long,
         slotCount: Int = CurriculumRepository.DAILY_PROBLEM_COUNT
     ): List<MathProblem> {
+        val focused = focusedPracticeTier(tier)
         val track = preferences.getSnapshot().highSchoolTrack
-        val lesson = lessonRepository.getCachedLessonForTier(tier, track)
-            ?: LessonCatalog.lessonForTier(tier, track)
+        val lesson = lessonRepository.getCachedLessonForTier(focused, track)
+            ?: LessonCatalog.lessonForTier(focused, track)
         val progressRows = standardLessonProgressDao.getStandardsForModule(lesson.id)
             .associateBy { it.standardCode }
         return MasteryTargetedProblems.generateDaily(
-            tier = tier,
+            tier = focused,
             lesson = lesson,
             curriculum = masteryRepository.curriculum,
             masteryProgress = masteryRepository.snapshot(),
             nonPilotProgress = progressRows.mapValues { (_, row) -> row.toNonPilotProgress() },
             todayEpochDay = epochDay,
-            seed = epochDay * 17L + tier.level,
+            seed = epochDay * 17L + focused.level,
             slotCount = slotCount
         )
     }
@@ -542,13 +548,14 @@ class MathProgressRepository @Inject constructor(
         epochDay: Long,
         seed: Long
     ): MathProblem? {
+        val focused = focusedPracticeTier(tier)
         val track = preferences.getSnapshot().highSchoolTrack
-        val lesson = lessonRepository.getCachedLessonForTier(tier, track)
-            ?: LessonCatalog.lessonForTier(tier, track)
+        val lesson = lessonRepository.getCachedLessonForTier(focused, track)
+            ?: LessonCatalog.lessonForTier(focused, track)
         val progressRows = standardLessonProgressDao.getStandardsForModule(lesson.id)
             .associateBy { it.standardCode }
         return MasteryTargetedProblems.generateProgression(
-            tier = tier,
+            tier = focused,
             lesson = lesson,
             curriculum = masteryRepository.curriculum,
             masteryProgress = masteryRepository.snapshot(),
@@ -559,7 +566,7 @@ class MathProgressRepository @Inject constructor(
     }
 
     suspend fun canAdvanceFromTier(tier: MathTier): Boolean {
-        val required = MasteryEngine.requiredCodesForTier(tier.level)
+        val required = masteryRepository.requiredCodesForTier(tier.level)
         if (required.isNotEmpty()) {
             val status = masteryRepository.tierAdvanceStatus(tier.level, masteryRepository.snapshot())
             return status?.eligible == true
@@ -803,31 +810,32 @@ class MathProgressRepository @Inject constructor(
     }
 
     suspend fun selectActiveTier(epochDay: Long, tier: MathTier) {
+        val focused = focusedPracticeTier(tier)
         val now = System.currentTimeMillis()
         val userProgress = userProgressDao.getUserProgress() ?: UserProgressEntity()
         userProgressDao.upsertUserProgress(
             userProgress.copy(
-                currentTierLevel = tier.level,
-                highestTierReached = maxOf(userProgress.highestTierReached, tier.level),
+                currentTierLevel = focused.level,
+                highestTierReached = maxOf(userProgress.highestTierReached, focused.level),
                 consecutiveCorrect = 0,
                 updatedAtMillis = now
             )
         )
-        val existing = tierDao.getTierProgress(tier.level)
+        val existing = tierDao.getTierProgress(focused.level)
         if (existing != null && !existing.unlocked) {
             tierDao.upsertTierProgress(existing.copy(unlocked = true))
         }
         refreshIncompleteDailyProblemsForTier(
             epochDay = epochDay,
-            tier = tier,
+            tier = focused,
             consecutiveCorrect = 0,
-            maxLearnedTierLevel = tier.level
+            maxLearnedTierLevel = focused.level
         )
         val session = sessionDao.getSession(epochDay)
         if (session != null && session.solvedCount == 0) {
             sessionDao.upsertSession(
                 session.copy(
-                    tierLevel = tier.level,
+                    tierLevel = focused.level,
                     lessonCompleted = false,
                     updatedAtMillis = now
                 )

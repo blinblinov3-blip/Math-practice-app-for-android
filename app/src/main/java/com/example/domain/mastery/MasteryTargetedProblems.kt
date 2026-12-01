@@ -119,14 +119,16 @@ object MasteryTargetedProblems {
             MathTier.GRADE_7_CCSSM -> 7
             else -> null
         }
-        val allPilot = if (grade != null) {
+        val catalogCodes = if (grade != null) {
             curriculum.standardsForGrade(grade).map { it.code }
         } else {
             emptyList()
         }
-        val allNonPilot = lesson.standardTopics
+        val allPilot = catalogCodes
+        val leftoverTopics = lesson.standardTopics
             .map { it.code }
-            .filterNot { topicCode -> isCoveredByPilot(topicCode, allPilot) }
+            .filterNot { topicCode -> isCoveredByPilot(topicCode, catalogCodes) }
+        val allNonPilot = catalogCodes.filterNot { MasterySetPlanner.isRpStandard(it) } + leftoverTopics
         val dueReviewCodes = MasteryEngine.dueReviews(
             allPilot.map { code -> masteryProgress[code] ?: StandardMasteryProgress(code) },
             todayEpochDay

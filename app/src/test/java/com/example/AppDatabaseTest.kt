@@ -783,27 +783,24 @@ class AppDatabaseTest {
 
         val lesson1 = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, HighSchoolTrack.CCSSM_TRADITIONAL)
         val stdNs = lesson1.standardLessons.first { it.standardCode == "6.NS" }
-        val dailyProblems = db.mathProblemDao().getProblemsForDay(day).map { it.toDomain() }
-        val nsDailyProblem = dailyProblems.first { problem ->
-            problem.masteryMeta?.standardCode == "6.NS" || problem.topicTag.contains("[6.NS]")
-        }
-        openHowTosFor(nsDailyProblem)
 
-        // Step 1 via Daily Problem (+1 -> 1/3)
-        val dailyOutcome = repository.submitProblemAnswer(
-            epochDay = day,
-            problemIndex = dailyProblems.indexOf(nsDailyProblem).coerceAtLeast(0),
-            problem = nsDailyProblem,
-            userAnswer = nsDailyProblem.correctAnswer,
-            isBonus = false
+        // Step 1 via the leftover cluster 3-step path (daily items now use lettered 6.NS.* catalog codes)
+        val regularCheck = stdNs.activeCheck(0, 0)
+        assertTrue(
+            repository.submitStandardPracticeCheck(
+                epochDay = day,
+                lesson = lesson1,
+                track = HighSchoolTrack.CCSSM_TRADITIONAL,
+                standardCode = "6.NS",
+                check = regularCheck,
+                selectedOptionIndex = regularCheck.correctIndex
+            )
         )
-        assertTrue(dailyOutcome.isCorrect)
-        assertTrue("6.NS" in dailyOutcome.updatedStandardCodes)
         val afterDaily = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.NS")!!
         assertEquals(1, afterDaily.masteryCount)
         assertFalse(afterDaily.isCompleted)
 
-        // Step 2 via Practice Mode By-Standard Increased check (+1 -> 2/3)
+        // Step 2 Increased check (+1 -> 2/3)
         val incCheck = stdNs.activeCheck(afterDaily.masteryCount, afterDaily.variantOffset)
         assertEquals(StandardCheckDifficulty.INCREASED, incCheck.difficulty)
         assertTrue(

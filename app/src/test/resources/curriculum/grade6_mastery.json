@@ -1,0 +1,2287 @@
+{
+  "schemaVersion": 1,
+  "pilotId": "grade-6-ccssm",
+  "source": {
+    "title": "Common Core State Standards for Mathematics",
+    "publishers": "National Governors Association Center for Best Practices and Council of Chief State School Officers",
+    "year": 2010,
+    "url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+    "retrieved": "2026-12-01",
+    "note": "officialWording and officialExamples are transcribed from the official CCSSM PDF. Lesson explanations, worked examples, and applications are original instructional text written for this app and are not copied from commercial or non-CC-BY curriculum materials."
+  },
+  "standards": [
+    {
+      "code": "6.NS.A.1",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Apply and extend previous understandings of multiplication and division to divide fractions by fractions.",
+      "officialWording": "Interpret and compute quotients of fractions, and solve word problems involving division of fractions by fractions, e.g., by using visual fraction models and equations to represent the problem.",
+      "officialExamples": [
+        "Create a story context for (2/3) ÷ (3/4) and use a visual fraction model to show the quotient; use the relationship between multiplication and division to explain that (2/3) ÷ (3/4) = 8/9 because 3/4 of 8/9 is 2/3. (In general, (a/b) ÷ (c/d) = ad/bc.) How much chocolate will each person get if 3 people share 1/2 lb of chocolate equally? How many 3/4-cup servings are in 2/3 of a cup of yogurt? How wide is a rectangular strip of land with length 3/4 mi and area 1/2 square mi?"
+      ],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.NS.A.1.interpret-quotient",
+          "title": "What a fraction quotient means",
+          "sortOrder": 1,
+          "description": "Explain what (a/b) ÷ (c/d) means as 'how many groups of c/d fit into a/b.'",
+          "lesson": {
+            "explanationChunks": [
+              "When you divide one fraction by another, you are asking how many of the second fraction fit into the first.",
+              "For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Three sixths make 1/2, and 2/3 is four sixths, so four 1/6 pieces fit? Wait — 2/3 is 4/6, so four groups of 1/6 fit into 2/3. The quotient is 4.",
+              "You can also think of a story: if you have 2/3 of a pan of brownies and each serving is 1/6 of the pan, you can serve 4 people."
+            ],
+            "explanation": "When you divide one fraction by another, you are asking how many of the second fraction fit into the first. For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Three sixths make 1/2, and 2/3 is four sixths, so four 1/6 pieces fit? Wait — 2/3 is 4/6, so four groups of 1/6 fit into 2/3. The quotient is 4. You can also think of a story: if you have 2/3 of a pan of brownies and each serving is 1/6 of the pan, you can serve 4 people.",
+            "whyItMatters": "Why it matters: Stories and models help you know what the number you get actually means, not just how to compute it.",
+            "watchOut": [
+              "The quotient is not always smaller than the starting number. Dividing by a fraction less than 1 makes a larger result.",
+              "Keep the order. (2/3) ÷ (1/6) is not the same as (1/6) ÷ (2/3)."
+            ],
+            "recap": "Dividing fractions asks how many of the second amount fit into the first.",
+            "workedExample": {
+              "problem": "What does (1/2) ÷ (1/8) mean, and what is the quotient?",
+              "steps": [
+                "(1/2) ÷ (1/8) asks how many 1/8-size pieces fit into 1/2.",
+                "1/2 is the same as 4/8, so four pieces of 1/8 fit.",
+                "The quotient is 4."
+              ],
+              "conclusion": "(1/2) ÷ (1/8) = 4, because four eighths make one half."
+            },
+            "realWorldApplication": "A recipe uses 1/2 cup of oats, scooped with a 1/8-cup measure. You need 4 scoops."
+          }
+        },
+        {
+          "id": "6.NS.A.1.compute-quotient",
+          "title": "Compute quotients of fractions",
+          "sortOrder": 2,
+          "description": "Use the rule (a/b) ÷ (c/d) = ad/bc to compute a fraction quotient and simplify.",
+          "lesson": {
+            "explanationChunks": [
+              "A reliable way to divide fractions is to multiply by the reciprocal. The reciprocal of c/d is d/c.",
+              "So (a/b) ÷ (c/d) = (a/b) × (d/c) = ad/bc. Then simplify if you can.",
+              "For (2/3) ÷ (3/4): multiply 2/3 by 4/3 to get 8/9. That matches the general rule ad/bc."
+            ],
+            "explanation": "A reliable way to divide fractions is to multiply by the reciprocal. The reciprocal of c/d is d/c. So (a/b) ÷ (c/d) = (a/b) × (d/c) = ad/bc. Then simplify if you can. For (2/3) ÷ (3/4): multiply 2/3 by 4/3 to get 8/9. That matches the general rule ad/bc.",
+            "whyItMatters": "Why it matters: The reciprocal rule lets you compute quickly and check a model or a story.",
+            "watchOut": [
+              "Do not add or subtract the numerators and denominators.",
+              "Flip only the divisor (the second fraction), not both."
+            ],
+            "recap": "(a/b) ÷ (c/d) = ad/bc. Multiply by the reciprocal of the divisor, then simplify.",
+            "workedExample": {
+              "problem": "Compute (3/5) ÷ (2/3) and simplify if needed.",
+              "steps": [
+                "The reciprocal of 2/3 is 3/2.",
+                "(3/5) × (3/2) = 9/10.",
+                "9/10 is already simplified."
+              ],
+              "conclusion": "(3/5) ÷ (2/3) = 9/10."
+            },
+            "realWorldApplication": "A bottle holds 3/5 liter. If you pour it into 2/3-liter cups, each cup is not full — you filled 9/10 of one cup."
+          }
+        },
+        {
+          "id": "6.NS.A.1.fraction-division-stories",
+          "title": "Fraction division word problems",
+          "sortOrder": 3,
+          "description": "Write and solve a fraction-division equation for a sharing or measuring story.",
+          "lesson": {
+            "explanationChunks": [
+              "Word problems about sharing or measuring often hide a division of fractions.",
+              "If 3 people share 1/2 lb of chocolate equally, each person gets (1/2) ÷ 3 = 1/6 lb.",
+              "If you want to know how many 3/4-cup servings are in 2/3 cup, compute (2/3) ÷ (3/4) = 8/9 of a serving."
+            ],
+            "explanation": "Word problems about sharing or measuring often hide a division of fractions. If 3 people share 1/2 lb of chocolate equally, each person gets (1/2) ÷ 3 = 1/6 lb. If you want to know how many 3/4-cup servings are in 2/3 cup, compute (2/3) ÷ (3/4) = 8/9 of a serving.",
+            "whyItMatters": "Why it matters: Recipes, trail mixes, and shared snacks are full of these questions.",
+            "watchOut": [
+              "Ask whether you are sharing an amount (divide by a whole number) or measuring how many portions fit (divide by a unit fraction or fraction).",
+              "Include the unit in the answer, like cups or pounds."
+            ],
+            "recap": "Translate the story into a ÷ equation, compute, and label the unit.",
+            "workedExample": {
+              "problem": "How many 1/4-mile laps are in a 3/4-mile path?",
+              "steps": [
+                "The question is how many 1/4-mile pieces fit into 3/4 mile.",
+                "Compute (3/4) ÷ (1/4) = (3/4) × 4 = 3.",
+                "There are 3 laps."
+              ],
+              "conclusion": "There are 3 laps of 1/4 mile in a 3/4-mile path."
+            },
+            "realWorldApplication": "A hiking loop is 3/4 mile, marked every 1/4 mile. You pass 3 markers for a full loop."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.NS.B.2",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Compute fluently with multi-digit numbers and find common factors and multiples.",
+      "officialWording": "Fluently divide multi-digit numbers using the standard algorithm.",
+      "officialExamples": [],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.NS.B.2.multi-digit-division",
+          "title": "Divide multi-digit numbers",
+          "sortOrder": 1,
+          "description": "Use the standard algorithm to divide a multi-digit whole number and report the quotient.",
+          "lesson": {
+            "explanationChunks": [
+              "The standard algorithm for division repeatedly asks how many times the divisor fits into the next part of the dividend.",
+              "You write the quotient above, multiply, subtract, and bring down the next digit until you are done.",
+              "If there is a remainder, you can write it as a remainder or as a fraction of the divisor."
+            ],
+            "explanation": "The standard algorithm for division repeatedly asks how many times the divisor fits into the next part of the dividend. You write the quotient above, multiply, subtract, and bring down the next digit until you are done. If there is a remainder, you can write it as a remainder or as a fraction of the divisor.",
+            "whyItMatters": "Why it matters: Long division is how you split large totals — class fundraisers, sports stats, or packing boxes — accurately.",
+            "watchOut": [
+              "Line up place value. A slipped digit changes the whole quotient.",
+              "After subtracting, the difference must be less than the divisor."
+            ],
+            "recap": "Divide place by place: estimate, multiply, subtract, bring down, repeat.",
+            "workedExample": {
+              "problem": "Compute 846 ÷ 6.",
+              "steps": [
+                "6 goes into 8 once. 1 × 6 = 6, and 8 − 6 = 2.",
+                "Bring down 4 to make 24. 6 goes into 24 four times. 4 × 6 = 24, remainder 0.",
+                "Bring down 6. 6 goes into 6 once. The quotient is 141."
+              ],
+              "conclusion": "846 ÷ 6 = 141."
+            },
+            "realWorldApplication": "846 trading cards shared equally among 6 binders is 141 cards each."
+          }
+        },
+        {
+          "id": "6.NS.B.2.interpret-remainder",
+          "title": "Interpret a remainder",
+          "sortOrder": 2,
+          "description": "Decide whether a remainder should be kept, rounded up, or written as a fraction or decimal.",
+          "lesson": {
+            "explanationChunks": [
+              "A division problem is not always finished when you see a remainder.",
+              "If you need whole vans for a trip, a remainder means you need one more van. If you are sharing leftover ribbon, the remainder can be a fraction of a roll.",
+              "Read the question: does it want complete groups, leftover pieces, or an exact amount?"
+            ],
+            "explanation": "A division problem is not always finished when you see a remainder. If you need whole vans for a trip, a remainder means you need one more van. If you are sharing leftover ribbon, the remainder can be a fraction of a roll. Read the question: does it want complete groups, leftover pieces, or an exact amount?",
+            "whyItMatters": "Why it matters: The same division can have different useful answers depending on what you are packing or sharing.",
+            "watchOut": [
+              "Do not ignore a remainder when the story needs whole groups.",
+              "Do not automatically round unless the situation calls for it."
+            ],
+            "recap": "Interpret the remainder in context: leftover, extra group, or exact fraction.",
+            "workedExample": {
+              "problem": "43 students are going on a trip. Each van holds 8 students. How many vans are needed?",
+              "steps": [
+                "43 ÷ 8 = 5 with remainder 3.",
+                "Five vans hold 40 students, and 3 students still need a ride.",
+                "You need 6 vans so everyone has a seat."
+              ],
+              "conclusion": "You need 6 vans, because the remainder of 3 students requires another van."
+            },
+            "realWorldApplication": "A team of 43 cannot leave 3 people behind — the remainder means one more vehicle."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.NS.B.3",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Compute fluently with multi-digit numbers and find common factors and multiples.",
+      "officialWording": "Fluently add, subtract, multiply, and divide multi-digit decimals using the standard algorithm for each operation.",
+      "officialExamples": [],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.NS.B.3.decimal-add-sub",
+          "title": "Add and subtract multi-digit decimals",
+          "sortOrder": 1,
+          "description": "Add or subtract decimals by lining up place values, including tenths and hundredths.",
+          "lesson": {
+            "explanationChunks": [
+              "When you add or subtract decimals, line up the decimal points so tenths add to tenths and hundredths add to hundredths.",
+              "You can write extra zeros on the right, like 3.4 = 3.40, so the places match.",
+              "Add or subtract as with whole numbers, then place the decimal point in the same column."
+            ],
+            "explanation": "When you add or subtract decimals, line up the decimal points so tenths add to tenths and hundredths add to hundredths. You can write extra zeros on the right, like 3.4 = 3.40, so the places match. Add or subtract as with whole numbers, then place the decimal point in the same column.",
+            "whyItMatters": "Why it matters: Money, race times, and measurements are written as decimals, so place value has to stay honest.",
+            "watchOut": [
+              "Do not line up the last digits if the decimal points are in different places.",
+              "Subtracting 4.2 − 1.75 needs 4.20, not 4.2 with 75 hanging off the end."
+            ],
+            "recap": "Line up decimal points, fill zeros if needed, then add or subtract.",
+            "workedExample": {
+              "problem": "Compute 4.2 − 1.75.",
+              "steps": [
+                "Write 4.20 − 1.75 so hundredths line up.",
+                "Subtract: 20 hundredths minus 75 hundredths needs a regroup from the tenths.",
+                "4.20 − 1.75 = 2.45."
+              ],
+              "conclusion": "4.2 − 1.75 = 2.45."
+            },
+            "realWorldApplication": "If a ribbon is 4.2 m and you cut 1.75 m, 2.45 m is left."
+          }
+        },
+        {
+          "id": "6.NS.B.3.decimal-multiply",
+          "title": "Multiply multi-digit decimals",
+          "sortOrder": 2,
+          "description": "Multiply decimals as whole numbers, then place the decimal point using the total number of decimal digits.",
+          "lesson": {
+            "explanationChunks": [
+              "To multiply decimals, first ignore the decimal points and multiply as if they were whole numbers.",
+              "Then count the total number of digits to the right of the decimal points in the factors. The product gets that many decimal digits.",
+              "1.2 × 0.3: 12 × 3 = 36, and there are 2 decimal digits in all, so the product is 0.36."
+            ],
+            "explanation": "To multiply decimals, first ignore the decimal points and multiply as if they were whole numbers. Then count the total number of digits to the right of the decimal points in the factors. The product gets that many decimal digits. 1.2 × 0.3: 12 × 3 = 36, and there are 2 decimal digits in all, so the product is 0.36.",
+            "whyItMatters": "Why it matters: Unit prices, scale drawings, and recipes often ask you to multiply lengths or costs that are not whole numbers.",
+            "watchOut": [
+              "Count decimal digits in both factors, not just one.",
+              "A product of two numbers less than 1 is smaller than either factor."
+            ],
+            "recap": "Multiply as whole numbers, then place the decimal so the total decimal digits match the factors.",
+            "workedExample": {
+              "problem": "Compute 1.4 × 2.5.",
+              "steps": [
+                "14 × 25 = 350.",
+                "1.4 has one decimal digit and 2.5 has one, so two decimal digits in all.",
+                "The product is 3.50, or 3.5."
+              ],
+              "conclusion": "1.4 × 2.5 = 3.5."
+            },
+            "realWorldApplication": "A 1.4 m shelf with 2.5 of them end to end is 3.5 m long."
+          }
+        },
+        {
+          "id": "6.NS.B.3.decimal-divide",
+          "title": "Divide multi-digit decimals",
+          "sortOrder": 3,
+          "description": "Divide decimals by shifting the decimal point so the divisor is a whole number, then divide.",
+          "lesson": {
+            "explanationChunks": [
+              "A clean way to divide decimals is to multiply both numbers by the same power of 10 so the divisor becomes a whole number.",
+              "That is the same as moving both decimal points the same number of places.",
+              "Then divide with the standard algorithm and place the decimal point in the quotient above the new dividend."
+            ],
+            "explanation": "A clean way to divide decimals is to multiply both numbers by the same power of 10 so the divisor becomes a whole number. That is the same as moving both decimal points the same number of places. Then divide with the standard algorithm and place the decimal point in the quotient above the new dividend.",
+            "whyItMatters": "Why it matters: Splitting a bill, a length of cable, or a bottle of drink into equal parts often needs decimal division.",
+            "watchOut": [
+              "Move both decimal points, not just one.",
+              "Keep extra zeros in the dividend if you need another place in the quotient."
+            ],
+            "recap": "Shift both decimal points so the divisor is whole, then divide.",
+            "workedExample": {
+              "problem": "Compute 3.6 ÷ 0.4.",
+              "steps": [
+                "Move both decimal points one place: 36 ÷ 4.",
+                "36 ÷ 4 = 9.",
+                "So 3.6 ÷ 0.4 = 9."
+              ],
+              "conclusion": "3.6 ÷ 0.4 = 9."
+            },
+            "realWorldApplication": "A 3.6 km trail marked every 0.4 km has 9 segments."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.NS.B.4",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Compute fluently with multi-digit numbers and find common factors and multiples.",
+      "officialWording": "Find the greatest common factor of two whole numbers less than or equal to 100 and the least common multiple of two whole numbers less than or equal to 12. Use the distributive property to express a sum of two whole numbers 1–100 with a common factor as a multiple of a sum of two whole numbers with no common factor.",
+      "officialExamples": [
+        "Express 36 + 8 as 4 (9 + 2)."
+      ],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.NS.B.4.gcf",
+          "title": "Greatest common factor",
+          "sortOrder": 1,
+          "description": "Find the GCF of two whole numbers less than or equal to 100.",
+          "lesson": {
+            "explanationChunks": [
+              "The greatest common factor (GCF) is the largest whole number that divides both numbers evenly.",
+              "One way is to list factors of each number and choose the greatest one they share. Another is to use prime factors and multiply the common primes.",
+              "The GCF of 36 and 24 is 12, because 12 is the largest number that divides both."
+            ],
+            "explanation": "The greatest common factor (GCF) is the largest whole number that divides both numbers evenly. One way is to list factors of each number and choose the greatest one they share. Another is to use prime factors and multiply the common primes. The GCF of 36 and 24 is 12, because 12 is the largest number that divides both.",
+            "whyItMatters": "Why it matters: GCF helps you simplify fractions and split things into the largest equal groups.",
+            "watchOut": [
+              "A common factor is not always the greatest one. 2 divides 36 and 24, but 12 is greater.",
+              "If two numbers share no common factor other than 1, their GCF is 1."
+            ],
+            "recap": "The GCF is the largest whole number that divides both numbers.",
+            "workedExample": {
+              "problem": "Find the GCF of 18 and 45.",
+              "steps": [
+                "Factors of 18: 1, 2, 3, 6, 9, 18.",
+                "Factors of 45: 1, 3, 5, 9, 15, 45.",
+                "The common factors are 1, 3, and 9. The greatest is 9."
+              ],
+              "conclusion": "The GCF of 18 and 45 is 9."
+            },
+            "realWorldApplication": "18 red beads and 45 blue beads can be packed into bags of 9 of each color with nothing left over."
+          }
+        },
+        {
+          "id": "6.NS.B.4.lcm",
+          "title": "Least common multiple",
+          "sortOrder": 2,
+          "description": "Find the LCM of two whole numbers less than or equal to 12.",
+          "lesson": {
+            "explanationChunks": [
+              "The least common multiple (LCM) is the smallest positive number that is a multiple of both numbers.",
+              "You can list multiples until you see the first shared one, or use prime factors and take the highest power of each prime.",
+              "The LCM of 4 and 6 is 12, because 12 is the first number in both 4, 8, 12… and 6, 12…"
+            ],
+            "explanation": "The least common multiple (LCM) is the smallest positive number that is a multiple of both numbers. You can list multiples until you see the first shared one, or use prime factors and take the highest power of each prime. The LCM of 4 and 6 is 12, because 12 is the first number in both 4, 8, 12… and 6, 12…",
+            "whyItMatters": "Why it matters: LCM is useful when events repeat on different cycles, like two practice schedules.",
+            "watchOut": [
+              "Do not confuse LCM with GCF. LCM is usually larger than both numbers (unless one is a multiple of the other).",
+              "In this grade the numbers are at most 12, so listing multiples is quick."
+            ],
+            "recap": "The LCM is the smallest shared multiple of both numbers.",
+            "workedExample": {
+              "problem": "Find the LCM of 6 and 8.",
+              "steps": [
+                "Multiples of 6: 6, 12, 18, 24, 30…",
+                "Multiples of 8: 8, 16, 24…",
+                "The first number on both lists is 24."
+              ],
+              "conclusion": "The LCM of 6 and 8 is 24."
+            },
+            "realWorldApplication": "Buses every 6 minutes and 8 minutes first leave together again after 24 minutes."
+          }
+        },
+        {
+          "id": "6.NS.B.4.distributive-common-factor",
+          "title": "Rewrite a sum using the distributive property",
+          "sortOrder": 3,
+          "description": "Write a sum of two whole numbers 1–100 as a multiple of a sum of two numbers with no common factor.",
+          "lesson": {
+            "explanationChunks": [
+              "If two numbers share a common factor, you can factor it out using the distributive property.",
+              "36 + 8 = 4 × 9 + 4 × 2 = 4(9 + 2). The numbers 9 and 2 have no common factor other than 1.",
+              "Using the GCF makes the factoring complete."
+            ],
+            "explanation": "If two numbers share a common factor, you can factor it out using the distributive property. 36 + 8 = 4 × 9 + 4 × 2 = 4(9 + 2). The numbers 9 and 2 have no common factor other than 1. Using the GCF makes the factoring complete.",
+            "whyItMatters": "Why it matters: Factoring a sum can make mental math easier and sets you up for later algebra.",
+            "watchOut": [
+              "Factor out the greatest common factor, not just any factor, if you want the inside numbers to share no factor other than 1.",
+              "4(9 + 2) is 4 times the sum, not 4 times 9 plus 2."
+            ],
+            "recap": "Use the GCF to write a + b = g(m + n) where m and n share no common factor other than 1.",
+            "workedExample": {
+              "problem": "Rewrite 42 + 18 by factoring out the GCF.",
+              "steps": [
+                "The GCF of 42 and 18 is 6.",
+                "42 = 6 × 7 and 18 = 6 × 3.",
+                "So 42 + 18 = 6(7 + 3)."
+              ],
+              "conclusion": "42 + 18 = 6(7 + 3)."
+            },
+            "realWorldApplication": "42 apples and 18 oranges can be packed as 6 boxes of (7 apples + 3 oranges)."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.NS.C.5",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Apply and extend previous understandings of numbers to the system of rational numbers.",
+      "officialWording": "Understand that positive and negative numbers are used together to describe quantities having opposite directions or values (e.g., temperature above/below zero, elevation above/below sea level, credits/debits, positive/negative electric charge); use positive and negative numbers to represent quantities in real-world contexts, explaining the meaning of 0 in each situation.",
+      "officialExamples": [],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.NS.C.5.opposite-quantities",
+          "title": "Positive and negative quantities",
+          "sortOrder": 1,
+          "description": "Use positive and negative numbers to show opposite directions or values in a real-world context.",
+          "lesson": {
+            "explanationChunks": [
+              "Positive and negative numbers describe opposite directions or values: above or below zero, up or down, credit or debit.",
+              "A temperature of −4°C is 4 degrees below zero. An elevation of −12 m is 12 meters below sea level.",
+              "The sign tells the direction, and the number tells how far from the zero you chose."
+            ],
+            "explanation": "Positive and negative numbers describe opposite directions or values: above or below zero, up or down, credit or debit. A temperature of −4°C is 4 degrees below zero. An elevation of −12 m is 12 meters below sea level. The sign tells the direction, and the number tells how far from the zero you chose.",
+            "whyItMatters": "Why it matters: Weather, bank accounts, and elevators all use a zero point and two opposite directions.",
+            "watchOut": [
+              "The sign is not decoration. −5 and 5 are the same distance from 0 but opposite directions.",
+              "Always say what 0 means in that situation."
+            ],
+            "recap": "A signed number has a direction from a zero point and a distance from that zero.",
+            "workedExample": {
+              "problem": "A parking garage labels street level as 0. A car is 2 floors below the street. What number represents the car’s floor?",
+              "steps": [
+                "Street level is 0.",
+                "Below the street is the negative direction.",
+                "Two floors below is −2."
+              ],
+              "conclusion": "The car is on floor −2."
+            },
+            "realWorldApplication": "If you ride an elevator from the lobby (0) down two levels, the panel can show −2."
+          }
+        },
+        {
+          "id": "6.NS.C.5.meaning-of-zero",
+          "title": "What zero means in context",
+          "sortOrder": 2,
+          "description": "Explain the meaning of 0 when positives and negatives describe a real-world situation.",
+          "lesson": {
+            "explanationChunks": [
+              "Zero is the reference point, not 'nothing happening' in every story.",
+              "For temperature, 0 might be the freezing point of water. For elevation, 0 is often sea level. For a bank account, 0 means no money owed and no money saved.",
+              "Once you name 0, positive and negative sides make sense."
+            ],
+            "explanation": "Zero is the reference point, not 'nothing happening' in every story. For temperature, 0 might be the freezing point of water. For elevation, 0 is often sea level. For a bank account, 0 means no money owed and no money saved. Once you name 0, positive and negative sides make sense.",
+            "whyItMatters": "Why it matters: If two people use different zeros, they will disagree about the same situation.",
+            "watchOut": [
+              "0 is not always 'empty.' Sea level is 0 even though the ocean is there.",
+              "A balance of 0 is different from a debt of 0 only in wording — in a bank account, 0 means neither credit nor debit."
+            ],
+            "recap": "Always state what 0 stands for before you interpret a signed number.",
+            "workedExample": {
+              "problem": "In a game, 0 means the starting score. A player has −3 points. What does 0 mean, and what happened to the player?",
+              "steps": [
+                "0 is the starting score, not the end of the game.",
+                "Negative points mean the player is 3 points below the start.",
+                "The player has lost 3 points from the starting score."
+              ],
+              "conclusion": "0 is the starting score, and −3 means 3 points below that start."
+            },
+            "realWorldApplication": "Penalty cards that subtract points only make sense if everyone agrees that 0 is the starting line."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.NS.C.6",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Apply and extend previous understandings of numbers to the system of rational numbers.",
+      "officialWording": "Understand a rational number as a point on the number line. Extend number line diagrams and coordinate axes familiar from previous grades to represent points on the line and in the plane with negative number coordinates.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.NS.C.5"
+      ],
+      "subSkills": [
+        {
+          "id": "6.NS.C.6.opposites-number-line",
+          "title": "Opposites on the number line",
+          "sortOrder": 1,
+          "description": "Recognize opposite signs as opposite sides of 0, and that the opposite of the opposite of a number is the number itself.",
+          "lesson": {
+            "explanationChunks": [
+              "On a number line, opposites sit the same distance from 0, one on each side.",
+              "The opposite of 3 is −3. The opposite of −3 is 3, which we can write as −(−3) = 3.",
+              "0 is its own opposite, because it is not on either side of itself."
+            ],
+            "explanation": "On a number line, opposites sit the same distance from 0, one on each side. The opposite of 3 is −3. The opposite of −3 is 3, which we can write as −(−3) = 3. 0 is its own opposite, because it is not on either side of itself.",
+            "whyItMatters": "Why it matters: Opposites help you understand reflections, temperature swings, and 'undoing' a move.",
+            "watchOut": [
+              "The opposite of a negative is positive. −(−5) is 5, not −5.",
+              "Opposites are about direction from 0, not about which number looks larger when you ignore the sign."
+            ],
+            "recap": "Opposites are mirrored across 0. The opposite of the opposite returns you to the start. 0 is its own opposite.",
+            "workedExample": {
+              "problem": "What is −(−7), and where is it relative to 0?",
+              "steps": [
+                "−7 is 7 units to the left of 0.",
+                "The opposite of that location is 7 units to the right of 0.",
+                "So −(−7) = 7."
+              ],
+              "conclusion": "−(−7) = 7, which is 7 units to the right of 0."
+            },
+            "realWorldApplication": "If you walk 7 steps west of a landmark and then take the opposite path, you end up 7 steps east of it."
+          },
+          "officialWording": "Recognize opposite signs of numbers as indicating locations on opposite sides of 0 on the number line; recognize that the opposite of the opposite of a number is the number itself, e.g., –(–3) = 3, and that 0 is its own opposite."
+        },
+        {
+          "id": "6.NS.C.6.signs-quadrants",
+          "title": "Signs and quadrants",
+          "sortOrder": 2,
+          "description": "Use the signs in an ordered pair to locate a point’s quadrant, and relate sign changes to reflections.",
+          "lesson": {
+            "explanationChunks": [
+              "The coordinate plane is split into four quadrants by the two axes.",
+              "A point (positive, positive) is in Quadrant I. (negative, positive) is Quadrant II. (negative, negative) is Quadrant III. (positive, negative) is Quadrant IV. Points on an axis are not in any quadrant.",
+              "If two pairs differ only by signs, the points are reflections across one or both axes. (3, 2) and (−3, 2) are reflections across the y-axis."
+            ],
+            "explanation": "The coordinate plane is split into four quadrants by the two axes. A point (positive, positive) is in Quadrant I. (negative, positive) is Quadrant II. (negative, negative) is Quadrant III. (positive, negative) is Quadrant IV. Points on an axis are not in any quadrant. If two pairs differ only by signs, the points are reflections across one or both axes. (3, 2) and (−3, 2) are reflections across the y-axis.",
+            "whyItMatters": "Why it matters: Maps, games, and graphs all use quadrants to say which region a point is in.",
+            "watchOut": [
+              "The first number is x (left/right), the second is y (down/up). Do not swap them.",
+              "A sign change of x reflects across the y-axis, not the x-axis."
+            ],
+            "recap": "The signs of (x, y) tell the quadrant. Changing signs reflects the point across an axis.",
+            "workedExample": {
+              "problem": "In which quadrant is the point (−4, 5)? What point is its reflection across the y-axis?",
+              "steps": [
+                "x is negative and y is positive, so the point is left of the y-axis and above the x-axis: Quadrant II.",
+                "A reflection across the y-axis changes the sign of x only.",
+                "The reflection is (4, 5), in Quadrant I."
+              ],
+              "conclusion": "(−4, 5) is in Quadrant II, and its reflection across the y-axis is (4, 5)."
+            },
+            "realWorldApplication": "A sprite at (−4, 5) flipped across a vertical center line appears at (4, 5)."
+          },
+          "officialWording": "Understand signs of numbers in ordered pairs as indicating locations in quadrants of the coordinate plane; recognize that when two ordered pairs differ only by signs, the locations of the points are related by reflections across one or both axes."
+        },
+        {
+          "id": "6.NS.C.6.plot-rationals",
+          "title": "Plot rational numbers",
+          "sortOrder": 3,
+          "description": "Place integers and other rational numbers on a number line, and plot pairs on the coordinate plane.",
+          "lesson": {
+            "explanationChunks": [
+              "Every rational number is a point on the number line, including fractions and negatives.",
+              "To plot −1/2, go half a unit to the left of 0. To plot (1/2, −2), go half a unit right and 2 units down.",
+              "The same idea works on a vertical number line, like a thermometer."
+            ],
+            "explanation": "Every rational number is a point on the number line, including fractions and negatives. To plot −1/2, go half a unit to the left of 0. To plot (1/2, −2), go half a unit right and 2 units down. The same idea works on a vertical number line, like a thermometer.",
+            "whyItMatters": "Why it matters: Plotting is how you turn a number or a pair into a location you can see.",
+            "watchOut": [
+              "−1/2 is between −1 and 0, not between 0 and 1.",
+              "Plot x first, then y."
+            ],
+            "recap": "A rational number is a location. Plot it by moving the correct distance and direction from 0, or from the origin for a pair.",
+            "workedExample": {
+              "problem": "Where do you plot the point (−1, 3/2)?",
+              "steps": [
+                "Start at the origin (0, 0).",
+                "Move 1 unit left because x = −1.",
+                "Move 3/2 = 1.5 units up because y = 3/2."
+              ],
+              "conclusion": "The point (−1, 3/2) is 1 unit left of the origin and 1.5 units up."
+            },
+            "realWorldApplication": "A treasure map that says “1 step west and 1 1/2 steps north” is the point (−1, 3/2) if east and north are positive."
+          },
+          "officialWording": "Find and position integers and other rational numbers on a horizontal or vertical number line diagram; find and position pairs of integers and other rational numbers on a coordinate plane."
+        }
+      ]
+    },
+    {
+      "code": "6.NS.C.7",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Apply and extend previous understandings of numbers to the system of rational numbers.",
+      "officialWording": "Understand ordering and absolute value of rational numbers.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.NS.C.6"
+      ],
+      "subSkills": [
+        {
+          "id": "6.NS.C.7.inequality-position",
+          "title": "Inequalities as positions",
+          "sortOrder": 1,
+          "description": "Interpret an inequality as a statement about which number is to the right of the other on a number line.",
+          "lesson": {
+            "explanationChunks": [
+              "On a number line that runs from left to right, the greater number is always farther to the right.",
+              "The inequality −3 > −7 means −3 is to the right of −7, even though both are negative.",
+              "You are comparing positions, not 'which looks bigger if you drop the signs.'"
+            ],
+            "explanation": "On a number line that runs from left to right, the greater number is always farther to the right. The inequality −3 > −7 means −3 is to the right of −7, even though both are negative. You are comparing positions, not 'which looks bigger if you drop the signs.'",
+            "whyItMatters": "Why it matters: Position language keeps inequalities honest for negatives, temperatures, and timelines.",
+            "watchOut": [
+              "−3 is greater than −7, because it is closer to zero on the right side of −7.",
+              "The open end of > points to the larger number, which is the one farther right."
+            ],
+            "recap": "a > b means a is to the right of b on a left-to-right number line.",
+            "workedExample": {
+              "problem": "Interpret −1 > −5 as a statement about a number line.",
+              "steps": [
+                "Both numbers are to the left of 0.",
+                "−1 is closer to 0 than −5 is, so −1 is to the right of −5.",
+                "That is why −1 > −5 is true."
+              ],
+              "conclusion": "−1 > −5 means −1 is located to the right of −5."
+            },
+            "realWorldApplication": "On a hallway numbered from −5 to 3, room −1 is farther toward the positive rooms than room −5 is."
+          },
+          "officialWording": "Interpret statements of inequality as statements about the relative position of two numbers on a number line diagram."
+        },
+        {
+          "id": "6.NS.C.7.order-real-world",
+          "title": "Order rational numbers in context",
+          "sortOrder": 2,
+          "description": "Write and explain statements of order for rational numbers in a real-world context.",
+          "lesson": {
+            "explanationChunks": [
+              "You can write order statements about temperatures, elevations, or scores using inequalities.",
+              "−3°C > −7°C means −3°C is warmer than −7°C, because −3 is to the right of −7 on the thermometer.",
+              "Always name the unit and what 'greater' means in that story (warmer, higher, more money)."
+            ],
+            "explanation": "You can write order statements about temperatures, elevations, or scores using inequalities. −3°C > −7°C means −3°C is warmer than −7°C, because −3 is to the right of −7 on the thermometer. Always name the unit and what 'greater' means in that story (warmer, higher, more money).",
+            "whyItMatters": "Why it matters: A number comparison only helps if you can say it in everyday words too.",
+            "watchOut": [
+              "Colder temperatures can have numbers that look 'larger' if you ignore the sign. Compare positions, not the digits alone.",
+              "Include the unit, like °C or meters."
+            ],
+            "recap": "Write an inequality and explain it in context, using what 'greater' means in that situation.",
+            "workedExample": {
+              "problem": "It is −3°C in the morning and −7°C at night. Write an inequality and explain which time is warmer.",
+              "steps": [
+                "−3 is to the right of −7 on a thermometer number line.",
+                "So −3°C > −7°C.",
+                "Morning is warmer than night."
+              ],
+              "conclusion": "−3°C > −7°C, so the morning is warmer."
+            },
+            "realWorldApplication": "A weather app that ranks days from coldest to warmest is putting the more-right numbers later in the list."
+          },
+          "officialWording": "Write, interpret, and explain statements of order for rational numbers in real-world contexts."
+        },
+        {
+          "id": "6.NS.C.7.absolute-value",
+          "title": "Absolute value as distance",
+          "sortOrder": 3,
+          "description": "Treat absolute value as distance from 0, and as magnitude in a real-world situation.",
+          "lesson": {
+            "explanationChunks": [
+              "The absolute value of a number is its distance from 0 on the number line. Distance is never negative.",
+              "We write |−30| = 30. For a bank balance of −30 dollars, the size of the debt is 30 dollars.",
+              "Absolute value answers 'how far?' not 'which way?'"
+            ],
+            "explanation": "The absolute value of a number is its distance from 0 on the number line. Distance is never negative. We write |−30| = 30. For a bank balance of −30 dollars, the size of the debt is 30 dollars. Absolute value answers 'how far?' not 'which way?'",
+            "whyItMatters": "Why it matters: You often care about the size of a change or a debt, not only its direction.",
+            "watchOut": [
+              "|−4| is 4, not −4.",
+              "Absolute value does not tell you whether the account is overdrawn or in credit — only the size."
+            ],
+            "recap": "Absolute value is distance from 0, or the magnitude of a signed quantity.",
+            "workedExample": {
+              "problem": "A scuba diver is at −12 m relative to the surface (0). What is |−12|, and what does it mean?",
+              "steps": [
+                "|−12| = 12.",
+                "The diver is 12 meters from the surface.",
+                "The sign told us the direction (down); the absolute value told us the depth."
+              ],
+              "conclusion": "|−12| = 12, so the diver is 12 meters below the surface."
+            },
+            "realWorldApplication": "A diving computer can show −12 m for position and 12 m for depth."
+          },
+          "officialWording": "Understand the absolute value of a rational number as its distance from 0 on the number line; interpret absolute value as magnitude for a positive or negative quantity in a real-world situation."
+        },
+        {
+          "id": "6.NS.C.7.abs-vs-order",
+          "title": "Absolute value vs. order",
+          "sortOrder": 4,
+          "description": "Distinguish a comparison of absolute values from a comparison of order.",
+          "lesson": {
+            "explanationChunks": [
+              "Order tells you which number is farther right. Absolute value tells you which is farther from 0.",
+              "An account balance less than −30 dollars, like −40, is farther left, so it is a greater debt: |−40| = 40, which is greater than 30.",
+              "So a smaller (more negative) balance can mean a larger debt."
+            ],
+            "explanation": "Order tells you which number is farther right. Absolute value tells you which is farther from 0. An account balance less than −30 dollars, like −40, is farther left, so it is a greater debt: |−40| = 40, which is greater than 30. So a smaller (more negative) balance can mean a larger debt.",
+            "whyItMatters": "Why it matters: Money, elevation, and temperature all have this 'direction versus size' trap.",
+            "watchOut": [
+              "'Less than −30' is not the same as 'a debt less than 30.' It is a more negative balance, so a bigger debt.",
+              "Compare |a| and |b| when you care about size; compare a and b when you care about order."
+            ],
+            "recap": "Order and absolute value ask different questions. A more negative number is smaller but can have a larger magnitude.",
+            "workedExample": {
+              "problem": "Which is a greater debt: −20 dollars or −35 dollars? Use absolute value and order.",
+              "steps": [
+                "−35 < −20, so −35 is the smaller balance.",
+                "|−35| = 35 and |−20| = 20, so the debt of 35 dollars is larger.",
+                "−35 dollars is the greater debt."
+              ],
+              "conclusion": "−35 is less than −20, but |−35| is greater, so −35 dollars is the larger debt."
+            },
+            "realWorldApplication": "Owing 35 dollars is worse than owing 20 dollars, even though −35 is the smaller number."
+          },
+          "officialWording": "Distinguish comparisons of absolute value from statements about order."
+        }
+      ]
+    },
+    {
+      "code": "6.NS.C.8",
+      "grade": 6,
+      "clusterCode": "6.NS",
+      "clusterTitle": "Apply and extend previous understandings of numbers to the system of rational numbers.",
+      "officialWording": "Solve real-world and mathematical problems by graphing points in all four quadrants of the coordinate plane. Include use of coordinates and absolute value to find distances between points with the same first coordinate or the same second coordinate.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.NS.C.6"
+      ],
+      "subSkills": [
+        {
+          "id": "6.NS.C.8.graph-all-quadrants",
+          "title": "Graph points in all four quadrants",
+          "sortOrder": 1,
+          "description": "Graph points with positive or negative coordinates to solve a real-world or mathematical problem.",
+          "lesson": {
+            "explanationChunks": [
+              "A coordinate plane lets you show locations in every direction from a starting point, not just up and right.",
+              "If a park map puts a fountain at (0, 0), a bench at (−3, 2) is 3 units west and 2 units north, depending on the scale.",
+              "Plot each point carefully, then read relationships from the graph."
+            ],
+            "explanation": "A coordinate plane lets you show locations in every direction from a starting point, not just up and right. If a park map puts a fountain at (0, 0), a bench at (−3, 2) is 3 units west and 2 units north, depending on the scale. Plot each point carefully, then read relationships from the graph.",
+            "whyItMatters": "Why it matters: City maps, game boards, and science plots all need the other three quadrants, not just Quadrant I.",
+            "watchOut": [
+              "Negative x is the opposite direction of positive x, not a second copy of the first quadrant.",
+              "Keep the scale the same on both axes unless the problem says otherwise."
+            ],
+            "recap": "Plot (x, y) in the correct quadrant and use the graph to answer the question.",
+            "workedExample": {
+              "problem": "A map has a school at (0, 0) and a library at (−4, 3). Describe how to get from the school to the library if 1 unit = 1 block east or north.",
+              "steps": [
+                "x = −4 means 4 blocks west (the opposite of east).",
+                "y = 3 means 3 blocks north.",
+                "Walk 4 blocks west and 3 blocks north."
+              ],
+              "conclusion": "The library is 4 blocks west and 3 blocks north of the school."
+            },
+            "realWorldApplication": "A downtown grid with a station at the origin uses negative coordinates for blocks west or south."
+          }
+        },
+        {
+          "id": "6.NS.C.8.same-axis-distance",
+          "title": "Distance between aligned points",
+          "sortOrder": 2,
+          "description": "Use coordinates and absolute value to find the distance between points that share an x- or y-coordinate.",
+          "lesson": {
+            "explanationChunks": [
+              "If two points have the same x-coordinate, they sit on a vertical line. The distance is the difference of the y-values, as an absolute value.",
+              "If they have the same y-coordinate, they sit on a horizontal line, and you use |x2 − x1|.",
+              "Absolute value makes the distance positive even if one coordinate is negative."
+            ],
+            "explanation": "If two points have the same x-coordinate, they sit on a vertical line. The distance is the difference of the y-values, as an absolute value. If they have the same y-coordinate, they sit on a horizontal line, and you use |x2 − x1|. Absolute value makes the distance positive even if one coordinate is negative.",
+            "whyItMatters": "Why it matters: This is how you find a straight city-block length on a map when the two places share a street.",
+            "watchOut": [
+              "Do not use the Pythagorean theorem when the points already share a coordinate — the path is horizontal or vertical.",
+              "Include both signs when you subtract, then take absolute value."
+            ],
+            "recap": "Distance between aligned points is |x2 − x1| or |y2 − y1|, depending on which coordinate they share.",
+            "workedExample": {
+              "problem": "Find the distance between (−2, 5) and (−2, −1).",
+              "steps": [
+                "The x-coordinates are the same, so the points are on a vertical line.",
+                "Distance = |5 − (−1)| = |5 + 1| = 6.",
+                "The points are 6 units apart."
+              ],
+              "conclusion": "The distance is 6 units."
+            },
+            "realWorldApplication": "A north-south walking path from y = 5 to y = −1 on the same street is 6 blocks long."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.A.1",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Apply and extend previous understandings of arithmetic to algebraic expressions.",
+      "officialWording": "Write and evaluate numerical expressions involving whole-number exponents.",
+      "officialExamples": [],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.EE.A.1.write-exponents",
+          "title": "Write expressions with whole-number exponents",
+          "sortOrder": 1,
+          "description": "Write a numerical expression that uses a whole-number exponent to show repeated multiplication.",
+          "lesson": {
+            "explanationChunks": [
+              "An exponent tells how many times to use a number as a factor. 5³ means 5 × 5 × 5, not 5 × 3.",
+              "The base is the number being multiplied, and the exponent is the small raised number.",
+              "You can write a story amount, like the volume of a cube, as a power."
+            ],
+            "explanation": "An exponent tells how many times to use a number as a factor. 5³ means 5 × 5 × 5, not 5 × 3. The base is the number being multiplied, and the exponent is the small raised number. You can write a story amount, like the volume of a cube, as a power.",
+            "whyItMatters": "Why it matters: Exponents are a short way to write repeated factors in area, volume, and growing patterns.",
+            "watchOut": [
+              "5³ is not 15. It is 5 multiplied by itself three times.",
+              "The exponent applies to the base, not to a nearby coefficient unless parentheses say so."
+            ],
+            "recap": "A whole-number exponent counts how many times the base is used as a factor.",
+            "workedExample": {
+              "problem": "Write 2 × 2 × 2 × 2 as an expression with an exponent.",
+              "steps": [
+                "The base is 2, used as a factor 4 times.",
+                "That is 2⁴.",
+                "2⁴ is a short way to write the product."
+              ],
+              "conclusion": "2 × 2 × 2 × 2 = 2⁴."
+            },
+            "realWorldApplication": "A square photo that is folded in half four times has a side scaled by 1/2 four times, which you can write with an exponent."
+          }
+        },
+        {
+          "id": "6.EE.A.1.evaluate-exponents",
+          "title": "Evaluate numerical expressions with exponents",
+          "sortOrder": 2,
+          "description": "Evaluate a numerical expression that includes whole-number exponents, using the order of operations.",
+          "lesson": {
+            "explanationChunks": [
+              "To evaluate an expression with exponents, compute the powers first unless parentheses change the order.",
+              "In 3 + 2⁴, first find 2⁴ = 16, then add 3 to get 19. If you add first, you get the wrong value.",
+              "Parentheses and exponents work together with multiplication, division, addition, and subtraction."
+            ],
+            "explanation": "To evaluate an expression with exponents, compute the powers first unless parentheses change the order. In 3 + 2⁴, first find 2⁴ = 16, then add 3 to get 19. If you add first, you get the wrong value. Parentheses and exponents work together with multiplication, division, addition, and subtraction.",
+            "whyItMatters": "Why it matters: A single misplaced step in the order of operations changes the result completely.",
+            "watchOut": [
+              "Do not multiply the base by the exponent.",
+              "In 2 × 3², only the 3 is squared: 2 × 9 = 18, not 6² = 36."
+            ],
+            "recap": "Evaluate exponents first (after parentheses), then the rest of the operations in order.",
+            "workedExample": {
+              "problem": "Evaluate 2 × 5² + 1.",
+              "steps": [
+                "5² = 25.",
+                "2 × 25 = 50.",
+                "50 + 1 = 51."
+              ],
+              "conclusion": "2 × 5² + 1 = 51."
+            },
+            "realWorldApplication": "A score of 2 times a 5-point bonus squared, plus 1 extra point, is 2 × 5² + 1 = 51."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.A.2",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Apply and extend previous understandings of arithmetic to algebraic expressions.",
+      "officialWording": "Write, read, and evaluate expressions in which letters stand for numbers.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.EE.A.1"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.A.2.write-expressions",
+          "title": "Write expressions with letters",
+          "sortOrder": 1,
+          "description": "Write an expression that records operations with numbers and letters standing for numbers.",
+          "lesson": {
+            "explanationChunks": [
+              "A letter can stand for a number you do not know yet, or for any number in a set.",
+              "The words 'subtract y from 5' mean start with 5 and take y away, which is 5 − y, not y − 5.",
+              "Products can be written as 3y or 3 × y. The letter is just a placeholder for a number."
+            ],
+            "explanation": "A letter can stand for a number you do not know yet, or for any number in a set. The words 'subtract y from 5' mean start with 5 and take y away, which is 5 − y, not y − 5. Products can be written as 3y or 3 × y. The letter is just a placeholder for a number.",
+            "whyItMatters": "Why it matters: Writing an expression lets you record a calculation before you know the exact value.",
+            "watchOut": [
+              "Order matters in subtraction and division. 'Subtract y from 5' is 5 − y.",
+              "3y means 3 times y, not 3 + y."
+            ],
+            "recap": "Translate the words into operations, keeping the order of subtraction and division honest.",
+            "workedExample": {
+              "problem": "Write an expression for '7 more than the product of 4 and n.'",
+              "steps": [
+                "The product of 4 and n is 4n.",
+                "7 more than that is 4n + 7.",
+                "That expression works for any number n."
+              ],
+              "conclusion": "The expression is 4n + 7."
+            },
+            "realWorldApplication": "A ride costs $4 per ticket plus a $7 parking fee, so the total for n tickets is 4n + 7."
+          },
+          "officialWording": "Write expressions that record operations with numbers and with letters standing for numbers."
+        },
+        {
+          "id": "6.EE.A.2.expression-parts",
+          "title": "Name parts of an expression",
+          "sortOrder": 2,
+          "description": "Identify sum, term, product, factor, quotient, and coefficient, and view a grouped part as a single entity.",
+          "lesson": {
+            "explanationChunks": [
+              "Expressions have parts with names: a sum is the result of adding terms, a product is the result of multiplying factors, and a quotient is the result of division.",
+              "A coefficient is the number factor in front of a letter, like the 2 in 2(8 + 7) or the 6 in 6s².",
+              "You can also view (8 + 7) as a single entity — one factor in a product — and as a sum of two terms."
+            ],
+            "explanation": "Expressions have parts with names: a sum is the result of adding terms, a product is the result of multiplying factors, and a quotient is the result of division. A coefficient is the number factor in front of a letter, like the 2 in 2(8 + 7) or the 6 in 6s². You can also view (8 + 7) as a single entity — one factor in a product — and as a sum of two terms.",
+            "whyItMatters": "Why it matters: Naming the parts helps you talk about structure, which is how you later simplify and solve.",
+            "watchOut": [
+              "A term can itself be a product, like 6s².",
+              "The coefficient of s in 5 + s is 1, even though the 1 is not written."
+            ],
+            "recap": "Use the words term, factor, coefficient, sum, product, and quotient to describe structure. A grouped part can be one entity.",
+            "workedExample": {
+              "problem": "In 2(8 + 7), describe the expression as a product and name a single entity inside it.",
+              "steps": [
+                "2(8 + 7) is a product of two factors: 2 and (8 + 7).",
+                "The factor (8 + 7) is a single entity, and it is also a sum of the terms 8 and 7.",
+                "2 is a coefficient of the quantity (8 + 7)."
+              ],
+              "conclusion": "2(8 + 7) is a product of two factors; (8 + 7) is both a single entity and a sum of two terms."
+            },
+            "realWorldApplication": "A price tag of '2 packs of (8 pencils + 7 erasers)' is the same structure as 2(8 + 7)."
+          },
+          "officialWording": "Identify parts of an expression using mathematical terms (sum, term, product, factor, quotient, coefficient); view one or more parts of an expression as a single entity."
+        },
+        {
+          "id": "6.EE.A.2.evaluate-expressions",
+          "title": "Evaluate expressions at specific values",
+          "sortOrder": 3,
+          "description": "Evaluate an expression or formula at a given value, using the conventional order of operations.",
+          "lesson": {
+            "explanationChunks": [
+              "To evaluate an expression, replace each letter with the given number and compute, following the order of operations.",
+              "Formulas from real life work the same way. For a cube with side s, V = s³ and A = 6s².",
+              "If s = 1/2, then V = (1/2)³ = 1/8 and A = 6 × (1/2)² = 6 × 1/4 = 3/2."
+            ],
+            "explanation": "To evaluate an expression, replace each letter with the given number and compute, following the order of operations. Formulas from real life work the same way. For a cube with side s, V = s³ and A = 6s². If s = 1/2, then V = (1/2)³ = 1/8 and A = 6 × (1/2)² = 6 × 1/4 = 3/2.",
+            "whyItMatters": "Why it matters: Plugging a value into a formula is how you get a volume, a bill, or a score from a rule.",
+            "watchOut": [
+              "Replace every appearance of the letter with the same value, usually in parentheses.",
+              "Compute exponents before multiplying, unless parentheses say otherwise."
+            ],
+            "recap": "Substitute the value, then evaluate with the order of operations.",
+            "workedExample": {
+              "problem": "A cube has side length s = 1/2. Use A = 6s² to find the surface area.",
+              "steps": [
+                "Replace s with 1/2: A = 6(1/2)².",
+                "(1/2)² = 1/4.",
+                "6 × 1/4 = 3/2."
+              ],
+              "conclusion": "The surface area is 3/2 square units."
+            },
+            "realWorldApplication": "A 1/2-inch cube gift box has a total of 6 faces, each 1/4 square inch, so 3/2 square inches of wrapping."
+          },
+          "officialWording": "Evaluate expressions at specific values of their variables. Include expressions that arise from formulas used in real-world problems. Perform arithmetic operations, including those involving whole-number exponents, in the conventional order when there are no parentheses to specify a particular order (Order of Operations)."
+        }
+      ]
+    },
+    {
+      "code": "6.EE.A.3",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Apply and extend previous understandings of arithmetic to algebraic expressions.",
+      "officialWording": "Apply the properties of operations to generate equivalent expressions.",
+      "officialExamples": [
+        "Apply the distributive property to the expression 3 (2 + x) to produce the equivalent expression 6 + 3x; apply the distributive property to the expression 24x + 18y to produce the equivalent expression 6 (4x + 3y); apply properties of operations to y + y + y to produce the equivalent expression 3y."
+      ],
+      "prerequisites": [
+        "6.EE.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.A.3.distributive-property",
+          "title": "Generate equivalent expressions with the distributive property",
+          "sortOrder": 1,
+          "description": "Apply the distributive property to write an equivalent expression.",
+          "lesson": {
+            "explanationChunks": [
+              "The distributive property says a(b + c) = ab + ac. You can use it in either direction.",
+              "3(2 + x) = 6 + 3x. And 24x + 18y = 6(4x + 3y), because 6 is a common factor.",
+              "The two expressions are equivalent: they are different ways to write the same calculation."
+            ],
+            "explanation": "The distributive property says a(b + c) = ab + ac. You can use it in either direction. 3(2 + x) = 6 + 3x. And 24x + 18y = 6(4x + 3y), because 6 is a common factor. The two expressions are equivalent: they are different ways to write the same calculation.",
+            "whyItMatters": "Why it matters: Distributing or factoring can make an expression easier to evaluate or to compare.",
+            "watchOut": [
+              "Distribute to every term inside the parentheses, not just the first one.",
+              "When factoring, the common factor comes out of every term."
+            ],
+            "recap": "a(b + c) = ab + ac. You can expand or factor to make an equivalent expression.",
+            "workedExample": {
+              "problem": "Apply the distributive property to write 4(3 + y) as a sum.",
+              "steps": [
+                "4 times 3 is 12.",
+                "4 times y is 4y.",
+                "So 4(3 + y) = 12 + 4y."
+              ],
+              "conclusion": "4(3 + y) = 12 + 4y."
+            },
+            "realWorldApplication": "4 gift bags with 3 stickers and y tattoos each hold 12 stickers plus 4y tattoos in all."
+          }
+        },
+        {
+          "id": "6.EE.A.3.combine-like-terms",
+          "title": "Combine like terms",
+          "sortOrder": 2,
+          "description": "Use properties of operations to combine like terms, such as writing y + y + y as 3y.",
+          "lesson": {
+            "explanationChunks": [
+              "Like terms have the same letter (or no letter) raised to the same power. You can add their coefficients.",
+              "y + y + y is three copies of y, so it is 3y.",
+              "You cannot combine 3y and 2x into a single term, because they are not like terms."
+            ],
+            "explanation": "Like terms have the same letter (or no letter) raised to the same power. You can add their coefficients. y + y + y is three copies of y, so it is 3y. You cannot combine 3y and 2x into a single term, because they are not like terms.",
+            "whyItMatters": "Why it matters: Combining like terms is a fast way to tidy an expression before you evaluate it.",
+            "watchOut": [
+              "Only like terms combine. 3y + 2 is already simple.",
+              "The coefficient 1 in y is understood: y + 2y = 3y."
+            ],
+            "recap": "Add or subtract coefficients of like terms to write a simpler equivalent expression.",
+            "workedExample": {
+              "problem": "Write y + y + y as a single term.",
+              "steps": [
+                "There are three y terms.",
+                "Adding the coefficients 1 + 1 + 1 gives 3.",
+                "The equivalent expression is 3y."
+              ],
+              "conclusion": "y + y + y = 3y."
+            },
+            "realWorldApplication": "Three equal piles of y cards each can be described as one pile of 3y cards."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.A.4",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Apply and extend previous understandings of arithmetic to algebraic expressions.",
+      "officialWording": "Identify when two expressions are equivalent (i.e., when the two expressions name the same number regardless of which value is substituted into them).",
+      "officialExamples": [
+        "The expressions y + y + y and 3y are equivalent because they name the same number regardless of which number y stands for."
+      ],
+      "prerequisites": [
+        "6.EE.A.3"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.A.4.identify-equivalent",
+          "title": "Identify equivalent expressions",
+          "sortOrder": 1,
+          "description": "Decide whether two expressions are equivalent, meaning they name the same number for every substitution.",
+          "lesson": {
+            "explanationChunks": [
+              "Two expressions are equivalent if they name the same number no matter which value you substitute.",
+              "y + y + y and 3y are equivalent because both are three times y, for every y.",
+              "y + 2 and 3y are not equivalent: when y = 1, the first is 3 and the second is 3, but when y = 0, the first is 2 and the second is 0."
+            ],
+            "explanation": "Two expressions are equivalent if they name the same number no matter which value you substitute. y + y + y and 3y are equivalent because both are three times y, for every y. y + 2 and 3y are not equivalent: when y = 1, the first is 3 and the second is 3, but when y = 0, the first is 2 and the second is 0.",
+            "whyItMatters": "Why it matters: Checking equivalence protects you from 'they looked the same this once' mistakes.",
+            "watchOut": [
+              "Matching at one value is not enough. Test more than one number, or use properties to rewrite.",
+              "Equivalent expressions are not always visually similar."
+            ],
+            "recap": "Expressions are equivalent when they produce the same number for every substitution.",
+            "workedExample": {
+              "problem": "Are 2(x + 1) and 2x + 2 equivalent? Explain.",
+              "steps": [
+                "Distribute: 2(x + 1) = 2x + 2.",
+                "The two expressions are the same after using the distributive property.",
+                "They name the same number for every x."
+              ],
+              "conclusion": "Yes. 2(x + 1) and 2x + 2 are equivalent."
+            },
+            "realWorldApplication": "Two ways of pricing '2 souvenirs plus 2 dollars tax' and '2 times (a souvenir plus a dollar)' should match for every souvenir price."
+          }
+        },
+        {
+          "id": "6.EE.A.4.test-substitution",
+          "title": "Test equivalence by substitution",
+          "sortOrder": 2,
+          "description": "Use substitution with more than one value to test whether two expressions appear equivalent, and explain the limits of a test.",
+          "lesson": {
+            "explanationChunks": [
+              "Substituting a value is a quick check. If two expressions disagree for any value, they are not equivalent.",
+              "If they agree for several values, they might be equivalent, but a sure proof uses properties of operations.",
+              "Still, a single counterexample is enough to show they are not equivalent."
+            ],
+            "explanation": "Substituting a value is a quick check. If two expressions disagree for any value, they are not equivalent. If they agree for several values, they might be equivalent, but a sure proof uses properties of operations. Still, a single counterexample is enough to show they are not equivalent.",
+            "whyItMatters": "Why it matters: Testing values is a practical habit before you decide two formulas are 'the same.'",
+            "watchOut": [
+              "Agreement at one value does not prove equivalence.",
+              "A disagreement at one value does prove they are not equivalent."
+            ],
+            "recap": "A counterexample shows expressions are not equivalent. Matching at a few values is evidence, not a complete proof.",
+            "workedExample": {
+              "problem": "Is 3x and x + 3 equivalent? Test x = 0 and x = 2.",
+              "steps": [
+                "When x = 0, 3x = 0 and x + 3 = 3. Already they disagree.",
+                "When x = 2, 3x = 6 and x + 3 = 5. They disagree again.",
+                "The expressions are not equivalent."
+              ],
+              "conclusion": "3x and x + 3 are not equivalent, because they give different values (for example at x = 0)."
+            },
+            "realWorldApplication": "A 'triple the tickets' deal is not the same as 'tickets plus three,' which you can see by trying 0 tickets."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.B.5",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Reason about and solve one-variable equations and inequalities.",
+      "officialWording": "Understand solving an equation or inequality as a process of answering a question: which values from a specified set, if any, make the equation or inequality true? Use substitution to determine whether a given number in a specified set makes an equation or inequality true.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.EE.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.B.5.substitution-truth",
+          "title": "Test whether a value makes an equation or inequality true",
+          "sortOrder": 1,
+          "description": "Use substitution to decide whether a given number from a set makes an equation or inequality true.",
+          "lesson": {
+            "explanationChunks": [
+              "Solving is asking: which values from a set, if any, make the statement true?",
+              "To test, substitute the number in place of the letter and see whether the two sides match (for an equation) or the comparison holds (for an inequality).",
+              "A value that works is a solution. A value that does not work is not a solution."
+            ],
+            "explanation": "Solving is asking: which values from a set, if any, make the statement true? To test, substitute the number in place of the letter and see whether the two sides match (for an equation) or the comparison holds (for an inequality). A value that works is a solution. A value that does not work is not a solution.",
+            "whyItMatters": "Why it matters: Checking candidates is often faster than guessing, and it is how you verify a solution later.",
+            "watchOut": [
+              "Substitute into both sides, then compare.",
+              "For inequalities, a true statement like 5 > 3 means the value works."
+            ],
+            "recap": "Substitute a candidate from the set and test whether the equation or inequality is true.",
+            "workedExample": {
+              "problem": "Which of the numbers 2, 5, or 8 make x + 3 = 8 true?",
+              "steps": [
+                "If x = 2, 2 + 3 = 5, and 5 is not 8.",
+                "If x = 5, 5 + 3 = 8, which matches.",
+                "If x = 8, 8 + 3 = 11, which is not 8. Only 5 works."
+              ],
+              "conclusion": "Only 5 is a solution of x + 3 = 8 among 2, 5, and 8."
+            },
+            "realWorldApplication": "If a game needs a score plus 3 bonus points to reach 8, only a score of 5 works."
+          }
+        },
+        {
+          "id": "6.EE.B.5.solution-from-set",
+          "title": "Find all solutions from a specified set",
+          "sortOrder": 2,
+          "description": "List every value from a specified set that makes an equation or inequality true, or say that none do.",
+          "lesson": {
+            "explanationChunks": [
+              "Sometimes only some numbers in a list are allowed. You test each one.",
+              "The solution set is the collection of all values from that list that work. It might have several values, one value, or none.",
+              "For an inequality like x > 4 with the set {0, 4, 6, 9}, the solutions are 6 and 9, not 4, because 4 is not greater than 4."
+            ],
+            "explanation": "Sometimes only some numbers in a list are allowed. You test each one. The solution set is the collection of all values from that list that work. It might have several values, one value, or none. For an inequality like x > 4 with the set {0, 4, 6, 9}, the solutions are 6 and 9, not 4, because 4 is not greater than 4.",
+            "whyItMatters": "Why it matters: Real limits — whole tickets, allowed temperatures, or menu sizes — often come as a set, not as 'any number.'",
+            "watchOut": [
+              "Check every member of the set, including boundary values.",
+              "For > or <, the boundary value itself is not a solution."
+            ],
+            "recap": "Test each allowed value. The solutions are those that make the statement true.",
+            "workedExample": {
+              "problem": "From the set {1, 3, 5, 7}, which values satisfy x < 5?",
+              "steps": [
+                "1 < 5 is true, 3 < 5 is true.",
+                "5 < 5 is false, 7 < 5 is false.",
+                "The solutions from the set are 1 and 3."
+              ],
+              "conclusion": "The solutions in the set are 1 and 3."
+            },
+            "realWorldApplication": "If a ride allows heights strictly under 5 feet and the measured heights are 1, 3, 5, and 7 feet, only 1 and 3 may board."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.B.6",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Reason about and solve one-variable equations and inequalities.",
+      "officialWording": "Use variables to represent numbers and write expressions when solving a real-world or mathematical problem; understand that a variable can represent an unknown number, or, depending on the purpose at hand, any number in a specified set.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.EE.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.B.6.variable-unknown",
+          "title": "A variable as an unknown or as any number in a set",
+          "sortOrder": 1,
+          "description": "Explain that a variable can represent an unknown number, or any number in a specified set, depending on the purpose.",
+          "lesson": {
+            "explanationChunks": [
+              "A variable is a letter that stands for a number.",
+              "Sometimes that number is a single unknown you are trying to find, like the missing side of a fence. Sometimes the letter can be any number in a set, like any ticket count you might buy.",
+              "The same letter should mean the same number in one problem."
+            ],
+            "explanation": "A variable is a letter that stands for a number. Sometimes that number is a single unknown you are trying to find, like the missing side of a fence. Sometimes the letter can be any number in a set, like any ticket count you might buy. The same letter should mean the same number in one problem.",
+            "whyItMatters": "Why it matters: Knowing what the letter is allowed to be keeps a formula from being used in the wrong way.",
+            "watchOut": [
+              "Do not switch the meaning of the letter mid-problem.",
+              "If the set is whole numbers of tickets, n = 2.5 may not be allowed."
+            ],
+            "recap": "A variable stands for an unknown, or for any number in a stated set, and it keeps that meaning in the problem.",
+            "workedExample": {
+              "problem": "In 'let n be the number of sandwiches you buy,' what can n represent?",
+              "steps": [
+                "n stands for a count of sandwiches.",
+                "It can be any whole number in the set of amounts you are allowed to buy, such as 0, 1, 2, 3, …",
+                "In this story n is not a length or a price; it is a count."
+              ],
+              "conclusion": "n represents a possible number of sandwiches, a whole number in the allowed set."
+            },
+            "realWorldApplication": "A cafeteria form with a blank for 'number of sandwiches' is a variable waiting for a count."
+          }
+        },
+        {
+          "id": "6.EE.B.6.write-expression-story",
+          "title": "Write an expression for a real-world or mathematical problem",
+          "sortOrder": 2,
+          "description": "Use a variable to write an expression that represents a quantity in a problem.",
+          "lesson": {
+            "explanationChunks": [
+              "First name the variable and what it stands for. Then build the expression from the operations in the story.",
+              "If each ticket costs $9 and you also pay a $5 fee, the total for t tickets is 9t + 5.",
+              "The expression is ready to evaluate once you know t, or to set equal to a total if you need to solve."
+            ],
+            "explanation": "First name the variable and what it stands for. Then build the expression from the operations in the story. If each ticket costs $9 and you also pay a $5 fee, the total for t tickets is 9t + 5. The expression is ready to evaluate once you know t, or to set equal to a total if you need to solve.",
+            "whyItMatters": "Why it matters: Writing the expression first makes later evaluation or solving much clearer.",
+            "watchOut": [
+              "State what the variable means.",
+              "Include every part of the story, like fees or leftover amounts."
+            ],
+            "recap": "Define the variable, then write the expression that matches the story.",
+            "workedExample": {
+              "problem": "A fruit box costs $8, and you have a $3 coupon. Write an expression for the cost of b boxes after using one coupon.",
+              "steps": [
+                "Let b be the number of boxes.",
+                "The boxes cost 8b dollars.",
+                "After one $3 coupon, the expression is 8b − 3."
+              ],
+              "conclusion": "If b is the number of boxes, the cost is 8b − 3 dollars."
+            },
+            "realWorldApplication": "An online cart that multiplies $8 by the quantity and then subtracts one coupon is using 8b − 3."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.B.7",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Reason about and solve one-variable equations and inequalities.",
+      "officialWording": "Solve real-world and mathematical problems by writing and solving equations of the form x + p = q and px = q for cases in which p, q and x are all nonnegative rational numbers.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.EE.B.5",
+        "6.EE.B.6"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.B.7.solve-x-plus-p",
+          "title": "Solve equations of the form x + p = q",
+          "sortOrder": 1,
+          "description": "Write and solve x + p = q for nonnegative rational numbers, including in a real-world problem.",
+          "lesson": {
+            "explanationChunks": [
+              "An equation x + p = q says a number plus p equals q. To find x, you undo the addition by subtracting p from both sides.",
+              "If x + 4 = 11, then x = 11 − 4 = 7. You can check: 7 + 4 = 11.",
+              "p, q, and x are nonnegative in this grade, including fractions like x + 1/2 = 5/2."
+            ],
+            "explanation": "An equation x + p = q says a number plus p equals q. To find x, you undo the addition by subtracting p from both sides. If x + 4 = 11, then x = 11 − 4 = 7. You can check: 7 + 4 = 11. p, q, and x are nonnegative in this grade, including fractions like x + 1/2 = 5/2.",
+            "whyItMatters": "Why it matters: This is the structure of 'I already have some, and I need to reach a total.'",
+            "watchOut": [
+              "Subtract p from both sides, not from only one side.",
+              "Check by substituting your solution back into the original equation."
+            ],
+            "recap": "Undo addition by subtracting p from both sides, then check.",
+            "workedExample": {
+              "problem": "A tank already holds 1.5 L and ends up at 4 L after you add some water. Solve x + 1.5 = 4 for the amount you added.",
+              "steps": [
+                "x + 1.5 = 4.",
+                "Subtract 1.5 from both sides: x = 4 − 1.5 = 2.5.",
+                "Check: 2.5 + 1.5 = 4."
+              ],
+              "conclusion": "You added 2.5 L."
+            },
+            "realWorldApplication": "If a bottle is partly full at 1.5 L and you need 4 L, you pour in 2.5 L more."
+          }
+        },
+        {
+          "id": "6.EE.B.7.solve-px-equals-q",
+          "title": "Solve equations of the form px = q",
+          "sortOrder": 2,
+          "description": "Write and solve px = q for nonnegative rational numbers, including in a real-world problem.",
+          "lesson": {
+            "explanationChunks": [
+              "An equation px = q says a number times p equals q. To find x, you undo the multiplication by dividing both sides by p (when p is not 0).",
+              "If 3x = 12, then x = 12 ÷ 3 = 4. If (1/2)x = 6, then x = 6 ÷ (1/2) = 12.",
+              "Check by multiplying: p times your x should equal q."
+            ],
+            "explanation": "An equation px = q says a number times p equals q. To find x, you undo the multiplication by dividing both sides by p (when p is not 0). If 3x = 12, then x = 12 ÷ 3 = 4. If (1/2)x = 6, then x = 6 ÷ (1/2) = 12. Check by multiplying: p times your x should equal q.",
+            "whyItMatters": "Why it matters: Unit prices, equal groups, and constant speed all produce this form.",
+            "watchOut": [
+              "Divide both sides by p; do not subtract p unless the equation was addition.",
+              "If p is a fraction, dividing by p is the same as multiplying by its reciprocal."
+            ],
+            "recap": "Undo multiplication by dividing both sides by p, then check.",
+            "workedExample": {
+              "problem": "Four identical bags weigh 10 kg together. Solve 4x = 10 for the weight of one bag.",
+              "steps": [
+                "4x = 10.",
+                "Divide both sides by 4: x = 10/4 = 5/2 kg.",
+                "Check: 4 × 5/2 = 10."
+              ],
+              "conclusion": "Each bag weighs 5/2 kg, or 2.5 kg."
+            },
+            "realWorldApplication": "A 10 kg grocery run split into 4 equal bags is 2.5 kg each."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.B.8",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Reason about and solve one-variable equations and inequalities.",
+      "officialWording": "Write an inequality of the form x > c or x < c to represent a constraint or condition in a real-world or mathematical problem. Recognize that inequalities of the form x > c or x < c have infinitely many solutions; represent solutions of such inequalities on number line diagrams.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.EE.B.5"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.B.8.write-inequality",
+          "title": "Write x > c or x < c for a constraint",
+          "sortOrder": 1,
+          "description": "Write an inequality of the form x > c or x < c to represent a real-world constraint or condition.",
+          "lesson": {
+            "explanationChunks": [
+              "Some situations are not a single answer; they are a rule like 'more than' or 'less than.'",
+              "If you must be older than 12 to join a club, your age a satisfies a > 12. If a bag must weigh less than 20 kg, w < 20.",
+              "The inequality names every number that is allowed, not just one value."
+            ],
+            "explanation": "Some situations are not a single answer; they are a rule like 'more than' or 'less than.' If you must be older than 12 to join a club, your age a satisfies a > 12. If a bag must weigh less than 20 kg, w < 20. The inequality names every number that is allowed, not just one value.",
+            "whyItMatters": "Why it matters: Height limits, budget caps, and minimum scores are inequalities in everyday life.",
+            "watchOut": [
+              "'At least 12' is not the same as 'older than 12.' In this standard the forms are x > c or x < c, so be precise about whether the boundary is included. If a problem says 'more than,' use >.",
+              "Name the unit and the variable."
+            ],
+            "recap": "Translate 'more than c' to x > c and 'less than c' to x < c.",
+            "workedExample": {
+              "problem": "A ride requires you to be taller than 48 inches. Write an inequality for a person’s height h.",
+              "steps": [
+                "'Taller than 48 inches' means strictly more than 48.",
+                "So h > 48.",
+                "A height of 48 inches does not qualify."
+              ],
+              "conclusion": "h > 48, with h in inches."
+            },
+            "realWorldApplication": "The sign on the ride is a living version of h > 48."
+          }
+        },
+        {
+          "id": "6.EE.B.8.graph-inequality",
+          "title": "Graph solutions of x > c or x < c",
+          "sortOrder": 2,
+          "description": "Recognize that these inequalities have infinitely many solutions, and show them on a number line.",
+          "lesson": {
+            "explanationChunks": [
+              "The inequality x > 3 is true for 3.1, 4, 10, 100, and infinitely many other numbers.",
+              "On a number line, you show all those solutions with an open circle at 3 (because 3 itself is not included) and an arrow opening to the right.",
+              "For x < 3, the open circle is still at 3, and the arrow goes to the left."
+            ],
+            "explanation": "The inequality x > 3 is true for 3.1, 4, 10, 100, and infinitely many other numbers. On a number line, you show all those solutions with an open circle at 3 (because 3 itself is not included) and an arrow opening to the right. For x < 3, the open circle is still at 3, and the arrow goes to the left.",
+            "whyItMatters": "Why it matters: A number-line graph is a picture of every allowed value at once.",
+            "watchOut": [
+              "An open circle means the endpoint is not a solution.",
+              "The arrow must point in the direction of the solutions, not just 'toward the positive side' out of habit."
+            ],
+            "recap": "x > c and x < c have infinitely many solutions. Graph them with an open circle at c and an arrow on the true side.",
+            "workedExample": {
+              "problem": "How do you graph x < 2 on a number line?",
+              "steps": [
+                "Draw an open circle at 2, because 2 is not less than 2.",
+                "Shade or draw an arrow to the left, where the numbers smaller than 2 live.",
+                "Every number to the left of 2 is a solution."
+              ],
+              "conclusion": "An open circle at 2 with an arrow to the left represents x < 2."
+            },
+            "realWorldApplication": "A 'below 2 kg' shipping limit is an arrow of allowed weights to the left of 2 on a scale."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.EE.C.9",
+      "grade": 6,
+      "clusterCode": "6.EE",
+      "clusterTitle": "Represent and analyze quantitative relationships between dependent and independent variables.",
+      "officialWording": "Use variables to represent two quantities in a real-world problem that change in relationship to one another; write an equation to express one quantity, thought of as the dependent variable, in terms of the other quantity, thought of as the independent variable. Analyze the relationship between the dependent and independent variables using graphs and tables, and relate these to the equation.",
+      "officialExamples": [
+        "In a problem involving motion at constant speed, list and graph ordered pairs of distances and times, and write the equation d = 65t to represent the relationship between distance and time."
+      ],
+      "prerequisites": [
+        "6.EE.B.6"
+      ],
+      "subSkills": [
+        {
+          "id": "6.EE.C.9.independent-dependent",
+          "title": "Independent and dependent variables",
+          "sortOrder": 1,
+          "description": "Identify the independent and dependent variables in a real-world relationship.",
+          "lesson": {
+            "explanationChunks": [
+              "When two quantities change together, one is often the input you choose, and the other responds to it.",
+              "The independent variable is the one you think of as the input. The dependent variable depends on it.",
+              "In distance and time at a constant speed, time is often independent, and distance depends on time."
+            ],
+            "explanation": "When two quantities change together, one is often the input you choose, and the other responds to it. The independent variable is the one you think of as the input. The dependent variable depends on it. In distance and time at a constant speed, time is often independent, and distance depends on time.",
+            "whyItMatters": "Why it matters: Naming the variables clearly is the first step to writing an equation, a table, or a graph.",
+            "watchOut": [
+              "The dependent variable is not always the first letter in the story.",
+              "Ask: which quantity depends on the other?"
+            ],
+            "recap": "The independent variable is the input; the dependent variable changes in response.",
+            "workedExample": {
+              "problem": "A bike travels at a constant speed, and you record distance after different times. Which variable is independent, and which is dependent?",
+              "steps": [
+                "You choose or measure different times first.",
+                "The distance you have traveled depends on how much time has passed.",
+                "Time is independent; distance is dependent."
+              ],
+              "conclusion": "Time is independent, and distance is dependent."
+            },
+            "realWorldApplication": "A bike computer plots distance after t minutes because distance depends on the time you have been riding.",
+            "visualType": "LINEAR_SLOPE"
+          }
+        },
+        {
+          "id": "6.EE.C.9.write-equation-two-vars",
+          "title": "Write an equation relating two variables",
+          "sortOrder": 2,
+          "description": "Write an equation that expresses the dependent variable in terms of the independent variable.",
+          "lesson": {
+            "explanationChunks": [
+              "Once you know how the two quantities are related, you can write an equation.",
+              "If a car moves at a constant 65 miles per hour, then d = 65t, where d is distance in miles and t is time in hours.",
+              "The equation lets you find a missing value or compare a table and a graph to the same rule."
+            ],
+            "explanation": "Once you know how the two quantities are related, you can write an equation. If a car moves at a constant 65 miles per hour, then d = 65t, where d is distance in miles and t is time in hours. The equation lets you find a missing value or compare a table and a graph to the same rule.",
+            "whyItMatters": "Why it matters: An equation is a compact rule that a table and a graph should all agree with.",
+            "watchOut": [
+              "Include units in your definitions of the variables.",
+              "The coefficient is the rate that connects the two quantities, like 65 miles per hour."
+            ],
+            "recap": "Write dependent = (rate or rule) × independent, or whatever relationship the story gives.",
+            "workedExample": {
+              "problem": "A printer makes 12 pages per minute. Write an equation for the number of pages p after m minutes.",
+              "steps": [
+                "m is independent (minutes you run the printer).",
+                "p depends on m, at 12 pages each minute.",
+                "The equation is p = 12m."
+              ],
+              "conclusion": "p = 12m, with p in pages and m in minutes."
+            },
+            "realWorldApplication": "A job that prints 12 pages a minute is the equation p = 12m on a status screen.",
+            "visualType": "LINEAR_SLOPE"
+          }
+        },
+        {
+          "id": "6.EE.C.9.table-graph-relate",
+          "title": "Relate tables, graphs, and equations",
+          "sortOrder": 3,
+          "description": "Analyze a relationship with a table and a graph, and relate both to the equation.",
+          "lesson": {
+            "explanationChunks": [
+              "A table lists ordered pairs, a graph plots those pairs, and an equation is the rule that generates them.",
+              "For d = 65t, a table might show (1, 65), (2, 130). The graph of those points lies on a ray or line through the origin with a steepness that matches 65.",
+              "If a pair in the table does not fit the equation, something was recorded incorrectly."
+            ],
+            "explanation": "A table lists ordered pairs, a graph plots those pairs, and an equation is the rule that generates them. For d = 65t, a table might show (1, 65), (2, 130). The graph of those points lies on a ray or line through the origin with a steepness that matches 65. If a pair in the table does not fit the equation, something was recorded incorrectly.",
+            "whyItMatters": "Why it matters: Being able to move among a table, a graph, and an equation is how you check and explain a relationship.",
+            "watchOut": [
+              "The first coordinate should be the independent variable if that is how you defined it.",
+              "Points that do not fit the equation do not belong on the graph of that relationship."
+            ],
+            "recap": "Tables, graphs, and equations should tell the same story. Use each one to check the others.",
+            "workedExample": {
+              "problem": "The equation is d = 20t. What is the missing distance when t = 3, and how would that pair appear on a graph?",
+              "steps": [
+                "Substitute t = 3: d = 20 × 3 = 60.",
+                "The ordered pair is (3, 60).",
+                "On the graph, the point is 3 units along the time axis and 60 units up the distance axis."
+              ],
+              "conclusion": "When t = 3, d = 60, and the graph includes the point (3, 60)."
+            },
+            "realWorldApplication": "A 20 km/h ride recorded at 3 hours should show 60 km on both the trip log and the distance-time graph.",
+            "visualType": "LINEAR_SLOPE"
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.G.A.1",
+      "grade": 6,
+      "clusterCode": "6.G",
+      "clusterTitle": "Solve real-world and mathematical problems involving area, surface area, and volume.",
+      "officialWording": "Find the area of right triangles, other triangles, special quadrilaterals, and polygons by composing into rectangles or decomposing into triangles and other shapes; apply these techniques in the context of solving real-world and mathematical problems.",
+      "officialExamples": [],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.G.A.1.triangle-area",
+          "title": "Area of triangles",
+          "sortOrder": 1,
+          "description": "Find the area of a right triangle or other triangle using base and height, including by composing into a rectangle.",
+          "lesson": {
+            "explanationChunks": [
+              "Two copies of a triangle can be composed into a parallelogram or a rectangle whose area is base times height.",
+              "So the area of one triangle is (1/2) × base × height. The height must be perpendicular to the base you chose.",
+              "This works for right triangles and for other triangles, as long as you use the matching height."
+            ],
+            "explanation": "Two copies of a triangle can be composed into a parallelogram or a rectangle whose area is base times height. So the area of one triangle is (1/2) × base × height. The height must be perpendicular to the base you chose. This works for right triangles and for other triangles, as long as you use the matching height.",
+            "whyItMatters": "Why it matters: Triangle area is the building block for more complicated shapes, from sails to park plots.",
+            "watchOut": [
+              "The height is perpendicular to the base, not just any side.",
+              "If you compose two identical triangles into a rectangle, remember to take half at the end."
+            ],
+            "recap": "Area of a triangle is (1/2) × base × height. Two copies make a parallelogram or rectangle.",
+            "workedExample": {
+              "problem": "A right triangle has legs 6 cm and 8 cm. What is its area?",
+              "steps": [
+                "The legs can be the base and the height, because they are perpendicular.",
+                "Area = (1/2) × 6 × 8 = 24.",
+                "The area is 24 square centimeters."
+              ],
+              "conclusion": "The area is 24 cm²."
+            },
+            "realWorldApplication": "A right-triangular bike ramp with those legs covers 24 square centimeters of sidewalk in a scale drawing."
+          }
+        },
+        {
+          "id": "6.G.A.1.compose-decompose",
+          "title": "Compose and decompose polygons",
+          "sortOrder": 2,
+          "description": "Find a polygon’s area by composing into rectangles or decomposing into triangles and other shapes.",
+          "lesson": {
+            "explanationChunks": [
+              "When a shape is not a single rectangle or triangle, you can cut it into pieces you know, or add a piece to complete a rectangle.",
+              "Add the areas of the pieces, or subtract a missing piece from a completed rectangle.",
+              "The area does not change when you rearrange the pieces."
+            ],
+            "explanation": "When a shape is not a single rectangle or triangle, you can cut it into pieces you know, or add a piece to complete a rectangle. Add the areas of the pieces, or subtract a missing piece from a completed rectangle. The area does not change when you rearrange the pieces.",
+            "whyItMatters": "Why it matters: Floor plans, parks, and game boards are often irregular, but they are made of simpler pieces.",
+            "watchOut": [
+              "Use a shared side as a base or height only when it truly is one for that piece.",
+              "Keep units in square units, and do not leave a piece out when you add."
+            ],
+            "recap": "Decompose or compose a polygon into rectangles and triangles, then add or subtract areas.",
+            "workedExample": {
+              "problem": "An L-shaped patio is a 10 by 8 rectangle with a 4 by 3 rectangle removed from one corner. What is the area?",
+              "steps": [
+                "The large rectangle has area 10 × 8 = 80.",
+                "The missing rectangle has area 4 × 3 = 12.",
+                "The patio area is 80 − 12 = 68 square units."
+              ],
+              "conclusion": "The area is 68 square units."
+            },
+            "realWorldApplication": "An L-shaped patio you can see as a big rectangle minus a missing corner is easier to measure that way."
+          }
+        },
+        {
+          "id": "6.G.A.1.special-quads",
+          "title": "Area of special quadrilaterals",
+          "sortOrder": 3,
+          "description": "Find the area of special quadrilaterals, such as parallelograms and trapezoids, by decomposing or composing.",
+          "lesson": {
+            "explanationChunks": [
+              "A parallelogram can be rearranged into a rectangle with the same base and height, so its area is base × height.",
+              "A trapezoid can be split into a rectangle and triangles, or two trapezoids can make a parallelogram.",
+              "Once you know those pieces, you can handle many 'special' quadrilaterals in real problems."
+            ],
+            "explanation": "A parallelogram can be rearranged into a rectangle with the same base and height, so its area is base × height. A trapezoid can be split into a rectangle and triangles, or two trapezoids can make a parallelogram. Once you know those pieces, you can handle many 'special' quadrilaterals in real problems.",
+            "whyItMatters": "Why it matters: Ramps, tiles, and rooflines often use parallelograms and trapezoids, not just rectangles.",
+            "watchOut": [
+              "Height is perpendicular, not a slanted side.",
+              "For a trapezoid, the two bases are the parallel sides."
+            ],
+            "recap": "Rearrange or split a special quadrilateral into rectangles and triangles, then use known area formulas.",
+            "workedExample": {
+              "problem": "A parallelogram has base 9 m and perpendicular height 4 m. What is its area?",
+              "steps": [
+                "A parallelogram has the same area as a rectangle with that base and height.",
+                "Area = 9 × 4 = 36.",
+                "The area is 36 square meters."
+              ],
+              "conclusion": "The area is 36 m²."
+            },
+            "realWorldApplication": "A parallelogram-shaped garden bed 9 m along the walk and 4 m high covers 36 m² of soil."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.G.A.2",
+      "grade": 6,
+      "clusterCode": "6.G",
+      "clusterTitle": "Solve real-world and mathematical problems involving area, surface area, and volume.",
+      "officialWording": "Find the volume of a right rectangular prism with fractional edge lengths by packing it with unit cubes of the appropriate unit fraction edge lengths, and show that the volume is the same as would be found by multiplying the edge lengths of the prism. Apply the formulas V = l w h and V = b h to find volumes of right rectangular prisms with fractional edge lengths in the context of solving real-world and mathematical problems.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.NS.A.1"
+      ],
+      "subSkills": [
+        {
+          "id": "6.G.A.2.pack-unit-fraction-cubes",
+          "title": "Pack a prism with unit-fraction cubes",
+          "sortOrder": 1,
+          "description": "Find the volume of a right rectangular prism with fractional edge lengths by packing it with unit cubes of unit-fraction edge length.",
+          "lesson": {
+            "explanationChunks": [
+              "If the edges of a box are fractions, you can pack it with smaller cubes whose edges are a unit fraction, like 1/2 unit.",
+              "Count how many such cubes fit along each edge, then multiply. That count times the volume of one small cube is the volume of the box.",
+              "You get the same result as multiplying the edge lengths: V = l × w × h."
+            ],
+            "explanation": "If the edges of a box are fractions, you can pack it with smaller cubes whose edges are a unit fraction, like 1/2 unit. Count how many such cubes fit along each edge, then multiply. That count times the volume of one small cube is the volume of the box. You get the same result as multiplying the edge lengths: V = l × w × h.",
+            "whyItMatters": "Why it matters: Packing is a picture of why the volume formula still works when the edges are fractions.",
+            "watchOut": [
+              "A cube with edge 1/2 has volume (1/2)³ = 1/8, not 1/2.",
+              "Count how many small cubes fit, then multiply by the small cube’s volume."
+            ],
+            "recap": "Pack with unit-fraction cubes, multiply the counts by the small volume, and compare with l × w × h.",
+            "workedExample": {
+              "problem": "A box is 2 by 1 by 1/2 units. How many 1/2-unit cubes fill it, and what is the volume?",
+              "steps": [
+                "Along the length 2, four 1/2-unit cubes fit. Along the width 1, two fit. Along the height 1/2, one fits.",
+                "The box holds 4 × 2 × 1 = 8 cubes of volume 1/8 each.",
+                "8 × 1/8 = 1, which matches 2 × 1 × 1/2 = 1."
+              ],
+              "conclusion": "Eight 1/2-unit cubes fill the box, and the volume is 1 cubic unit."
+            },
+            "realWorldApplication": "A 2 by 1 by 1/2 storage drawer packed with 1/2-inch cubes holds eight of them, for a volume of 1 cubic unit."
+          }
+        },
+        {
+          "id": "6.G.A.2.volume-formula-fractional",
+          "title": "Volume with V = lwh or V = bh",
+          "sortOrder": 2,
+          "description": "Apply V = lwh and V = bh to find volumes of right rectangular prisms with fractional edge lengths.",
+          "lesson": {
+            "explanationChunks": [
+              "The volume of a right rectangular prism is V = l × w × h. You can also think of it as V = b × h, where b is the area of the base.",
+              "Fractional edges are fine: just multiply the fractions. A prism 3/2 by 2 by 4/3 has volume (3/2) × 2 × (4/3) = 4.",
+              "The unit is cubic units, like cubic centimeters."
+            ],
+            "explanation": "The volume of a right rectangular prism is V = l × w × h. You can also think of it as V = b × h, where b is the area of the base. Fractional edges are fine: just multiply the fractions. A prism 3/2 by 2 by 4/3 has volume (3/2) × 2 × (4/3) = 4. The unit is cubic units, like cubic centimeters.",
+            "whyItMatters": "Why it matters: Aquariums, packages, and soil bags all ask for volume, often with fractional measurements.",
+            "watchOut": [
+              "Volume uses three dimensions. Leaving one out gives area, not volume.",
+              "V = bh uses base area b, not just one side of the base."
+            ],
+            "recap": "Multiply the three edges, or multiply base area by height, including when edges are fractions.",
+            "workedExample": {
+              "problem": "Find the volume of a prism with edges 3/2 in, 2 in, and 4/3 in.",
+              "steps": [
+                "V = (3/2) × 2 × (4/3).",
+                "(3/2) × 2 = 3, and 3 × (4/3) = 4.",
+                "The volume is 4 cubic inches."
+              ],
+              "conclusion": "The volume is 4 in³."
+            },
+            "realWorldApplication": "A 3/2 by 2 by 4/3 inch parts box holds 4 cubic inches of packing foam."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.G.A.3",
+      "grade": 6,
+      "clusterCode": "6.G",
+      "clusterTitle": "Solve real-world and mathematical problems involving area, surface area, and volume.",
+      "officialWording": "Draw polygons in the coordinate plane given coordinates for the vertices; use coordinates to find the length of a side joining points with the same first coordinate or the same second coordinate. Apply these techniques in the context of solving real-world and mathematical problems.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.NS.C.8"
+      ],
+      "subSkills": [
+        {
+          "id": "6.G.A.3.plot-polygon",
+          "title": "Draw polygons from coordinates",
+          "sortOrder": 1,
+          "description": "Draw a polygon in the coordinate plane given the coordinates of its vertices.",
+          "lesson": {
+            "explanationChunks": [
+              "To draw a polygon from coordinates, plot each vertex, then connect them in order, including back to the first point.",
+              "Using graph paper or a coordinate grid keeps the sides honest.",
+              "If a vertex is in another quadrant, plot it there — the polygon can cross axes."
+            ],
+            "explanation": "To draw a polygon from coordinates, plot each vertex, then connect them in order, including back to the first point. Using graph paper or a coordinate grid keeps the sides honest. If a vertex is in another quadrant, plot it there — the polygon can cross axes.",
+            "whyItMatters": "Why it matters: Architects, map makers, and games all specify shapes by listing vertices.",
+            "watchOut": [
+              "Connect the vertices in the given order, or you may draw the wrong shape.",
+              "Do not skip the last side that closes the polygon."
+            ],
+            "recap": "Plot each given vertex and connect them in order to close the polygon.",
+            "workedExample": {
+              "problem": "A triangle has vertices (1, 1), (4, 1), and (1, 5). Describe how to draw it.",
+              "steps": [
+                "Plot (1, 1), (4, 1), and (1, 5).",
+                "Connect (1, 1) to (4, 1), (4, 1) to (1, 5), and (1, 5) back to (1, 1).",
+                "The result is a right triangle with a horizontal leg of length 3 and a vertical leg of length 4."
+              ],
+              "conclusion": "The plotted points connect to form a right triangle with legs 3 and 4."
+            },
+            "realWorldApplication": "A triangle-shaped plaza with those corner coordinates can be sketched on a city grid before anyone measures the sides."
+          }
+        },
+        {
+          "id": "6.G.A.3.side-length-from-coords",
+          "title": "Side lengths from coordinates",
+          "sortOrder": 2,
+          "description": "Use coordinates to find the length of a side that joins points with the same first or second coordinate.",
+          "lesson": {
+            "explanationChunks": [
+              "If two vertices share an x-coordinate, the side is vertical, and its length is the absolute difference of the y-coordinates.",
+              "If they share a y-coordinate, the side is horizontal, and you use the x-coordinates.",
+              "This is the same absolute-value distance you used on the coordinate plane in 6.NS.C.8, now applied to a polygon’s side."
+            ],
+            "explanation": "If two vertices share an x-coordinate, the side is vertical, and its length is the absolute difference of the y-coordinates. If they share a y-coordinate, the side is horizontal, and you use the x-coordinates. This is the same absolute-value distance you used on the coordinate plane in 6.NS.C.8, now applied to a polygon’s side.",
+            "whyItMatters": "Why it matters: You can find a fence length or a wall length from a site plan without a physical measuring tape, at least for horizontal and vertical sides.",
+            "watchOut": [
+              "Only sides that are horizontal or vertical work this way. A diagonal needs a different method later.",
+              "Use absolute value so the length is positive."
+            ],
+            "recap": "A horizontal or vertical side has length |x2 − x1| or |y2 − y1|.",
+            "workedExample": {
+              "problem": "A rectangle has vertices (2, −1), (2, 4), (6, 4), and (6, −1). What is the length of the vertical sides?",
+              "steps": [
+                "The points (2, −1) and (2, 4) share x = 2.",
+                "Length = |4 − (−1)| = 5.",
+                "The other vertical side (6, 4) to (6, −1) has the same length, 5."
+              ],
+              "conclusion": "Each vertical side is 5 units long."
+            },
+            "realWorldApplication": "A rectangular lot with those corners has north-south fences 5 units long."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.G.A.4",
+      "grade": 6,
+      "clusterCode": "6.G",
+      "clusterTitle": "Solve real-world and mathematical problems involving area, surface area, and volume.",
+      "officialWording": "Represent three-dimensional figures using nets made up of rectangles and triangles, and use the nets to find the surface area of these figures. Apply these techniques in the context of solving real-world and mathematical problems.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.G.A.1"
+      ],
+      "subSkills": [
+        {
+          "id": "6.G.A.4.identify-nets",
+          "title": "Nets of rectangular and triangular figures",
+          "sortOrder": 1,
+          "description": "Recognize or sketch a net made of rectangles and triangles for a three-dimensional figure.",
+          "lesson": {
+            "explanationChunks": [
+              "A net is a flat layout of the faces of a 3-D figure, arranged so it can fold into the solid without extra overlaps.",
+              "A rectangular prism has six rectangular faces. A triangular pyramid (tetrahedron) has four triangular faces. A triangular prism has two triangular bases and three rectangular sides.",
+              "Not every arrangement of those faces will fold correctly — some fold onto themselves or leave a gap."
+            ],
+            "explanation": "A net is a flat layout of the faces of a 3-D figure, arranged so it can fold into the solid without extra overlaps. A rectangular prism has six rectangular faces. A triangular pyramid (tetrahedron) has four triangular faces. A triangular prism has two triangular bases and three rectangular sides. Not every arrangement of those faces will fold correctly — some fold onto themselves or leave a gap.",
+            "whyItMatters": "Why it matters: Nets are how packaging designers flatten a box onto a sheet of cardboard.",
+            "watchOut": [
+              "Count the faces and their shapes before you accept a net.",
+              "A picture of all six faces of a box in a row may not fold into a cube."
+            ],
+            "recap": "A net shows all faces, flattened, in an arrangement that can fold into the solid.",
+            "workedExample": {
+              "problem": "How many rectangles and triangles are in a net for a triangular prism?",
+              "steps": [
+                "A triangular prism has two triangular bases.",
+                "It also has three rectangular lateral faces.",
+                "A correct net has 2 triangles and 3 rectangles."
+              ],
+              "conclusion": "A triangular prism net has 2 triangles and 3 rectangles."
+            },
+            "realWorldApplication": "A chocolate package shaped like a triangular prism unfolds into two triangles and three rectangles of wrapping."
+          }
+        },
+        {
+          "id": "6.G.A.4.surface-area-from-net",
+          "title": "Surface area from a net",
+          "sortOrder": 2,
+          "description": "Use a net of rectangles and triangles to find the surface area of a three-dimensional figure.",
+          "lesson": {
+            "explanationChunks": [
+              "Surface area is the total area of all the faces. A net lets you see every face and add.",
+              "Find the area of each rectangle and each triangle in the net, then add them all.",
+              "That sum is the amount of wrapping or paint needed, ignoring overlaps of tape or flaps if the problem is only about faces."
+            ],
+            "explanation": "Surface area is the total area of all the faces. A net lets you see every face and add. Find the area of each rectangle and each triangle in the net, then add them all. That sum is the amount of wrapping or paint needed, ignoring overlaps of tape or flaps if the problem is only about faces.",
+            "whyItMatters": "Why it matters: Wrapping, painting, and material estimates are surface-area problems.",
+            "watchOut": [
+              "Add every face. Missing one face undercounts the surface area.",
+              "Use square units, not cubic units (those are for volume)."
+            ],
+            "recap": "Find the area of each face in the net, then add to get the surface area.",
+            "workedExample": {
+              "problem": "A net of a cube has 6 square faces of side 3 cm. What is the surface area?",
+              "steps": [
+                "Each face has area 3 × 3 = 9 cm².",
+                "There are 6 faces.",
+                "Surface area = 6 × 9 = 54 cm²."
+              ],
+              "conclusion": "The surface area is 54 cm²."
+            },
+            "realWorldApplication": "A 3 cm cube gift needs 54 cm² of wrapping paper to cover every face."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.SP.A.1",
+      "grade": 6,
+      "clusterCode": "6.SP",
+      "clusterTitle": "Develop understanding of statistical variability.",
+      "officialWording": "Recognize a statistical question as one that anticipates variability in the data related to the question and accounts for it in the answers.",
+      "officialExamples": [
+        "“How old am I?” is not a statistical question, but “How old are the students in my school?” is a statistical question because one anticipates variability in students’ ages."
+      ],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.SP.A.1.statistical-vs-not",
+          "title": "Statistical questions vs. non-statistical questions",
+          "sortOrder": 1,
+          "description": "Tell whether a question is statistical by asking whether you anticipate variability in the data.",
+          "lesson": {
+            "explanationChunks": [
+              "A statistical question anticipates variability in the data and accounts for it in the answers.",
+              "“How old am I?” has a single known answer, so it is not statistical. “How old are the students in my school?” anticipates many different ages, so it is statistical.",
+              "If you expect a range of answers, not just one fact, you are probably asking a statistical question."
+            ],
+            "explanation": "A statistical question anticipates variability in the data and accounts for it in the answers. “How old am I?” has a single known answer, so it is not statistical. “How old are the students in my school?” anticipates many different ages, so it is statistical. If you expect a range of answers, not just one fact, you are probably asking a statistical question.",
+            "whyItMatters": "Why it matters: Knowing which questions are statistical tells you when to collect a data set, not just one fact.",
+            "watchOut": [
+              "A question can be about numbers and still not be statistical if there is no variability to anticipate.",
+              "The context matters: 'What is the temperature right now in this room?' is one reading; 'What temperatures occur in this room over a month?' is statistical."
+            ],
+            "recap": "A statistical question anticipates variability in the data. A non-statistical question has a single definite answer.",
+            "workedExample": {
+              "problem": "Is “How old are the students in my school?” a statistical question? Why?",
+              "steps": [
+                "Students in a school have many different ages.",
+                "You anticipate variability, and the answer would describe that collection of ages.",
+                "Yes, it is a statistical question."
+              ],
+              "conclusion": "Yes, because one anticipates variability in students’ ages."
+            },
+            "realWorldApplication": "A school survey about ages only makes sense because you do not expect every student to be the same age."
+          }
+        },
+        {
+          "id": "6.SP.A.1.anticipate-variability",
+          "title": "Anticipate variability in answers",
+          "sortOrder": 2,
+          "description": "Explain what variability you would anticipate in the data for a statistical question.",
+          "lesson": {
+            "explanationChunks": [
+              "Once you decide a question is statistical, think about what might vary and why.",
+              "For 'How many minutes do sixth graders spend on homework tonight?' you expect different times because students have different classes, habits, and after-school plans.",
+              "The answer should describe that spread, not pretend everyone has the same time."
+            ],
+            "explanation": "Once you decide a question is statistical, think about what might vary and why. For 'How many minutes do sixth graders spend on homework tonight?' you expect different times because students have different classes, habits, and after-school plans. The answer should describe that spread, not pretend everyone has the same time.",
+            "whyItMatters": "Why it matters: Anticipating variability helps you plan how to collect and later describe the data.",
+            "watchOut": [
+              "Variability is not a mistake. It is a feature of the question.",
+              "Do not answer a statistical question with a single number unless you are summarizing, and then say it is a summary."
+            ],
+            "recap": "Name the statistical question and the kind of variability you expect in the answers.",
+            "workedExample": {
+              "problem": "For “How many books did students in this class read last month?”, what variability would you anticipate?",
+              "steps": [
+                "Different students read different numbers of books.",
+                "Some may have read 0, others many more, depending on time and interest.",
+                "The data set will be a collection of counts, not one shared number."
+              ],
+              "conclusion": "You would anticipate different book counts from different students."
+            },
+            "realWorldApplication": "A class reading log almost never shows the same number of books for every student."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.SP.A.2",
+      "grade": 6,
+      "clusterCode": "6.SP",
+      "clusterTitle": "Develop understanding of statistical variability.",
+      "officialWording": "Understand that a set of data collected to answer a statistical question has a distribution which can be described by its center, spread, and overall shape.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.SP.A.1"
+      ],
+      "subSkills": [
+        {
+          "id": "6.SP.A.2.center-spread-shape",
+          "title": "Center, spread, and shape",
+          "sortOrder": 1,
+          "description": "Describe a data distribution by its center, spread, and overall shape.",
+          "lesson": {
+            "explanationChunks": [
+              "A data set collected to answer a statistical question has a distribution — a way the values are spread out.",
+              "You can describe that distribution by its center (a typical value), its spread (how tightly or widely the values sit), and its overall shape (symmetric, skewed, peaked, clustered, or with gaps).",
+              "A sketch or a plot helps you see all three at once."
+            ],
+            "explanation": "A data set collected to answer a statistical question has a distribution — a way the values are spread out. You can describe that distribution by its center (a typical value), its spread (how tightly or widely the values sit), and its overall shape (symmetric, skewed, peaked, clustered, or with gaps). A sketch or a plot helps you see all three at once.",
+            "whyItMatters": "Why it matters: Center, spread, and shape are the first three things a reader wants to know about a data set.",
+            "watchOut": [
+              "Center is not the only story. Two classes can have the same average with very different spreads.",
+              "Shape words should match what you see, not what you expected."
+            ],
+            "recap": "Describe a distribution by a typical center, how spread out it is, and the overall shape.",
+            "workedExample": {
+              "problem": "A set of class quiz scores is bunched between 80 and 90, with a typical score near 85, and a small tail of lower scores. Describe center, spread, and shape.",
+              "steps": [
+                "The center is near 85.",
+                "The spread is fairly tight, mostly from 80 to 90, with a few lower scores.",
+                "The shape is peaked around 85 with a tail to the left (a slight left skew)."
+              ],
+              "conclusion": "Center near 85, small spread around 80–90, slightly left-skewed shape."
+            },
+            "realWorldApplication": "A quiz histogram that piles up near 85 with a few low scores is exactly this kind of description."
+          }
+        },
+        {
+          "id": "6.SP.A.2.describe-distribution",
+          "title": "Describe a distribution from a context",
+          "sortOrder": 2,
+          "description": "Write a short description of a distribution in the context of the statistical question.",
+          "lesson": {
+            "explanationChunks": [
+              "A description should mention the context, not only the numbers.",
+              "Instead of 'the center is 12,' say 'students typically spent about 12 minutes on the warmup, with most times close together and a few much longer.'",
+              "That sentence uses center, spread, and shape in the language of the question."
+            ],
+            "explanation": "A description should mention the context, not only the numbers. Instead of 'the center is 12,' say 'students typically spent about 12 minutes on the warmup, with most times close together and a few much longer.' That sentence uses center, spread, and shape in the language of the question.",
+            "whyItMatters": "Why it matters: A description in context is what a coach, a teacher, or a city planner can actually use.",
+            "watchOut": [
+              "Do not drop the units or the subject of the data.",
+              "Mention unusual values if they stand out."
+            ],
+            "recap": "Describe center, spread, and shape in words that refer to the real situation.",
+            "workedExample": {
+              "problem": "Daily high temperatures for a week (in °C) are 18, 19, 19, 20, 20, 21, 29. Describe the distribution in context.",
+              "steps": [
+                "Most highs are clustered around 19–20°C, so the center is about 20°C.",
+                "The spread is small except for one much warmer day at 29°C.",
+                "The shape is tightly clustered with one high outlier."
+              ],
+              "conclusion": "Typical highs are about 20°C, closely grouped, with one unusually warm day of 29°C."
+            },
+            "realWorldApplication": "A week of weather with six mild days and one heat spike should be described that way, not as if every day were 29°C."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.SP.A.3",
+      "grade": 6,
+      "clusterCode": "6.SP",
+      "clusterTitle": "Develop understanding of statistical variability.",
+      "officialWording": "Recognize that a measure of center for a numerical data set summarizes all of its values with a single number, while a measure of variation describes how its values vary with a single number.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.SP.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.SP.A.3.measure-of-center",
+          "title": "A measure of center",
+          "sortOrder": 1,
+          "description": "Recognize that a measure of center summarizes all of the values with a single number.",
+          "lesson": {
+            "explanationChunks": [
+              "A measure of center, like the mean or the median, is one number that summarizes the whole numerical data set.",
+              "It does not list every value. It gives a typical or balancing value you can report and compare.",
+              "Different measures of center can give different summaries, but each one is still a single-number summary of the set."
+            ],
+            "explanation": "A measure of center, like the mean or the median, is one number that summarizes the whole numerical data set. It does not list every value. It gives a typical or balancing value you can report and compare. Different measures of center can give different summaries, but each one is still a single-number summary of the set.",
+            "whyItMatters": "Why it matters: A single summary is how you compare two groups quickly, like two classes or two weeks.",
+            "watchOut": [
+              "A measure of center hides variability. Two sets can share a mean and still look very different.",
+              "The mean and the median may not be equal, especially if the shape is skewed."
+            ],
+            "recap": "A measure of center is one number that summarizes all the values in a numerical data set.",
+            "workedExample": {
+              "problem": "The median of a class’s travel times is 15 minutes. What does that number summarize?",
+              "steps": [
+                "15 minutes is a measure of center.",
+                "It is a single number that summarizes all the travel times in the data set.",
+                "It does not tell you how spread out the times were."
+              ],
+              "conclusion": "The median 15 minutes is a one-number summary of all the travel times."
+            },
+            "realWorldApplication": "Saying 'a typical ride is 15 minutes' is using a measure of center, not listing every student’s time."
+          }
+        },
+        {
+          "id": "6.SP.A.3.measure-of-variation",
+          "title": "A measure of variation",
+          "sortOrder": 2,
+          "description": "Recognize that a measure of variation describes how the values vary with a single number.",
+          "lesson": {
+            "explanationChunks": [
+              "A measure of variation, like the interquartile range (IQR) or the mean absolute deviation (MAD), is one number that describes how spread out the values are.",
+              "A small IQR or MAD means the values sit close together. A large one means they are more spread out.",
+              "Center and variation together tell you both a typical value and how much the data bounce around it."
+            ],
+            "explanation": "A measure of variation, like the interquartile range (IQR) or the mean absolute deviation (MAD), is one number that describes how spread out the values are. A small IQR or MAD means the values sit close together. A large one means they are more spread out. Center and variation together tell you both a typical value and how much the data bounce around it.",
+            "whyItMatters": "Why it matters: Variation is how you tell a consistent process from a wildly uneven one.",
+            "watchOut": [
+              "A measure of variation is not a typical value. It is a typical amount of spread.",
+              "Include the unit: 'an IQR of 8 minutes' is clearer than just '8.'"
+            ],
+            "recap": "A measure of variation is a single number that describes how the values in a data set vary.",
+            "workedExample": {
+              "problem": "Two teams have the same mean score, but Team A has MAD 2 and Team B has MAD 9. What does that say?",
+              "steps": [
+                "The mean (center) is the same, so the typical scores match.",
+                "Team A’s scores sit closer to the mean (MAD 2).",
+                "Team B’s scores vary much more (MAD 9)."
+              ],
+              "conclusion": "Team B’s scores vary more; the MAD of 9 is a larger measure of variation than 2."
+            },
+            "realWorldApplication": "Two teams with the same average can still feel very different if one is consistent and the other is streaky."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.SP.B.4",
+      "grade": 6,
+      "clusterCode": "6.SP",
+      "clusterTitle": "Summarize and describe distributions.",
+      "officialWording": "Display numerical data in plots on a number line, including dot plots, histograms, and box plots.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.SP.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.SP.B.4.dot-plots",
+          "title": "Dot plots",
+          "sortOrder": 1,
+          "description": "Display numerical data in a dot plot on a number line.",
+          "lesson": {
+            "explanationChunks": [
+              "A dot plot shows each value as a dot above a number line. Repeated values stack.",
+              "You can see clusters, gaps, and unusual values at a glance.",
+              "The number line must use a consistent scale, and every observation should appear as a dot."
+            ],
+            "explanation": "A dot plot shows each value as a dot above a number line. Repeated values stack. You can see clusters, gaps, and unusual values at a glance. The number line must use a consistent scale, and every observation should appear as a dot.",
+            "whyItMatters": "Why it matters: Dot plots are a clear way to show a small or moderate numerical data set.",
+            "watchOut": [
+              "Do not skip a value that occurs more than once — stack the dots.",
+              "Keep the scale even so a gap is really a gap."
+            ],
+            "recap": "A dot plot places a dot for each observation above its value on a number line.",
+            "workedExample": {
+              "problem": "The data 2, 2, 3, 5, 5, 5, 8 are wait times in minutes. How would you show them on a dot plot?",
+              "steps": [
+                "Draw a number line that includes at least 2 through 8.",
+                "Place two dots at 2, one at 3, three at 5, and one at 8.",
+                "The stack at 5 shows that 5 minutes was the most common wait."
+              ],
+              "conclusion": "The dot plot has stacks of 2, 1, 3, and 1 dots at 2, 3, 5, and 8."
+            },
+            "realWorldApplication": "A bakery’s wait times pictured this way make the cluster at 5 minutes obvious."
+          }
+        },
+        {
+          "id": "6.SP.B.4.histograms",
+          "title": "Histograms",
+          "sortOrder": 2,
+          "description": "Display numerical data in a histogram.",
+          "lesson": {
+            "explanationChunks": [
+              "A histogram groups numerical data into intervals, or bins, and uses bar height to show how many observations fall in each interval.",
+              "Unlike a bar graph of categories, the axis of a histogram is a number line, and the bars usually touch.",
+              "The shape of the bars shows the distribution’s center, spread, and shape."
+            ],
+            "explanation": "A histogram groups numerical data into intervals, or bins, and uses bar height to show how many observations fall in each interval. Unlike a bar graph of categories, the axis of a histogram is a number line, and the bars usually touch. The shape of the bars shows the distribution’s center, spread, and shape.",
+            "whyItMatters": "Why it matters: Histograms are useful when there are many values and a dot plot would be too crowded.",
+            "watchOut": [
+              "Choose bins of equal width unless a problem gives you the intervals.",
+              "A histogram counts values in intervals; it does not show each individual point."
+            ],
+            "recap": "A histogram shows counts of numerical values in equal intervals on a number line.",
+            "workedExample": {
+              "problem": "Scores from 0 to 100 are grouped in intervals of 10. If 7 students scored in the 80s, how is that shown?",
+              "steps": [
+                "The interval 80–90 (or 80 up to 90, depending on the rule) gets a bar.",
+                "The height of that bar is 7.",
+                "Neighboring bars touch, because the axis is numerical."
+              ],
+              "conclusion": "A bar of height 7 over the 80s interval represents those 7 scores."
+            },
+            "realWorldApplication": "A school’s test-score histogram with a tall bar in the 80s shows that interval was the most common."
+          }
+        },
+        {
+          "id": "6.SP.B.4.box-plots",
+          "title": "Box plots",
+          "sortOrder": 3,
+          "description": "Display numerical data in a box plot.",
+          "lesson": {
+            "explanationChunks": [
+              "A box plot (box-and-whisker plot) shows the distribution using five numbers: the minimum, first quartile, median, third quartile, and maximum.",
+              "The box runs from the first to the third quartile, with a line at the median. The whiskers reach the minimum and maximum (or another stated rule).",
+              "You can compare spread and center quickly, but you do not see every individual value."
+            ],
+            "explanation": "A box plot (box-and-whisker plot) shows the distribution using five numbers: the minimum, first quartile, median, third quartile, and maximum. The box runs from the first to the third quartile, with a line at the median. The whiskers reach the minimum and maximum (or another stated rule). You can compare spread and center quickly, but you do not see every individual value.",
+            "whyItMatters": "Why it matters: Box plots are built for comparing two or more groups side by side.",
+            "watchOut": [
+              "The median is not always in the middle of the box if the data are skewed.",
+              "A box plot summarizes; a dot plot shows every point."
+            ],
+            "recap": "A box plot uses the minimum, quartiles, median, and maximum to show center and spread on a number line.",
+            "workedExample": {
+              "problem": "A data set has minimum 4, first quartile 6, median 8, third quartile 11, and maximum 15. Describe its box plot.",
+              "steps": [
+                "The box goes from 6 to 11, with a line at 8.",
+                "A whisker goes left to 4 and a whisker goes right to 15.",
+                "The right whisker is longer, so the upper values are more spread out."
+              ],
+              "conclusion": "The box is from 6 to 11 with a median at 8, and whiskers to 4 and 15."
+            },
+            "realWorldApplication": "A coach comparing two teams can put two box plots on the same scale and see center and spread at once."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.SP.B.5",
+      "grade": 6,
+      "clusterCode": "6.SP",
+      "clusterTitle": "Summarize and describe distributions.",
+      "officialWording": "Summarize numerical data sets in relation to their context, such as by:",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.SP.A.3",
+        "6.SP.B.4"
+      ],
+      "subSkills": [
+        {
+          "id": "6.SP.B.5.report-observations",
+          "title": "Report the number of observations",
+          "sortOrder": 1,
+          "description": "Summarize a numerical data set by reporting how many observations it contains.",
+          "lesson": {
+            "explanationChunks": [
+              "One basic part of a summary is how many observations you have — the size of the data set.",
+              "If 24 students reported their sleep times, the number of observations is 24, even if some times are repeated.",
+              "You need this number when you interpret a mean, a median, or a claim about the group."
+            ],
+            "explanation": "One basic part of a summary is how many observations you have — the size of the data set. If 24 students reported their sleep times, the number of observations is 24, even if some times are repeated. You need this number when you interpret a mean, a median, or a claim about the group.",
+            "whyItMatters": "Why it matters: A summary without a count can make a tiny sample sound like a whole school.",
+            "watchOut": [
+              "Repeated values still count as separate observations.",
+              "The number of observations is not the same as the number of different values."
+            ],
+            "recap": "Report how many observations are in the data set as part of the summary.",
+            "workedExample": {
+              "problem": "The sleep times 7, 7, 8, 8, 8, 9 hours were collected from a group. How many observations are there?",
+              "steps": [
+                "List the recorded times: there are 6 numbers.",
+                "The repeated 7s and 8s are still separate observations.",
+                "There are 6 observations."
+              ],
+              "conclusion": "There are 6 observations."
+            },
+            "realWorldApplication": "A sleep study with those six recorded nights should say n = 6, not 'three times, because some values repeated.'"
+          },
+          "officialWording": "Reporting the number of observations."
+        },
+        {
+          "id": "6.SP.B.5.attribute-units",
+          "title": "Describe the attribute and its units",
+          "sortOrder": 2,
+          "description": "Describe the attribute under investigation, including how it was measured and its units.",
+          "lesson": {
+            "explanationChunks": [
+              "A summary should say what was measured, how it was measured, and in what units.",
+              "“Travel time to school, measured on a weekday morning in minutes” is clearer than “the numbers are 12, 15, 18.”",
+              "The attribute and the units keep later measures of center and variability meaningful."
+            ],
+            "explanation": "A summary should say what was measured, how it was measured, and in what units. “Travel time to school, measured on a weekday morning in minutes” is clearer than “the numbers are 12, 15, 18.” The attribute and the units keep later measures of center and variability meaningful.",
+            "whyItMatters": "Why it matters: Without the attribute and units, a mean of 15 could be minutes, miles, or books.",
+            "watchOut": [
+              "Include the unit every time you report a measure.",
+              "Say how the data were collected if you know it, like a survey, a scale, or a timer."
+            ],
+            "recap": "Name the attribute, the measurement method if known, and the units.",
+            "workedExample": {
+              "problem": "A data set is 32, 28, 31, 30. The teacher says they are midday temperatures from a shaded thermometer in °C. How should you describe the attribute?",
+              "steps": [
+                "The attribute is midday temperature.",
+                "It was measured with a shaded thermometer.",
+                "The unit is degrees Celsius."
+              ],
+              "conclusion": "The attribute is midday temperature in °C, measured with a shaded thermometer."
+            },
+            "realWorldApplication": "A science log that only lists 32, 28, 31, 30 is incomplete until it says those are shaded midday temperatures in °C."
+          },
+          "officialWording": "Describing the nature of the attribute under investigation, including how it was measured and its units of measurement."
+        },
+        {
+          "id": "6.SP.B.5.center-and-variability",
+          "title": "Report center and variability in context",
+          "sortOrder": 3,
+          "description": "Give quantitative measures of center (median and/or mean) and variability (IQR and/or MAD), and describe overall patterns and striking deviations in context.",
+          "lesson": {
+            "explanationChunks": [
+              "A full numerical summary often includes a measure of center, such as the mean or the median, and a measure of variability, such as the IQR or the MAD.",
+              "You should also describe the overall pattern and any striking deviations, tied back to the context in which the data were gathered.",
+              "For example, 'The median time was 12 minutes (IQR 5 minutes), with one much longer time of 40 minutes after a late bus.'"
+            ],
+            "explanation": "A full numerical summary often includes a measure of center, such as the mean or the median, and a measure of variability, such as the IQR or the MAD. You should also describe the overall pattern and any striking deviations, tied back to the context in which the data were gathered. For example, 'The median time was 12 minutes (IQR 5 minutes), with one much longer time of 40 minutes after a late bus.'",
+            "whyItMatters": "Why it matters: Numbers plus context tell a reader what usually happened and what was unusual.",
+            "watchOut": [
+              "Report units with every measure.",
+              "Name unusual values in the context, not just as 'outliers' with no story."
+            ],
+            "recap": "Give a center, a variability measure, the overall pattern, and any striking deviations, in context.",
+            "workedExample": {
+              "problem": "Times in minutes are 10, 11, 12, 12, 13, 40. The median is 12 and the IQR is 2, ignoring any formal outlier rule for a moment. Summarize in context if these are walking times to a park.",
+              "steps": [
+                "The typical walk (median) is 12 minutes.",
+                "Most times are close together (IQR 2 minutes).",
+                "One striking time of 40 minutes stands apart from the cluster around 12."
+              ],
+              "conclusion": "Walks typically took 12 minutes with little spread, except one much longer 40-minute walk."
+            },
+            "realWorldApplication": "A walking club would treat 12 minutes as typical and ask what happened on the 40-minute day."
+          },
+          "officialWording": "Giving quantitative measures of center (median and/or mean) and variability (interquartile range and/or mean absolute deviation), as well as describing any overall pattern and any striking deviations from the overall pattern with reference to the context in which the data were gathered."
+        },
+        {
+          "id": "6.SP.B.5.choose-measure",
+          "title": "Choose measures that fit the shape and context",
+          "sortOrder": 4,
+          "description": "Relate the choice of measures of center and variability to the shape of the distribution and the context.",
+          "lesson": {
+            "explanationChunks": [
+              "The shape of the data and the context can guide which summary you choose.",
+              "If a distribution is roughly symmetric with no striking outliers, the mean and MAD are often a good pair. If it is skewed or has a striking deviation, the median and IQR may better describe a typical value and the middle spread.",
+              "The context matters too: a single extreme income in a small group can pull a mean in a way that feels misleading, while a median still describes a typical member."
+            ],
+            "explanation": "The shape of the data and the context can guide which summary you choose. If a distribution is roughly symmetric with no striking outliers, the mean and MAD are often a good pair. If it is skewed or has a striking deviation, the median and IQR may better describe a typical value and the middle spread. The context matters too: a single extreme income in a small group can pull a mean in a way that feels misleading, while a median still describes a typical member.",
+            "whyItMatters": "Why it matters: Choosing a measure is a judgment, not a single always-right recipe, and you should be able to explain your choice.",
+            "watchOut": [
+              "Do not report only the mean if a striking outlier is doing most of the pulling, unless you also mention that outlier.",
+              "Say why the measure fits the shape or the context."
+            ],
+            "recap": "Let the shape and the context help you choose a center and a variability measure, and explain the choice.",
+            "workedExample": {
+              "problem": "House prices in a neighborhood are mostly close together, with one extremely expensive house. Which measure of center might you prefer, and why?",
+              "steps": [
+                "The distribution is clustered with one striking high value.",
+                "The mean would be pulled up by that one house.",
+                "The median better describes a typical house price in this context, and you would still mention the expensive house."
+              ],
+              "conclusion": "The median is a better typical price here, because the mean would be pulled up by the one expensive house."
+            },
+            "realWorldApplication": "A realtor describing 'a typical home in this block' often leans on the median when one mansion sits on the same street."
+          },
+          "officialWording": "Relating the choice of measures of center and variability to the shape of the data distribution and the context in which the data were gathered."
+        }
+      ]
+    }
+  ]
+}

@@ -7,7 +7,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,6 +58,7 @@ import com.example.ui.theme.LocalAxiomColors
 import com.example.ui.viewmodel.AxiomUiState
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun PracticeScreen(
     uiState: AxiomUiState,
     onSelectPracticeTier: (MathTier) -> Unit,
@@ -79,11 +79,15 @@ fun PracticeScreen(
         uiState.highestTierReached.level,
         uiState.practiceTier.level
     )
-    val unlockedTiers = remember(uiState.tierProgressMap, maxUnlockedLevel) {
+    val visibleTiers = remember(uiState.tierProgressMap, maxUnlockedLevel, uiState.grade6Complete) {
         MathTier.entries.filter { tier ->
-            tier.level <= maxUnlockedLevel || uiState.tierProgressMap[tier.level]?.unlocked == true
+            tier.level <= 2 ||
+                tier.level <= maxUnlockedLevel ||
+                uiState.tierProgressMap[tier.level]?.unlocked == true
         }
     }
+    fun isTierLocked(tier: MathTier): Boolean =
+        tier.level > 1 && !uiState.grade6Complete
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -249,38 +253,62 @@ fun PracticeScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(6.dp))
-            LazyRow(
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(end = 8.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                items(unlockedTiers, key = { it.level }) { tier ->
+                visibleTiers.forEach { tier ->
                     val selected = tier == uiState.practiceTier
+                    val locked = isTierLocked(tier)
                     Box(
                         modifier = Modifier
                             .minimumInteractiveComponentSize()
                             .clip(RoundedCornerShape(10.dp))
                             .background(
-                                if (selected) MaterialTheme.colorScheme.primaryContainer
-                                else MaterialTheme.colorScheme.surface
+                                when {
+                                    locked -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                    selected -> MaterialTheme.colorScheme.primaryContainer
+                                    else -> MaterialTheme.colorScheme.surface
+                                }
                             )
                             .border(
-                                width = if (selected) 1.5.dp else 1.dp,
-                                color = if (selected) MaterialTheme.colorScheme.primary else axiomColors.hairline,
+                                width = if (selected && !locked) 1.5.dp else 1.dp,
+                                color = if (selected && !locked) MaterialTheme.colorScheme.primary else axiomColors.hairline,
                                 shape = RoundedCornerShape(10.dp)
                             )
-                            .clickable { onSelectPracticeTier(tier) }
+                            .then(
+                                if (locked) Modifier
+                                else Modifier.clickable { onSelectPracticeTier(tier) }
+                            )
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                             .testTag("practice_tier_pill_${tier.level}"),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "T${tier.level} · ${tier.displaySymbol(track)}",
+                            text = if (locked) {
+                                "${tier.gradeBand} · Locked"
+                            } else {
+                                tier.gradeBand
+                            },
+                            modifier = if (locked) Modifier.testTag("practice_tier_locked_${tier.level}") else Modifier,
                             style = MaterialTheme.typography.labelMedium,
-                            color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+                            color = if (locked) MaterialTheme.colorScheme.onSurfaceVariant
+                            else if (selected) MaterialTheme.colorScheme.onPrimaryContainer
                             else MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
+            }
+
+            if (!uiState.grade6Complete) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Master Grade 6 to unlock",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("practice_grade6_lock_message")
+                )
             }
 
             Spacer(modifier = Modifier.height(14.dp))

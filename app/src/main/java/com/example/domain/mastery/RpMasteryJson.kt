@@ -6,20 +6,44 @@ import org.json.JSONObject
 
 object RpMasteryJson {
     const val ASSET_PATH = "curriculum/rp_mastery_pilot.json"
+    val EXTRA_ASSET_PATHS: List<String> = listOf("curriculum/grade6_mastery.json")
 
     fun loadFromClasspath(): MasteryCurriculum {
-        val stream = Thread.currentThread().contextClassLoader?.getResourceAsStream(ASSET_PATH)
-            ?: RpMasteryJson::class.java.classLoader?.getResourceAsStream(ASSET_PATH)
-        if (stream != null) {
-            return stream.bufferedReader().use { parse(it.readText()) }
+        val texts = (listOf(ASSET_PATH) + EXTRA_ASSET_PATHS).map { path -> readResource(path) }
+        return merge(texts.map { parse(it) })
+    }
+
+    fun merge(catalogs: List<MasteryCurriculum>): MasteryCurriculum {
+        val primary = catalogs.first()
+        val seen = mutableSetOf<String>()
+        val standards = buildList {
+            catalogs.forEach { catalog ->
+                catalog.standards.forEach { standard ->
+                    if (seen.add(standard.code)) add(standard)
+                }
+            }
         }
+        return primary.copy(
+            pilotId = "grade-6-ccssm-with-rp-pilot",
+            standards = standards
+        )
+    }
+
+    private fun readResource(path: String): String {
+        val stream = Thread.currentThread().contextClassLoader?.getResourceAsStream(path)
+            ?: RpMasteryJson::class.java.classLoader?.getResourceAsStream(path)
+        if (stream != null) {
+            return stream.bufferedReader().use { it.readText() }
+        }
+        val name = path.substringAfterLast('/')
         val fallback = listOf(
-            File("src/test/resources/curriculum/rp_mastery_pilot.json"),
-            File("src/main/assets/curriculum/rp_mastery_pilot.json"),
-            File("app/src/test/resources/curriculum/rp_mastery_pilot.json")
+            File("src/test/resources/curriculum/$name"),
+            File("src/main/assets/curriculum/$name"),
+            File("app/src/test/resources/curriculum/$name"),
+            File("app/src/main/assets/curriculum/$name")
         ).firstOrNull { it.exists() }
-            ?: error("Missing catalog resource $ASSET_PATH")
-        return parse(fallback.readText())
+            ?: error("Missing catalog resource $path")
+        return fallback.readText()
     }
 
 

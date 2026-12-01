@@ -170,6 +170,7 @@ fun CurriculumScreen(
                         val moduleProgress = uiState.lessonProgressMap[lesson.id]
                         val lessonEntity = uiState.lessonsById[lesson.id]
                         val isActive = uiState.currentTier == tier
+                        val isTierLocked = tier.level > 1 && !uiState.grade6Complete
                         val isMastered = progress?.mastered == true
                         val solvedCount = progress?.solvedCount ?: 0
                         val moduleStandardProgress = uiState.standardProgressByModule[lesson.id].orEmpty()
@@ -455,9 +456,12 @@ fun CurriculumScreen(
                             ) {
                                 OutlinedButton(
                                     onClick = {
-                                        expandedChecklistTiers = expandedChecklistTiers + tier.level
-                                        onOpenTierLesson(tier)
+                                        if (!isTierLocked) {
+                                            expandedChecklistTiers = expandedChecklistTiers + tier.level
+                                            onOpenTierLesson(tier)
+                                        }
                                     },
+                                    enabled = !isTierLocked,
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
@@ -466,29 +470,43 @@ fun CurriculumScreen(
                                     Text("View skills")
                                 }
                                 Button(
-                                    onClick = { onSelectTier(tier) },
-                                    enabled = !isActive,
+                                    onClick = { if (!isTierLocked) onSelectTier(tier) },
+                                    enabled = !isActive && !isTierLocked,
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
                                         .testTag("activate_tier_${tier.level}")
                                 ) {
                                     Text(
-                                        if (isActive) "Active ($solvedCount)" else "Set Tier"
+                                        if (isTierLocked) "Locked"
+                                        else if (isActive) "Active ($solvedCount)"
+                                        else "Set Tier"
                                     )
                                 }
                             }
 
-                            val pilotForTier = uiState.allPilotStandards.filter { it.grade == if (tier.level == 1) 6 else if (tier.level == 2) 7 else -1 }
-                            if (pilotForTier.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(12.dp))
-                                PilotStandardsSection(
-                                    title = "Ratios & proportional relationships",
-                                    standards = pilotForTier,
-                                    progressByCode = uiState.masteryProgressByCode,
-                                    onOpenStandard = onOpenPilotStandard,
-                                    onOpenSubSkill = onOpenSubSkill
+                            if (isTierLocked) {
+                                Spacer(modifier = Modifier.height(8.dp))
+                                Text(
+                                    text = "Master Grade 6 to unlock",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("curriculum_grade6_lock_${tier.level}")
                                 )
+                            }
+
+                            val catalogForTier = uiState.allPilotStandards.filter { it.grade == if (tier.level == 1) 6 else if (tier.level == 2) 7 else -1 }
+                            if (catalogForTier.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                catalogForTier.groupBy { it.clusterTitle.ifBlank { it.clusterCode } }.forEach { (clusterTitle, standards) ->
+                                    PilotStandardsSection(
+                                        title = clusterTitle,
+                                        standards = standards,
+                                        progressByCode = uiState.masteryProgressByCode,
+                                        onOpenStandard = if (isTierLocked) { _ -> } else onOpenPilotStandard,
+                                        onOpenSubSkill = if (isTierLocked) { _ -> } else onOpenSubSkill
+                                    )
+                                }
                                 if (isActive) {
                                     uiState.pilotTierAdvance?.let { status ->
                                         Spacer(modifier = Modifier.height(10.dp))

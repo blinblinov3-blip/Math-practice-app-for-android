@@ -119,6 +119,7 @@ data class AxiomUiState(
     val masteryProgressByCode: Map<String, StandardMasteryProgress> = emptyMap(),
     val dueReviewCount: Int = 0,
     val pilotTierAdvance: PilotTierAdvanceStatus? = null,
+    val grade6Complete: Boolean = false,
     val allPilotStandards: List<MasteryStandard> = emptyList(),
     val masterySourceAttribution: String = "",
     val showPilotLesson: Boolean = false,
@@ -380,6 +381,7 @@ class AxiomViewModel @Inject constructor(
             masteryProgressByCode = masteryProgress,
             dueReviewCount = MasteryEngine.dueReviews(masteryProgress.values, todayEpochDay).size,
             pilotTierAdvance = repository.masteryRepository.tierAdvanceStatus(currentTier.level, masteryProgress),
+            grade6Complete = repository.masteryRepository.tierAdvanceStatus(1, masteryProgress)?.eligible == true,
             allPilotStandards = repository.masteryRepository.curriculum.standards,
             masterySourceAttribution = "Official standard wording from ${repository.masteryRepository.curriculum.sourceTitle} (${repository.masteryRepository.curriculum.sourceUrl}, retrieved ${repository.masteryRepository.curriculum.sourceRetrieved}). Lesson explanations are original.",
             showPilotLesson = local.showPilotLesson,
@@ -744,6 +746,7 @@ class AxiomViewModel @Inject constructor(
 
     fun selectActiveTier(tier: MathTier, openLessonAfter: Boolean = true) {
         viewModelScope.launch {
+            if (tier.level > 1 && !uiState.value.grade6Complete) return@launch
             repository.selectActiveTier(todayEpochDay, tier)
             ephemeral.update {
                 it.copy(
@@ -793,6 +796,7 @@ class AxiomViewModel @Inject constructor(
 
     fun selectPracticeTier(tier: MathTier) {
         val stateSnap = uiState.value
+        if (tier.level > 1 && !stateSnap.grade6Complete) return
         val nextProblem = progressionProblemFor(
             tier = tier,
             lesson = LessonCatalog.lessonForTier(tier, stateSnap.highSchoolTrack).let { fallback ->

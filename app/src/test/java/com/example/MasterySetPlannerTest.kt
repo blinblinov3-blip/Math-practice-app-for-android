@@ -32,7 +32,7 @@ class MasterySetPlannerTest {
         )
         assertEquals(6, plan.size)
         assertEquals(expected.reviewCount, kinds.count { it == PilotSlotKind.REVIEW })
-        assertTrue(plan.count { !it.isPilot } >= MasterySetPlanner.minNonPilotSlots(nonPilot.size, 6))
+        assertTrue(plan.count { !MasterySetPlanner.isRpStandard(it.standardCode) } >= MasterySetPlanner.minNonPilotSlots(nonPilot.size, 6))
     }
 
     @Test
@@ -48,7 +48,7 @@ class MasterySetPlannerTest {
                 allNonPilot = nonPilot,
                 seed = seed
             )
-            val nonRp = plan.count { !it.isPilot }
+            val nonRp = plan.count { !MasterySetPlanner.isRpStandard(it.standardCode) }
             assertTrue("seed $seed only reserved $nonRp non-RP slots: $plan", nonRp >= 2)
             assertTrue(plan.all { it.standardCode in (pilot + nonPilot) })
         }

@@ -119,4 +119,43 @@ class PracticeScreenTest {
         composeTestRule.onNodeWithTag("practice_prog_next_button").performScrollTo().performClick()
         assertTrue(nextClicked)
     }
+
+    @Test
+    fun grade7StaysLockedUntilGrade6IsComplete() {
+        val lesson = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, HighSchoolTrack.CCSSM_TRADITIONAL)
+        var selected: MathTier? = null
+        composeTestRule.setContent {
+            AxiomTheme {
+                PracticeScreen(
+                    uiState = AxiomUiState(
+                        isLoading = false,
+                        currentTier = MathTier.GRADE_6_CCSSM,
+                        practiceTier = MathTier.GRADE_6_CCSSM,
+                        practiceLesson = lesson,
+                        grade6Complete = false
+                    ),
+                    onSelectPracticeTier = { selected = it },
+                    onUpdateProgressionDraft = {},
+                    onSelectProgressionChoice = {},
+                    onToggleProgressionHint = {},
+                    onSubmitProgressionAnswer = {},
+                    onNextProgressionProblem = {},
+                    onGoToDailyProblems = {},
+                    onOpenLesson = {},
+                    onDismissPromotion = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("practice_tier_pill_1").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Grade 7 · Locked").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("practice_tier_locked_2", useUnmergedTree = true)
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("practice_grade6_lock_message").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Master Grade 6 to unlock").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithText("Grade 7 · Locked").performClick()
+        assertTrue(selected == null)
+    }
+
 }
