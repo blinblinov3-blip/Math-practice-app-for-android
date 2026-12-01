@@ -1,0 +1,6 @@
+{
+  "name": "Axiom",
+  "description": "Progressive daily mathematics practice with interactive lessons, adaptive difficulty from middle school algebra to university PDEs, offline support, and streak tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

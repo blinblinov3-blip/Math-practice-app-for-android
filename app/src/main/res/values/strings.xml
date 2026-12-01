@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Axiom</string>
+    <string name="notification_channel_name">Daily Math Reminders</string>
+    <string name="notification_channel_desc">Daily notifications to keep your mathematics practice streak alive</string>
+    <string name="notification_title">Today\'s Math Set is Ready</string>
+    <string name="notification_body">Open Axiom to complete today\'s interactive lesson and 6 daily problems.</string>
+    <string name="nav_today">Today</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_lessons">Lessons</string>
+    <string name="nav_curriculum">Curriculum</string>
+    <string name="nav_progress">Progress</string>
+    <string name="settings_title">Settings</string>
+</resources>
