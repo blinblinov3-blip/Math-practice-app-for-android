@@ -59,12 +59,23 @@ object DailyLessonSupport {
         val meta = problem.masteryMeta
         if (meta != null) {
             val skill = curriculum?.subSkillsById?.get(meta.subSkillId)
-            val title = skill?.title ?: shortTitle(meta.standardCode, meta.subSkillId)
+            if (skill != null) {
+                return listOf(
+                    RequiredLessonLink(
+                        title = skill.title,
+                        standardCode = meta.standardCode,
+                        subSkillId = meta.subSkillId,
+                        clusterCode = curriculum.standardsByCode[meta.standardCode]?.clusterCode
+                    )
+                )
+            }
+            val title = meta.skillTitle?.takeIf { it.isNotBlank() }
+                ?: shortTitle(meta.standardCode, meta.subSkillId)
             return listOf(
                 RequiredLessonLink(
                     title = title,
                     standardCode = meta.standardCode,
-                    subSkillId = meta.subSkillId,
+                    subSkillId = null,
                     clusterCode = curriculum?.standardsByCode?.get(meta.standardCode)?.clusterCode
                 )
             )

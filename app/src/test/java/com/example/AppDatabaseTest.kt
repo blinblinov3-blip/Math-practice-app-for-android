@@ -172,9 +172,6 @@ class AppDatabaseTest {
         // Verify MathProblem Room entities now record completion status, user answer, and correctness
         val completedProblems = db.mathProblemDao().getProblemsForDay(day1)
         assertEquals(CurriculumRepository.DAILY_PROBLEM_COUNT, completedProblems.size)
-        assertTrue(completedProblems[4].isScenarioExtraction)
-        assertTrue(completedProblems[5].isScenarioExtraction)
-        assertFalse(completedProblems[4].scenarioDomain.isNullOrBlank())
         completedProblems.forEach { entity ->
             assertTrue(entity.isCompleted)
             assertEquals(ProblemCompletionStatus.CORRECT.name, entity.completionStatus)
@@ -187,7 +184,8 @@ class AppDatabaseTest {
         assertNotNull(userProgress)
         assertEquals(CurriculumRepository.DAILY_PROBLEM_COUNT, userProgress!!.totalSolved)
         assertEquals(CurriculumRepository.DAILY_PROBLEM_COUNT, userProgress.totalCorrect)
-        assertEquals(MathTier.GRADE_7_CCSSM.level, userProgress.highestTierReached)
+        assertEquals(MathTier.GRADE_6_CCSSM.level, userProgress.highestTierReached)
+        assertEquals(MathTier.GRADE_6_CCSSM.level, userProgress.currentTierLevel)
 
         val offlineCompleted = mathProblemRepository.observeCompletedProblems().first()
         assertEquals(CurriculumRepository.DAILY_PROBLEM_COUNT, offlineCompleted.size)
@@ -784,84 +782,86 @@ class AppDatabaseTest {
         repository.ensureInitialized(day)
 
         val lesson1 = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, HighSchoolTrack.CCSSM_TRADITIONAL)
-        val stdRp = lesson1.standardLessons.first { it.standardCode == "6.RP" }
+        val stdNs = lesson1.standardLessons.first { it.standardCode == "6.NS" }
         val dailyProblems = db.mathProblemDao().getProblemsForDay(day).map { it.toDomain() }
-        val rpDailyProblem = dailyProblems.first { it.topicTag.contains("[6.RP]") }
-        openHowTosFor(rpDailyProblem)
+        val nsDailyProblem = dailyProblems.first { problem ->
+            problem.masteryMeta?.standardCode == "6.NS" || problem.topicTag.contains("[6.NS]")
+        }
+        openHowTosFor(nsDailyProblem)
 
         // Step 1 via Daily Problem (+1 -> 1/3)
         val dailyOutcome = repository.submitProblemAnswer(
             epochDay = day,
-            problemIndex = 0,
-            problem = rpDailyProblem,
-            userAnswer = rpDailyProblem.correctAnswer,
+            problemIndex = dailyProblems.indexOf(nsDailyProblem).coerceAtLeast(0),
+            problem = nsDailyProblem,
+            userAnswer = nsDailyProblem.correctAnswer,
             isBonus = false
         )
         assertTrue(dailyOutcome.isCorrect)
-        assertTrue("6.RP" in dailyOutcome.updatedStandardCodes)
-        val afterDaily = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.RP")!!
+        assertTrue("6.NS" in dailyOutcome.updatedStandardCodes)
+        val afterDaily = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.NS")!!
         assertEquals(1, afterDaily.masteryCount)
         assertFalse(afterDaily.isCompleted)
 
         // Step 2 via Practice Mode By-Standard Increased check (+1 -> 2/3)
-        val incCheck = stdRp.activeCheck(afterDaily.masteryCount, afterDaily.variantOffset)
+        val incCheck = stdNs.activeCheck(afterDaily.masteryCount, afterDaily.variantOffset)
         assertEquals(StandardCheckDifficulty.INCREASED, incCheck.difficulty)
         assertTrue(
             repository.submitStandardPracticeCheck(
                 epochDay = day,
                 lesson = lesson1,
                 track = HighSchoolTrack.CCSSM_TRADITIONAL,
-                standardCode = "6.RP",
+                standardCode = "6.NS",
                 check = incCheck,
                 selectedOptionIndex = incCheck.correctIndex
             )
         )
-        val afterStep2 = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.RP")!!
+        val afterStep2 = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.NS")!!
         assertEquals(2, afterStep2.masteryCount)
         assertFalse(afterStep2.isCompleted)
 
         // Wrong answer at Step 3 steps back -1 to 1/3 and increments variantOffset
-        val maxCheck = stdRp.activeCheck(afterStep2.masteryCount, afterStep2.variantOffset)
+        val maxCheck = stdNs.activeCheck(afterStep2.masteryCount, afterStep2.variantOffset)
         val wrongIdx = (maxCheck.correctIndex + 1) % maxCheck.options.size
         assertFalse(
             repository.submitStandardPracticeCheck(
                 epochDay = day,
                 lesson = lesson1,
                 track = HighSchoolTrack.CCSSM_TRADITIONAL,
-                standardCode = "6.RP",
+                standardCode = "6.NS",
                 check = maxCheck,
                 selectedOptionIndex = wrongIdx
             )
         )
-        val afterWrong = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.RP")!!
+        val afterWrong = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.NS")!!
         assertEquals(1, afterWrong.masteryCount)
         assertEquals(1, afterWrong.variantOffset)
         assertFalse(afterWrong.isCompleted)
 
-        // Complete steps 2 and 3 to finish 6.RP (3/3)
-        val incRetry = stdRp.activeCheck(afterWrong.masteryCount, afterWrong.variantOffset)
+        // Complete steps 2 and 3 to finish 6.NS (3/3)
+        val incRetry = stdNs.activeCheck(afterWrong.masteryCount, afterWrong.variantOffset)
         assertTrue(
             repository.submitStandardPracticeCheck(
                 epochDay = day,
                 lesson = lesson1,
                 track = HighSchoolTrack.CCSSM_TRADITIONAL,
-                standardCode = "6.RP",
+                standardCode = "6.NS",
                 check = incRetry,
                 selectedOptionIndex = incRetry.correctIndex
             )
         )
-        val maxRetry = stdRp.activeCheck(2, afterWrong.variantOffset)
+        val maxRetry = stdNs.activeCheck(2, afterWrong.variantOffset)
         assertTrue(
             repository.submitStandardPracticeCheck(
                 epochDay = day,
                 lesson = lesson1,
                 track = HighSchoolTrack.CCSSM_TRADITIONAL,
-                standardCode = "6.RP",
+                standardCode = "6.NS",
                 check = maxRetry,
                 selectedOptionIndex = maxRetry.correctIndex
             )
         )
-        val completedStd = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.RP")!!
+        val completedStd = db.standardLessonProgressDao().getStandardProgress(lesson1.id, "6.NS")!!
         assertEquals(3, completedStd.masteryCount)
         assertTrue(completedStd.isCompleted)
     }

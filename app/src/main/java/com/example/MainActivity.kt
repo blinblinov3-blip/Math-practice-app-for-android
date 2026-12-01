@@ -267,11 +267,6 @@ private fun AxiomAppRoot(
                             PracticeScreen(
                                 uiState = uiState,
                                 onSelectPracticeTier = viewModel::selectPracticeTier,
-                                onSelectModeType = viewModel::selectPracticeModeType,
-                                onSelectStandard = viewModel::selectPracticeStandard,
-                                onSubmitStandardOption = viewModel::submitStandardPracticeOption,
-                                onAdvanceStandardPractice = viewModel::advanceStandardPractice,
-                                onStartStandardReplay = viewModel::startStandardPracticeReplay,
                                 onUpdateProgressionDraft = viewModel::updatePracticeProgressionDraft,
                                 onSelectProgressionChoice = viewModel::selectPracticeProgressionChoice,
                                 onToggleProgressionHint = viewModel::togglePracticeProgressionHint,
@@ -287,13 +282,7 @@ private fun AxiomAppRoot(
                                     }
                                 },
                                 onOpenLesson = { navController.navigate(TopDestination.Lessons.route) },
-                                onDismissPromotion = viewModel::dismissPromotionBanner,
-                                onOpenPilotStandard = { code -> navController.navigate(LessonRoutes.standard(code)) },
-                                onSelectPilotStandard = viewModel::selectPilotStandard,
-                                onPilotDraftChange = viewModel::updatePilotPracticeDraft,
-                                onSelectPilotChoice = viewModel::selectPilotPracticeChoice,
-                                onSubmitPilotPractice = viewModel::submitPilotPractice,
-                                onAdvancePilotPractice = viewModel::advancePilotPractice
+                                onDismissPromotion = viewModel::dismissPromotionBanner
                             )
                         }
                         composable(TopDestination.Lessons.route) {

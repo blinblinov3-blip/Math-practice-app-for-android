@@ -16,6 +16,8 @@ import com.example.data.repository.MathProblemRepository
 import com.example.data.repository.MathProgressRepository
 import com.example.domain.curriculum.CurriculumRepository
 import com.example.domain.mastery.MasteryEngine
+import com.example.domain.mastery.MasteryTargetedProblems
+import com.example.domain.mastery.NonPilotStandardProgress
 import com.example.domain.mastery.MasteryStandard
 import com.example.domain.mastery.PilotTierAdvanceStatus
 import com.example.domain.mastery.StandardMasteryProgress
@@ -42,7 +44,6 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 enum class PracticeModeType(val label: String) {
-    BY_STANDARD("By Standard"),
     TIER_PROGRESSION("Tier Progression")
 }
 
@@ -86,7 +87,7 @@ data class AxiomUiState(
     val showHintForCurrent: Boolean = false,
     val practiceTier: MathTier = MathTier.GRADE_6_CCSSM,
     val practiceLesson: InteractiveLesson = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM),
-    val practiceModeType: PracticeModeType = PracticeModeType.BY_STANDARD,
+    val practiceModeType: PracticeModeType = PracticeModeType.TIER_PROGRESSION,
     val selectedPracticeStandardCode: String? = null,
     val standardPracticeReview: StandardPracticeReview? = null,
     val isPracticeReplayActive: Boolean = false,
@@ -146,7 +147,7 @@ private data class LocalEphemeralState(
     val bonusCorrect: Boolean = false,
     val showHint: Boolean = false,
     val practiceTierOverride: MathTier? = null,
-    val practiceModeType: PracticeModeType = PracticeModeType.BY_STANDARD,
+    val practiceModeType: PracticeModeType = PracticeModeType.TIER_PROGRESSION,
     val selectedPracticeStandardCode: String? = null,
     val standardPracticeReview: StandardPracticeReview? = null,
     val isPracticeReplayActive: Boolean = false,
@@ -244,12 +245,27 @@ class AxiomViewModel @Inject constructor(
         val dailyProblems = if (snapshot.storedDailyProblems.isNotEmpty()) {
             snapshot.storedDailyProblems
         } else {
-            CurriculumRepository.generateDailyProblems(
+            val fallbackLesson = LessonCatalog.lessonForTier(currentTier, prefs.highSchoolTrack)
+            val lesson = snapshot.lessonCache.cachedLessonsById[fallbackLesson.id] ?: fallbackLesson
+            val nonPilot = snapshot.standardProgress
+                .filter { it.moduleId == lesson.id }
+                .associate { row ->
+                    row.standardCode to NonPilotStandardProgress(
+                        code = row.standardCode,
+                        masteryCount = row.masteryCount,
+                        isCompleted = row.isCompleted,
+                        variantOffset = row.variantOffset
+                    )
+                }
+            MasteryTargetedProblems.generateDaily(
                 tier = currentTier,
-                epochDay = todayEpochDay,
-                consecutiveCorrect = userProgress.consecutiveCorrect,
-                maxLearnedTierLevel = currentTier.level,
-                highSchoolTrack = prefs.highSchoolTrack
+                lesson = lesson,
+                curriculum = repository.masteryRepository.curriculum,
+                masteryProgress = masteryProgress,
+                nonPilotProgress = nonPilot,
+                todayEpochDay = todayEpochDay,
+                seed = todayEpochDay * 17L + currentTier.level,
+                slotCount = CurriculumRepository.DAILY_PROBLEM_COUNT
             ).mapIndexed { idx, problem ->
                 DailyProblemState(index = idx, problem = problem)
             }
@@ -291,13 +307,16 @@ class AxiomViewModel @Inject constructor(
         val resolvedActiveFoundation = local.activeFoundationId?.let { id ->
             resolvedFoundations.firstOrNull { it.id == id }
         }
-        val resolvedProgressionProblem = local.practiceProgressionProblem ?: CurriculumRepository.generateBonusProblem(
-            tier = resolvedPracticeTier,
-            seed = todayEpochDay * 31L + resolvedPracticeTier.level,
-            consecutiveCorrect = userProgress.consecutiveCorrect,
-            maxLearnedTierLevel = maxOf(userProgress.highestTierReached, currentTier.level),
-            highSchoolTrack = prefs.highSchoolTrack
-        )
+        val resolvedProgressionProblem = local.practiceProgressionProblem
+            ?: MasteryTargetedProblems.generateProgression(
+                tier = resolvedPracticeTier,
+                lesson = resolvedPracticeLesson,
+                curriculum = repository.masteryRepository.curriculum,
+                masteryProgress = masteryProgress,
+                nonPilotProgress = practiceModuleStdProgress.toNonPilotProgress(),
+                todayEpochDay = todayEpochDay,
+                seed = todayEpochDay * 31L + resolvedPracticeTier.level
+            )
 
         AxiomUiState(
             isLoading = false,
@@ -774,12 +793,15 @@ class AxiomViewModel @Inject constructor(
 
     fun selectPracticeTier(tier: MathTier) {
         val stateSnap = uiState.value
-        val nextProblem = CurriculumRepository.generateBonusProblem(
+        val nextProblem = progressionProblemFor(
             tier = tier,
-            seed = System.currentTimeMillis(),
-            consecutiveCorrect = stateSnap.consecutiveCorrect,
-            maxLearnedTierLevel = maxOf(stateSnap.highestTierReached.level, stateSnap.currentTier.level),
-            highSchoolTrack = stateSnap.highSchoolTrack
+            lesson = LessonCatalog.lessonForTier(tier, stateSnap.highSchoolTrack).let { fallback ->
+                stateSnap.cachedLessonsById[fallback.id] ?: fallback
+            },
+            masteryProgress = stateSnap.masteryProgressByCode,
+            standardProgress = stateSnap.standardProgressByModule,
+            todayEpochDay = todayEpochDay,
+            seed = System.currentTimeMillis()
         )
         ephemeral.update {
             it.copy(
@@ -796,27 +818,6 @@ class AxiomViewModel @Inject constructor(
                 practiceProgressionSubmitted = false,
                 practiceProgressionSubmittedAnswer = null,
                 practiceProgressionCorrect = false
-            )
-        }
-    }
-
-    fun selectPracticeModeType(mode: PracticeModeType) {
-        val stateSnap = uiState.value
-        val nextProblem = if (mode == PracticeModeType.TIER_PROGRESSION && ephemeral.value.practiceProgressionProblem == null) {
-            CurriculumRepository.generateBonusProblem(
-                tier = stateSnap.practiceTier,
-                seed = System.currentTimeMillis(),
-                consecutiveCorrect = stateSnap.consecutiveCorrect,
-                maxLearnedTierLevel = maxOf(stateSnap.highestTierReached.level, stateSnap.currentTier.level),
-                highSchoolTrack = stateSnap.highSchoolTrack
-            )
-        } else {
-            ephemeral.value.practiceProgressionProblem
-        }
-        ephemeral.update {
-            it.copy(
-                practiceModeType = mode,
-                practiceProgressionProblem = nextProblem
             )
         }
     }
@@ -951,12 +952,13 @@ class AxiomViewModel @Inject constructor(
 
     fun nextPracticeProgressionProblem() {
         val stateSnap = uiState.value
-        val nextProblem = CurriculumRepository.generateBonusProblem(
+        val nextProblem = progressionProblemFor(
             tier = stateSnap.practiceTier,
-            seed = System.currentTimeMillis(),
-            consecutiveCorrect = stateSnap.consecutiveCorrect,
-            maxLearnedTierLevel = maxOf(stateSnap.highestTierReached.level, stateSnap.currentTier.level),
-            highSchoolTrack = stateSnap.highSchoolTrack
+            lesson = stateSnap.practiceLesson,
+            masteryProgress = stateSnap.masteryProgressByCode,
+            standardProgress = stateSnap.standardProgressByModule,
+            todayEpochDay = todayEpochDay,
+            seed = System.currentTimeMillis()
         )
         ephemeral.update {
             it.copy(
@@ -970,6 +972,34 @@ class AxiomViewModel @Inject constructor(
             )
         }
     }
+
+
+    private fun progressionProblemFor(
+        tier: MathTier,
+        lesson: InteractiveLesson,
+        masteryProgress: Map<String, StandardMasteryProgress>,
+        standardProgress: Map<String, Map<String, StandardLessonProgressEntity>>,
+        todayEpochDay: Long,
+        seed: Long
+    ) = MasteryTargetedProblems.generateProgression(
+        tier = tier,
+        lesson = lesson,
+        curriculum = repository.masteryRepository.curriculum,
+        masteryProgress = masteryProgress,
+        nonPilotProgress = standardProgress[lesson.id].orEmpty().toNonPilotProgress(),
+        todayEpochDay = todayEpochDay,
+        seed = seed
+    )
+
+    private fun Map<String, StandardLessonProgressEntity>.toNonPilotProgress(): Map<String, NonPilotStandardProgress> =
+        mapValues { (_, row) ->
+            NonPilotStandardProgress(
+                code = row.standardCode,
+                masteryCount = row.masteryCount,
+                isCompleted = row.isCompleted,
+                variantOffset = row.variantOffset
+            )
+        }
 
     fun resetProgress() {
         viewModelScope.launch {

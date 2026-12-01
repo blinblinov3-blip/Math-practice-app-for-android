@@ -183,7 +183,7 @@ class MathProblemViewModelTest {
     }
 
     @Test
-    fun correctSubmissionsEscalateRemainingProblemsAndScenarioSlotsToMultiStepAndSynthesis() = runBlocking {
+    fun dailySetUsesMasteryItemsAndKeepsRemainingSlotsAfterCorrectAnswers() = runBlocking {
         val viewModel = MathProblemViewModel(mathProblemRepository, progressRepository)
         val collectJob = launch { viewModel.uiState.collect() }
 
@@ -197,12 +197,14 @@ class MathProblemViewModelTest {
                     it.dailyProblems.size == CurriculumRepository.DAILY_PROBLEM_COUNT
             }
         }
-        assertTrue(initialState.dailyProblems.all { it.problem.complexity == ProblemComplexity.STANDARD })
-        assertTrue(initialState.dailyProblems[4].problem.isScenarioExtraction)
-        assertTrue(initialState.dailyProblems[5].problem.isScenarioExtraction)
+        val initialIds = initialState.dailyProblems.map { it.problem.id }
+        assertTrue(initialState.dailyProblems.all { it.problem.masteryMeta != null })
+        val nonRp = initialState.dailyProblems.count { problem ->
+            !problem.problem.masteryMeta!!.standardCode.startsWith("6.RP")
+        }
+        assertTrue("daily set should keep at least 2 non-RP slots, found $nonRp", nonRp >= 2)
         openHowTosForDailyProblems(initialState.dailyProblems)
 
-        // Answer slot 0 and slot 1 correctly -> consecutiveCorrect reaches 2, upgrading slots 2..5 to MULTI_STEP
         for (idx in 0..1) {
             viewModel.selectProblemIndex(idx)
             val current = awaitCondition {
@@ -214,49 +216,18 @@ class MathProblemViewModelTest {
             }
         }
 
-        val escalatedToMultiStep = awaitCondition {
-            viewModel.uiState.first {
-                it.consecutiveCorrect == 2 &&
-                    it.dailyProblems[2].problem.complexity == ProblemComplexity.MULTI_STEP &&
-                    it.dailyProblems[4].problem.complexity == ProblemComplexity.MULTI_STEP &&
-                    it.dailyProblems[5].problem.complexity == ProblemComplexity.MULTI_STEP
-            }
+        val afterTwo = awaitCondition {
+            viewModel.uiState.first { it.consecutiveCorrect == 2 }
         }
-        assertTrue(escalatedToMultiStep.dailyProblems[4].problem.isScenarioExtraction)
-        assertTrue(escalatedToMultiStep.dailyProblems[4].problem.solutionSteps.size >= 4)
-        openHowTosForDailyProblems(escalatedToMultiStep.dailyProblems)
+        assertEquals(initialIds, afterTwo.dailyProblems.map { it.problem.id })
+        assertFalse(afterTwo.dailyProblems[2].isSubmitted)
+        assertFalse(afterTwo.dailyProblems[3].isSubmitted)
 
-        // Answer slot 2 (Multi-Step) and slot 3 correctly -> consecutiveCorrect reaches 4, upgrading scenario slots 4 and 5 to SYNTHESIS
-        for (idx in 2..3) {
-            openHowTosForDailyProblems(viewModel.uiState.value.dailyProblems)
-            viewModel.selectProblemIndex(idx)
-            val slotState = awaitCondition {
-                viewModel.uiState.first { it.selectedProblemIndex == idx && !it.isCurrentSubmitted }
-            }
-            viewModel.submitAnswer(slotState.activeProblem!!.correctAnswer)
-            awaitCondition {
-                viewModel.uiState.first { it.isCurrentSubmitted && !it.isSubmitting }
-            }
-        }
-
-        val escalatedToSynthesis = awaitCondition {
-            viewModel.uiState.first {
-                it.consecutiveCorrect == 4 &&
-                    it.dailyProblems[4].problem.complexity == ProblemComplexity.SYNTHESIS &&
-                    it.dailyProblems[5].problem.complexity == ProblemComplexity.SYNTHESIS
-            }
-        }
-        assertTrue(escalatedToSynthesis.dailyProblems[4].problem.combinedConcepts.size >= 2)
-        assertTrue(escalatedToSynthesis.dailyProblems[5].problem.combinedConcepts.size >= 2)
-
-        // Bonus problem at consecutiveCorrect >= 4 also serves Multi-Step / Combined Concepts
         viewModel.startBonusProblem()
         val bonusState = awaitCondition {
             viewModel.uiState.first { it.bonusProblem != null }
         }
-        val escalatedBonus = bonusState.bonusProblem!!
-        assertTrue(escalatedBonus.complexity != ProblemComplexity.STANDARD)
-        assertTrue(escalatedBonus.solutionSteps.size >= 4)
+        assertTrue(bonusState.bonusProblem!!.prompt.isNotBlank())
 
         collectJob.cancel()
     }

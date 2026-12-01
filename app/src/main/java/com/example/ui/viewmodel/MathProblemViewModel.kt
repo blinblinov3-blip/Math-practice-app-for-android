@@ -124,24 +124,12 @@ class MathProblemViewModel @Inject constructor(
         val local = values[5] as AttemptLocalState
         val progress = userProgress ?: UserProgressEntity()
         val currentTier = MathTier.fromLevel(progress.currentTierLevel)
-        val dailyProblems = if (storedDaily.isNotEmpty()) {
-            storedDaily
-        } else {
-            CurriculumRepository.generateDailyProblems(
-                tier = currentTier,
-                epochDay = epochDay,
-                consecutiveCorrect = progress.consecutiveCorrect,
-                maxLearnedTierLevel = currentTier.level,
-                highSchoolTrack = prefs.highSchoolTrack
-            ).mapIndexed { idx, problem ->
-                DailyProblemState(index = idx, problem = problem)
-            }
-        }
+        val dailyProblems = storedDaily
         val firstUnsolved = dailyProblems.indexOfFirst { !it.isSubmitted }.let { if (it == -1) 0 else it }
         val selectedIndex = (local.selectedProblemIndex ?: firstUnsolved)
             .coerceIn(0, (dailyProblems.size - 1).coerceAtLeast(0))
         val dailyCompleted = dailyProblems.isNotEmpty() && dailyProblems.all { it.isSubmitted }
-        val stillLoading = local.isFetching && storedDaily.isEmpty()
+        val stillLoading = storedDaily.isEmpty() && local.errorMessage == null
 
         MathProblemUiState(
             isLoading = stillLoading,
@@ -193,12 +181,10 @@ class MathProblemViewModel @Inject constructor(
                 mathProblemRepository.ensureStreakInitialized(epochDay)
                 if (!mathProblemRepository.hasProblemsForDay(epochDay)) {
                     val stateSnap = uiState.value
-                    val generated = CurriculumRepository.generateDailyProblems(
+                    val generated = progressRepository.generateMasteryTargetedDailyProblems(
                         tier = stateSnap.currentTier,
                         epochDay = epochDay,
-                        consecutiveCorrect = stateSnap.consecutiveCorrect,
-                        maxLearnedTierLevel = stateSnap.currentTier.level,
-                        highSchoolTrack = stateSnap.highSchoolTrack
+                        slotCount = CurriculumRepository.DAILY_PROBLEM_COUNT
                     )
                     mathProblemRepository.saveDailyProblems(epochDay, generated)
                 }

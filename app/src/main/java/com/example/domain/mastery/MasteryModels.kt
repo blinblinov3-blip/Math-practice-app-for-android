@@ -55,7 +55,9 @@ data class MasteryProblemMeta(
     val difficulty: MasteryDifficulty,
     val itemKind: MasteryItemKind,
     val hintsAllowed: Boolean,
-    val taggedChoices: List<TaggedChoice> = emptyList()
+    val taggedChoices: List<TaggedChoice> = emptyList(),
+    val skillTitle: String? = null,
+    val stepLabel: String? = null
 ) {
     fun explanationFor(userAnswer: String): String? {
         val trimmed = userAnswer.trim()

@@ -866,7 +866,9 @@ object RpMasteryGenerators {
                 difficulty = difficulty,
                 itemKind = kind,
                 hintsAllowed = kind.hintsAllowed,
-                taggedChoices = shuffled
+                taggedChoices = shuffled,
+                skillTitle = subSkill.title,
+                stepLabel = MasteryTargetedProblems.defaultStepLabel(kind, difficulty)
             )
         )
     }
@@ -903,7 +905,9 @@ object RpMasteryGenerators {
             difficulty = difficulty,
             itemKind = kind,
             hintsAllowed = kind.hintsAllowed,
-            taggedChoices = tagged
+            taggedChoices = tagged,
+            skillTitle = subSkill.title,
+            stepLabel = MasteryTargetedProblems.defaultStepLabel(kind, difficulty)
         )
     )
 
