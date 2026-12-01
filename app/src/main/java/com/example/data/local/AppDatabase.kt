@@ -21,9 +21,14 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StandardLessonProgressEntity::class,
         CachedLessonEntity::class,
         CachedStandardEntity::class,
-        CachedFoundationEntity::class
+        CachedFoundationEntity::class,
+        MasteryStandardEntity::class,
+        MasterySubSkillEntity::class,
+        MasteryPrerequisiteEntity::class,
+        MasteryStandardProgressEntity::class,
+        MasterySubSkillProgressEntity::class
     ],
-    version = 15,
+    version = 16,
     exportSchema = false
 )
 @TypeConverters(AxiomTypeConverters::class)
@@ -38,6 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lessonDao(): LessonDao
     abstract fun standardLessonProgressDao(): StandardLessonProgressDao
     abstract fun lessonCacheDao(): LessonCacheDao
+    abstract fun masteryDao(): MasteryDao
 
     companion object {
         const val DATABASE_NAME = "axiom_math.db"
@@ -262,6 +268,94 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+
+        val MIGRATION_15_16 = object : Migration(15, 16) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mastery_standards` (
+                        `code` TEXT NOT NULL,
+                        `grade` INTEGER NOT NULL,
+                        `clusterCode` TEXT NOT NULL,
+                        `clusterTitle` TEXT NOT NULL,
+                        `officialWording` TEXT NOT NULL,
+                        `officialExamplesJson` TEXT NOT NULL,
+                        `officialFootnote` TEXT,
+                        `sortOrder` INTEGER NOT NULL,
+                        PRIMARY KEY(`code`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mastery_sub_skills` (
+                        `id` TEXT NOT NULL,
+                        `standardCode` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `description` TEXT NOT NULL,
+                        `sortOrder` INTEGER NOT NULL,
+                        `officialWording` TEXT,
+                        `explanation` TEXT NOT NULL,
+                        `workedExample` TEXT NOT NULL,
+                        `realWorldApplication` TEXT NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mastery_sub_skills_standardCode` ON `mastery_sub_skills` (`standardCode`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mastery_prerequisites` (
+                        `standardCode` TEXT NOT NULL,
+                        `prerequisiteCode` TEXT NOT NULL,
+                        PRIMARY KEY(`standardCode`, `prerequisiteCode`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mastery_prerequisites_prerequisiteCode` ON `mastery_prerequisites` (`prerequisiteCode`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mastery_standard_progress` (
+                        `standardCode` TEXT NOT NULL,
+                        `stage` TEXT NOT NULL,
+                        `lessonOpenedAtMillis` INTEGER,
+                        `learnedAtMillis` INTEGER,
+                        `practicedAtMillis` INTEGER,
+                        `masteredAtMillis` INTEGER,
+                        `retainedAtMillis` INTEGER,
+                        `practiceLadderIndex` INTEGER NOT NULL,
+                        `consecutiveMisses` INTEGER NOT NULL,
+                        `reviewIndex` INTEGER NOT NULL,
+                        `nextReviewEpochDay` INTEGER,
+                        `suggestedPrerequisiteCode` TEXT,
+                        `updatedAtMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`standardCode`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mastery_standard_progress_stage` ON `mastery_standard_progress` (`stage`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mastery_standard_progress_nextReviewEpochDay` ON `mastery_standard_progress` (`nextReviewEpochDay`)")
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `mastery_sub_skill_progress` (
+                        `subSkillId` TEXT NOT NULL,
+                        `standardCode` TEXT NOT NULL,
+                        `attemptCount` INTEGER NOT NULL,
+                        `correctCount` INTEGER NOT NULL,
+                        `consecutiveCorrect` INTEGER NOT NULL,
+                        `lastCorrectAtMillis` INTEGER,
+                        `lastMissMisconception` TEXT,
+                        `mixedCheckPassed` INTEGER NOT NULL,
+                        `updatedAtMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`subSkillId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_mastery_sub_skill_progress_standardCode` ON `mastery_sub_skill_progress` (`standardCode`)")
+                db.execSQL("ALTER TABLE `math_problems` ADD COLUMN `masteryMetaJson` TEXT")
+            }
+        }
+
         val MIGRATION_14_15 = object : Migration(14, 15) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -288,7 +382,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_11_12,
                         MIGRATION_12_13,
                         MIGRATION_13_14,
-                        MIGRATION_14_15
+                        MIGRATION_14_15,
+                        MIGRATION_15_16
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

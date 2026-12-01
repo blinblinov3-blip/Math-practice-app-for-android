@@ -1,5 +1,7 @@
 package com.example.domain.model
 
+import com.example.domain.mastery.MasteryProblemMeta
+
 enum class ProblemInputType {
     NUMERIC,
     CHOICE
@@ -26,7 +28,8 @@ data class MathProblem(
     val complexity: ProblemComplexity = ProblemComplexity.STANDARD,
     val combinedConcepts: List<String> = emptyList(),
     val isScenarioExtraction: Boolean = false,
-    val scenarioDomain: String? = null
+    val scenarioDomain: String? = null,
+    val masteryMeta: MasteryProblemMeta? = null
 )
 
 data class DailyProblemState(

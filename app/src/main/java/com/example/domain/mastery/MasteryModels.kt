@@ -1,0 +1,178 @@
+package com.example.domain.mastery
+
+import com.example.domain.model.MathTier
+
+enum class MasteryStage {
+    NOT_STARTED,
+    LEARNED,
+    PRACTICED,
+    MASTERED,
+    RETAINED;
+
+    fun isAtLeast(other: MasteryStage): Boolean = ordinal >= other.ordinal
+
+    val badgeLabel: String
+        get() = when (this) {
+            NOT_STARTED -> "Not started"
+            LEARNED -> "Learned"
+            PRACTICED -> "Practiced"
+            MASTERED -> "Mastered"
+            RETAINED -> "Retained"
+        }
+}
+
+enum class MasteryDifficulty {
+    BASIC,
+    MEDIUM,
+    HARD;
+
+    val ladderIndex: Int
+        get() = ordinal
+
+    companion object {
+        fun fromLadderIndex(index: Int): MasteryDifficulty =
+            entries[index.coerceIn(0, entries.lastIndex)]
+    }
+}
+
+enum class MasteryItemKind {
+    GUIDED,
+    PRACTICE,
+    MIXED_CHECK,
+    REVIEW,
+    INTERLEAVED
+}
+
+data class TaggedChoice(
+    val answer: String,
+    val misconceptionId: String? = null,
+    val explanation: String? = null
+)
+
+data class MasteryProblemMeta(
+    val standardCode: String,
+    val subSkillId: String,
+    val difficulty: MasteryDifficulty,
+    val itemKind: MasteryItemKind,
+    val hintsAllowed: Boolean,
+    val taggedChoices: List<TaggedChoice> = emptyList()
+) {
+    fun explanationFor(userAnswer: String): String? {
+        val trimmed = userAnswer.trim()
+        return taggedChoices.firstOrNull { choice ->
+            choice.misconceptionId != null &&
+                choice.answer.trim().equals(trimmed, ignoreCase = true)
+        }?.explanation
+    }
+}
+
+data class SubSkillLesson(
+    val explanation: String,
+    val workedExample: String,
+    val realWorldApplication: String
+)
+
+data class MasterySubSkill(
+    val id: String,
+    val standardCode: String,
+    val title: String,
+    val description: String,
+    val sortOrder: Int,
+    val officialWording: String? = null,
+    val lesson: SubSkillLesson
+)
+
+data class MasteryStandard(
+    val code: String,
+    val grade: Int,
+    val clusterCode: String,
+    val clusterTitle: String,
+    val officialWording: String,
+    val officialExamples: List<String>,
+    val officialFootnote: String? = null,
+    val prerequisites: List<String>,
+    val subSkills: List<MasterySubSkill>
+) {
+    val tier: MathTier
+        get() = if (grade <= 6) MathTier.GRADE_6_CCSSM else MathTier.GRADE_7_CCSSM
+
+    val officialStatement: String
+        get() = buildString {
+            append(officialWording)
+            if (officialExamples.isNotEmpty()) {
+                append(" For example, ")
+                append(officialExamples.joinToString(" "))
+            }
+            if (!officialFootnote.isNullOrBlank()) {
+                append(" (")
+                append(officialFootnote)
+                append(")")
+            }
+        }
+}
+
+data class MasteryCurriculum(
+    val schemaVersion: Int,
+    val pilotId: String,
+    val sourceTitle: String,
+    val sourceUrl: String,
+    val sourceRetrieved: String,
+    val standards: List<MasteryStandard>
+) {
+    val standardsByCode: Map<String, MasteryStandard> = standards.associateBy { it.code }
+    val subSkillsById: Map<String, MasterySubSkill> =
+        standards.flatMap { it.subSkills }.associateBy { it.id }
+
+    fun standardsForGrade(grade: Int): List<MasteryStandard> =
+        standards.filter { it.grade == grade }
+
+    fun prerequisitesOf(code: String): List<MasteryStandard> =
+        standardsByCode[code]?.prerequisites?.mapNotNull { standardsByCode[it] }.orEmpty()
+}
+
+data class SubSkillProgress(
+    val subSkillId: String,
+    val standardCode: String,
+    val attemptCount: Int = 0,
+    val correctCount: Int = 0,
+    val consecutiveCorrect: Int = 0,
+    val lastCorrectAtMillis: Long? = null,
+    val lastMissMisconception: String? = null,
+    val mixedCheckPassed: Boolean = false,
+    val updatedAtMillis: Long = 0L
+)
+
+data class StandardMasteryProgress(
+    val standardCode: String,
+    val stage: MasteryStage = MasteryStage.NOT_STARTED,
+    val lessonOpenedAtMillis: Long? = null,
+    val learnedAtMillis: Long? = null,
+    val practicedAtMillis: Long? = null,
+    val masteredAtMillis: Long? = null,
+    val retainedAtMillis: Long? = null,
+    val practiceLadderIndex: Int = 0,
+    val consecutiveMisses: Int = 0,
+    val reviewIndex: Int = 0,
+    val nextReviewEpochDay: Long? = null,
+    val suggestedPrerequisiteCode: String? = null,
+    val subSkillProgress: Map<String, SubSkillProgress> = emptyMap(),
+    val updatedAtMillis: Long = 0L
+) {
+    val lessonOpened: Boolean get() = lessonOpenedAtMillis != null
+}
+
+data class PilotTierAdvanceStatus(
+    val tierLevel: Int,
+    val requiredCodes: List<String>,
+    val allMastered: Boolean,
+    val retainedCount: Int,
+    val retainedFraction: Float,
+    val meetsRetentionThreshold: Boolean,
+    val eligible: Boolean
+)
+
+object MasterySchedule {
+    val REVIEW_OFFSETS_DAYS: List<Int> = listOf(1, 3, 7, 21, 60)
+    const val RETENTION_THRESHOLD = 0.80f
+    const val CONSECUTIVE_MISSES_FOR_REMEDIATION = 2
+}

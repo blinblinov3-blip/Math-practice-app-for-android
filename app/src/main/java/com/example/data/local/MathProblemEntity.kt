@@ -6,6 +6,7 @@ import androidx.room.PrimaryKey
 import com.example.domain.model.MathTier
 import com.example.domain.model.ProblemComplexity
 import com.example.domain.model.ProblemInputType
+import com.example.domain.mastery.MasteryMetaJson
 import com.example.domain.model.MathProblem as DomainMathProblem
 
 enum class ProblemCompletionStatus {
@@ -45,6 +46,7 @@ data class MathProblem(
     val combinedConcepts: List<String> = emptyList(),
     val isScenarioExtraction: Boolean = false,
     val scenarioDomain: String? = null,
+    val masteryMetaJson: String? = null,
     val isCorrect: Boolean = false,
     val userAnswer: String? = null,
     val completedAtMillis: Long? = null
@@ -70,7 +72,8 @@ data class MathProblem(
             complexity = parsedComplexity,
             combinedConcepts = combinedConcepts,
             isScenarioExtraction = isScenarioExtraction,
-            scenarioDomain = scenarioDomain
+            scenarioDomain = scenarioDomain,
+            masteryMeta = MasteryMetaJson.parse(masteryMetaJson)
         )
     }
 
@@ -111,6 +114,7 @@ data class MathProblem(
                 combinedConcepts = problem.combinedConcepts,
                 isScenarioExtraction = problem.isScenarioExtraction,
                 scenarioDomain = problem.scenarioDomain,
+                masteryMetaJson = MasteryMetaJson.stringify(problem.masteryMeta),
                 isCorrect = isCorrect,
                 userAnswer = userAnswer,
                 completedAtMillis = completedAtMillis

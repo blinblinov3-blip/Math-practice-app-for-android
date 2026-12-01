@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 1,
+  "pilotId": "ratios-proportional-relationships",
+  "source": {
+    "title": "Common Core State Standards for Mathematics",
+    "publishers": "National Governors Association Center for Best Practices and Council of Chief State School Officers",
+    "year": 2010,
+    "url": "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf",
+    "retrieved": "2026-12-01",
+    "note": "officialWording and officialExamples are transcribed from the official CCSSM PDF. Lesson explanations, worked examples, and applications are original instructional text written for this app and are not copied from commercial or non-CC-BY curriculum materials."
+  },
+  "standards": [
+    {
+      "code": "6.RP.A.1",
+      "grade": 6,
+      "clusterCode": "6.RP",
+      "clusterTitle": "Understand ratio concepts and use ratio reasoning to solve problems.",
+      "officialWording": "Understand the concept of a ratio and use ratio language to describe a ratio relationship between two quantities.",
+      "officialExamples": [
+        "The ratio of wings to beaks in the bird house at the zoo was 2:1, because for every 2 wings there was 1 beak.",
+        "For every vote candidate A received, candidate C received nearly three votes."
+      ],
+      "prerequisites": [],
+      "subSkills": [
+        {
+          "id": "6.RP.A.1.ratio-language",
+          "title": "Ratio language and notation",
+          "sortOrder": 1,
+          "description": "Name a ratio relationship using the phrases 'for every' and 'to', and write the same relationship as a:b and a/b.",
+          "lesson": {
+            "explanation": "A ratio is a comparison of two quantities. If there are 2 wings for every 1 beak, the ratio of wings to beaks is 2 to 1. The same relationship can be written 2:1 or 2/1. The order matters: wings to beaks is not the same comparison as beaks to wings. Ratio language such as 'for every' and 'to' keeps the two quantities paired in a consistent order.",
+            "workedExample": "A tray holds 5 red tiles and 2 blue tiles. The ratio of red tiles to blue tiles is 5 to 2, written 5:2 or 5/2. The ratio of blue tiles to red tiles is 2 to 5, which is a different ratio. Saying 'for every 5 red tiles there are 2 blue tiles' matches 5:2, not 2:5.",
+            "realWorldApplication": "A bike-share station has 8 docked bikes for every 3 empty docks. Describing the station as an 8-to-3 bikes-to-empty-docks ratio (8:3) lets a planner talk clearly about the mix without yet converting it into a single unit rate."
+          }
+        },
+        {
+          "id": "6.RP.A.1.part-to-part-whole",
+          "title": "Part-to-part and part-to-whole ratios",
+          "sortOrder": 2,
+          "description": "Tell the difference between a part-to-part ratio and a part-to-whole ratio, and write each one from a two-part collection.",
+          "lesson": {
+            "explanation": "When a whole is made of two parts, you can compare one part to the other part, or one part to the whole. If a team has 3 catchers and 9 pitchers, the part-to-part ratio of catchers to pitchers is 3:9. The part-to-whole ratio of catchers to the whole staff is 3:12, because the whole is 3 + 9 = 12. Mixing these two kinds of comparison is a common mix-up.",
+            "workedExample": "A fruit cup has 4 apple slices and 6 grape pieces. The ratio of apple slices to grape pieces is 4:6 (part-to-part). The ratio of apple slices to all pieces is 4:10 (part-to-whole). The ratio of grape pieces to all pieces is 6:10.",
+            "realWorldApplication": "A classroom has 14 students writing in ink and 6 writing in pencil. The ink-to-pencil ratio is 14:6. The ink-to-class ratio is 14:20. A supply order that treats 14:6 as if it were '14 out of 6 students' would over-order ink because it confused part-to-part language with part-to-whole language."
+          }
+        },
+        {
+          "id": "6.RP.A.1.describe-relationship",
+          "title": "Describing a ratio relationship",
+          "sortOrder": 3,
+          "description": "Turn a real count of two quantities into a clear ratio statement, including equivalent wordings that keep the same order.",
+          "lesson": {
+            "explanation": "To describe a ratio relationship, name both quantities, keep a consistent order, and say how they are paired. 'For every 2 cups of oats there are 3 cups of yogurt' is the same relationship as 'the ratio of oats to yogurt is 2:3'. Scaling both numbers by the same factor (4 cups of oats to 6 cups of yogurt) describes the same relationship, not a new one.",
+            "workedExample": "A park path has 12 oak trees and 4 maple trees. One description is 'the ratio of oaks to maples is 12:4'. An equivalent description is 'for every 3 oaks there is 1 maple', because 12:4 and 3:1 name the same relationship. Switching the order to 4:12 would describe maples to oaks instead.",
+            "realWorldApplication": "A bakery bags trail mix with 10 ounces of pretzels for every 4 ounces of chocolate. Staff can describe the recipe as 10:4 pretzels to chocolate, or as 'for every 5 ounces of pretzels there are 2 ounces of chocolate', and those two statements still refer to the same relationship when they fill a larger batch."
+          }
+        }
+      ]
+    },
+    {
+      "code": "6.RP.A.2",
+      "grade": 6,
+      "clusterCode": "6.RP",
+      "clusterTitle": "Understand ratio concepts and use ratio reasoning to solve problems.",
+      "officialWording": "Understand the concept of a unit rate a/b associated with a ratio a:b with b ≠ 0, and use rate language in the context of a ratio relationship.",
+      "officialExamples": [
+        "This recipe has a ratio of 3 cups of flour to 4 cups of sugar, so there is 3/4 cup of flour for each cup of sugar.",
+        "We paid $75 for 15 hamburgers, which is a rate of $5 per hamburger."
+      ],
+      "prerequisites": [
+        "6.RP.A.1"
+      ],
+      "subSkills": [
+        {
+          "id": "6.RP.A.2.unit-rate-from-ratio",
+          "title": "Unit rate from a ratio",
+          "sortOrder": 1,
+          "description": "Find the unit rate a/b associated with a ratio a:b (b not 0).",
+          "lesson": {
+            "explanation": "A unit rate tells how much of the first quantity goes with 1 unit of the second quantity. For a ratio a:b with b not zero, the associated unit rate is the number a/b. In the flour-to-sugar ratio 3:4, the unit rate is 3/4 cup of flour for each 1 cup of sugar. Dividing the first number by the second number is what produces that 'for each 1' value.",
+            "workedExample": "A cyclist travels 18 miles in 3 hours. The ratio of miles to hours is 18:3, so the unit rate is 18/3 = 6 miles per 1 hour. The inverted quotient 3/18 = 1/6 hour per mile is a different unit rate (hours per mile), not the miles-per-hour rate asked for here.",
+            "realWorldApplication": "A family pays $48 for 6 tickets. The dollar-to-ticket ratio is 48:6, so the unit rate is $8 per ticket. That single-ticket price is what they would use to check a later offer of 9 tickets for $80."
+          }
+        },
+        {
+          "id": "6.RP.A.2.rate-language",
+          "title": "Rate language in context",
+          "sortOrder": 2,
+          "description": "Say a unit rate with 'per' or 'for each' language that names both units in the correct order.",
+          "lesson": {
+            "explanation": "Rate language names a unit rate in words: 'miles per hour', 'dollars for each ticket', 'cups of flour for each cup of sugar'. The word after 'per' or 'for each' is the unit that has been scaled to 1. Swapping the units changes the meaning: $5 per hamburger is not the same statement as 1/5 hamburger per dollar, even though the two numbers are reciprocals.",
+            "workedExample": "A printer makes 120 posters in 5 minutes. The unit rate 120/5 = 24 can be spoken as '24 posters per minute' or '24 posters for each minute'. Saying '5 minutes per 120 posters' is true as a ratio but is not the unit rate in posters per minute.",
+            "realWorldApplication": "A transit board reports '12 riders per bus' from a 36:3 riders-to-buses count. That phrasing helps a dispatcher compare routes, as long as everyone hears 'per bus' rather than 'buses per rider'."
+          }
+        },
+        {
+          "id": "6.RP.A.2.identify-associated-rate",
+          "title": "Identifying the associated unit rate",
+          "sortOrder": 3,
+          "description": "Given a ratio situation, identify which unit rate a/b matches the question being asked.",
+          "lesson": {
+            "explanation": "Many situations have two associated unit rates, one for each order. If 10 ounces of juice cost $4, then 10/4 = 2.5 ounces per dollar and 4/10 = 0.40 dollars per ounce. The question decides which one you need: a shopper comparing value might want ounces per dollar, while a label might list dollars per ounce. Match the dividend to the quantity in the first part of the requested rate.",
+            "workedExample": "A machine fills 9 bottles in 6 minutes. Bottles per minute is 9/6 = 1.5. Minutes per bottle is 6/9 = 2/3. If the question asks how many bottles are filled in 1 minute, 1.5 is the associated unit rate, not 2/3.",
+            "realWorldApplication": "A garden shop sells 15 pounds of soil for $6. A landscaper who wants 'pounds for each dollar' uses 15/6 = 2.5 lb per dollar. A customer who wants the price of one pound uses $6/15 = $0.40 per pound. Choosing the wrong associated rate would flip the comparison."
+          }
+        }
+      ],
+      "officialFootnote": "Expectations for unit rates in this grade are limited to non-complex fractions."
+    },
+    {
+      "code": "6.RP.A.3",
+      "grade": 6,
+      "clusterCode": "6.RP",
+      "clusterTitle": "Understand ratio concepts and use ratio reasoning to solve problems.",
+      "officialWording": "Use ratio and rate reasoning to solve real-world and mathematical problems, e.g., by reasoning about tables of equivalent ratios, tape diagrams, double number line diagrams, or equations.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.RP.A.1",
+        "6.RP.A.2"
+      ],
+      "subSkills": [
+        {
+          "id": "6.RP.A.3a.equivalent-tables",
+          "title": "Equivalent ratio tables and comparison",
+          "sortOrder": 1,
+          "description": "6.RP.A.3.a: Make tables of equivalent ratios relating quantities with whole-number measurements, find missing values in the tables, and plot the pairs of values on the coordinate plane. Use tables to compare ratios.",
+          "officialWording": "Make tables of equivalent ratios relating quantities with whole-number measurements, find missing values in the tables, and plot the pairs of values on the coordinate plane. Use tables to compare ratios.",
+          "lesson": {
+            "explanation": "Equivalent ratios come from multiplying or dividing both quantities by the same positive number. A table of equivalent ratios lists those paired values. If one value is missing, use the constant relationship (the unit rate, or a scale factor between rows) to find it. Plotting the pairs as (x, y) points shows them along a line through the origin. To compare two ratios, build equivalent values with a common second quantity and then compare the first quantities, or compare unit rates. Adding the same number to both parts does not make an equivalent ratio.",
+            "workedExample": "A juice mix uses 2 cups of concentrate for every 5 cups of water. A table may list 2 and 5, 4 and 10, 6 and 15. If a row shows 8 cups of concentrate, the missing water is 20, because 8 is 4 times 2, and 4 times 5 is 20. The points (5, 2), (10, 4), and (15, 6) lie on a straight line through (0, 0) when water is on the x-axis and concentrate is on the y-axis.",
+            "realWorldApplication": "Two after-school clubs compare snack mixes. Club A uses 3 pretzels for every 4 crackers; Club B uses 5 pretzels for every 8 crackers. Building tables up to 8 crackers (Club A would use 6 pretzels; Club B uses 5) shows that Club A's mix is pretzel-heavier. Treating 3:4 as if it became 5:6 by adding 2 would have been the wrong comparison."
+          }
+        },
+        {
+          "id": "6.RP.A.3b.unit-pricing-speed",
+          "title": "Unit pricing and constant speed",
+          "sortOrder": 2,
+          "description": "6.RP.A.3.b: Solve unit rate problems including those involving unit pricing and constant speed.",
+          "officialWording": "Solve unit rate problems including those involving unit pricing and constant speed. For example, if it took 7 hours to mow 4 lawns, then at that rate, how many lawns could be mowed in 35 hours? At what rate were lawns being mowed?",
+          "lesson": {
+            "explanation": "Unit pricing and constant-speed problems are unit-rate problems in context. Find the unit rate, then multiply or divide to reach the requested amount. For speed, miles per hour (or lawns per hour) is the unit rate; for price, cost per item or items per dollar may be the useful form. Keep the units visible so the rate is not inverted by accident.",
+            "workedExample": "It takes 7 hours to mow 4 lawns. The unit rate is 4/7 lawn per hour, or 7/4 hours per lawn. In 35 hours, the number of lawns is 35 times 4/7, which is 20 lawns. The same conclusion comes from noticing that 35 is 5 times 7 hours, so 5 times 4 lawns is 20.",
+            "realWorldApplication": "A market lists 5 pounds of apples for $8. The unit price is $8/5 = $1.60 per pound. Twelve pounds at that rate would cost 12 times $1.60, or $19.20. A shopper who inverted the rate and used 5/8 dollars per pound would under-estimate the bill."
+          }
+        },
+        {
+          "id": "6.RP.A.3c.percent-rate-per-100",
+          "title": "Percent as a rate per 100",
+          "sortOrder": 3,
+          "description": "6.RP.A.3.c: Find a percent of a quantity as a rate per 100; solve problems involving finding the whole, given a part and the percent.",
+          "officialWording": "Find a percent of a quantity as a rate per 100 (e.g., 30% of a quantity means 30/100 times the quantity); solve problems involving finding the whole, given a part and the percent.",
+          "lesson": {
+            "explanation": "A percent is a rate per 100. 30% means 30/100, so 30% of a quantity is (30/100) times that quantity. The same idea runs in reverse: if a part is 30% of a whole, the part is 30/100 of the whole, so the whole is the part divided by 30/100. The percent has to be taken of the correct base—the whole named in the problem, not a nearby number.",
+            "workedExample": "30% of 80 is (30/100) times 80 = 24. If instead 24 is 30% of some whole, the whole is 24 divided by 30/100, which is 24 times 100/30 = 80. Using 30% of 24, or subtracting 30 from 80, would not answer either question.",
+            "realWorldApplication": "A student answered 21 items correctly, which the rubric says is 70% of the test. The whole number of items is 21 divided by 70/100, or 30 items. Taking 70% of 21 would find a different quantity and would not recover the length of the test."
+          }
+        },
+        {
+          "id": "6.RP.A.3d.convert-units",
+          "title": "Converting measurement units with ratios",
+          "sortOrder": 4,
+          "description": "6.RP.A.3.d: Use ratio reasoning to convert measurement units; manipulate and transform units appropriately when multiplying or dividing quantities.",
+          "officialWording": "Use ratio reasoning to convert measurement units; manipulate and transform units appropriately when multiplying or dividing quantities.",
+          "lesson": {
+            "explanation": "Unit conversions are ratio relationships. If 1 foot = 12 inches, the ratio 12 inches : 1 foot can scale any length from feet to inches by multiplying by 12, or from inches to feet by dividing by 12. Writing the conversion as a fraction equal to 1 (12 in / 1 ft) makes the original unit cancel when you multiply, which is a check that the units were transformed in the intended direction.",
+            "workedExample": "Convert 5 feet to inches. Multiply 5 ft by the ratio 12 in / 1 ft to get 60 inches. The foot units cancel. Converting 60 inches to feet uses 1 ft / 12 in and yields 5 feet. Multiplying by 12 when going from inches to feet would stretch the measurement the wrong way.",
+            "realWorldApplication": "A recipe needs 3 cups of broth, and the carton is labeled in fluid ounces (1 cup = 8 fl oz). Multiplying 3 cups by 8 fl oz / 1 cup gives 24 fl oz to pour. A cook who used 3 times 1/8 would have poured only 3/8 of a cup, because the conversion ratio was inverted."
+          }
+        }
+      ]
+    },
+    {
+      "code": "7.RP.A.1",
+      "grade": 7,
+      "clusterCode": "7.RP",
+      "clusterTitle": "Analyze proportional relationships and use them to solve real-world and mathematical problems.",
+      "officialWording": "Compute unit rates associated with ratios of fractions, including ratios of lengths, areas and other quantities measured in like or different units.",
+      "officialExamples": [
+        "If a person walks 1/2 mile in each 1/4 hour, compute the unit rate as the complex fraction (1/2)/(1/4) miles per hour, equivalently 2 miles per hour."
+      ],
+      "prerequisites": [
+        "6.RP.A.2",
+        "6.RP.A.3"
+      ],
+      "subSkills": [
+        {
+          "id": "7.RP.A.1.fraction-ratio-unit-rate",
+          "title": "Unit rates from ratios of fractions",
+          "sortOrder": 1,
+          "description": "Compute a unit rate from a ratio of two fractions, including a complex fraction such as (1/2)/(1/4).",
+          "lesson": {
+            "explanation": "When both quantities in a ratio are fractions, the unit rate is still 'first quantity divided by second quantity', which may appear as a complex fraction (a/b)/(c/d). Dividing fractions means multiplying by the reciprocal: (a/b) times (d/c). In the walking example, (1/2) / (1/4) = (1/2) * (4/1) = 2 miles per hour.",
+            "workedExample": "A painter covers 2/3 of a wall in 1/6 of an hour. The unit rate is (2/3) / (1/6) = (2/3) * (6/1) = 4 walls-worth per hour, or 4 times the wall per hour. Subtracting the fractions, or multiplying 2/3 by 1/6, would not produce a unit rate.",
+            "realWorldApplication": "A courier bikes 3/4 mile in 1/5 hour. The speed is (3/4)/(1/5) = 15/4 = 3.75 miles per hour. That unit rate tells a dispatcher how far the courier can go in a full hour at the same pace."
+          }
+        },
+        {
+          "id": "7.RP.A.1.unlike-units",
+          "title": "Rates with different units",
+          "sortOrder": 2,
+          "description": "Compute unit rates when the two quantities are measured in different units, such as miles and hours or square feet and minutes.",
+          "lesson": {
+            "explanation": "A rate can compare quantities measured in different units: miles and hours, dollars and pounds, square feet and minutes. The unit rate still comes from dividing, and the unit of the rate is a 'per' phrase that keeps both units, such as square feet per minute. If a length and a time are themselves written as fractions, divide the fractions and then name the unlike units in the rate.",
+            "workedExample": "A hose fills 3/4 of a gallon in 1/2 minute. The unit rate is (3/4) / (1/2) = 3/2 gallons per minute. The units stay unlike: gallons and minutes. Writing 3/4 gallon per 1/2 minute without dividing leaves a ratio, not the unit rate.",
+            "realWorldApplication": "A roll of paper covers 5/2 square feet in 1/4 minute. The coverage rate is (5/2)/(1/4) = 10 square feet per minute, which a crew can use to estimate how long a 40-square-foot wall will take."
+          }
+        },
+        {
+          "id": "7.RP.A.1.like-units-lengths-areas",
+          "title": "Rates with like units of length or area",
+          "sortOrder": 3,
+          "description": "Compute unit rates from ratios of lengths or areas measured in like units, including fractional measurements.",
+          "lesson": {
+            "explanation": "Sometimes both quantities are lengths, or both are areas, measured in the same unit. The unit rate is still a quotient, and it may be a scale such as '3/2 centimeters of map per 1 centimeter of hallway plan'. When the numbers are fractions, divide them the same way as any ratio of fractions. Like units can also cancel to a unitless scale factor.",
+            "workedExample": "On a scale drawing, 1/2 inch represents 3/4 of a foot in the room. The unit rate of room feet per drawing inch is (3/4) / (1/2) = 3/2 feet per inch. So 2 inches on the drawing would represent 3 feet in the room.",
+            "realWorldApplication": "A map uses 2/5 centimeter to show 1/2 kilometer of trail. The scale is (1/2) / (2/5) = 5/4 kilometers per centimeter. Hikers can multiply a measured map length by 5/4 to estimate trail distance."
+          }
+        }
+      ]
+    },
+    {
+      "code": "7.RP.A.2",
+      "grade": 7,
+      "clusterCode": "7.RP",
+      "clusterTitle": "Analyze proportional relationships and use them to solve real-world and mathematical problems.",
+      "officialWording": "Recognize and represent proportional relationships between quantities.",
+      "officialExamples": [],
+      "prerequisites": [
+        "6.RP.A.3"
+      ],
+      "subSkills": [
+        {
+          "id": "7.RP.A.2a.test-proportional",
+          "title": "Testing for a proportional relationship",
+          "sortOrder": 1,
+          "description": "7.RP.A.2.a: Decide whether two quantities are in a proportional relationship, e.g., by testing for equivalent ratios in a table or graphing on a coordinate plane and observing whether the graph is a straight line through the origin.",
+          "officialWording": "Decide whether two quantities are in a proportional relationship, e.g., by testing for equivalent ratios in a table or graphing on a coordinate plane and observing whether the graph is a straight line through the origin.",
+          "lesson": {
+            "explanation": "Two quantities are in a proportional relationship when all of the corresponding pairs form equivalent ratios (they share one constant unit rate) and the graph of the pairs is a straight line through the origin. A table that includes a row that breaks the constant ratio, or a graph that is straight but misses (0, 0), is not proportional. A relationship that adds a starting amount (y = rx + b with b not 0) is linear but not proportional.",
+            "workedExample": "A table lists hours 1, 2, 3 and earnings $8, $16, $24. The ratios 8/1, 16/2, and 24/3 are all 8, and the points lie on a line through the origin, so the relationship is proportional. If the earnings were $12, $20, $28 (an $8-per-hour job plus a $4 bonus), the ratios would not be equivalent and the line would not pass through the origin.",
+            "realWorldApplication": "A rideshare app shows 2, 4, and 6 miles billed at $7, $14, and $21. Those pairs are equivalent ratios, so the charge is proportional to distance in that range. A later row of 8 miles for $31 would break the pattern and tell a rider that a surcharge was added."
+          }
+        },
+        {
+          "id": "7.RP.A.2b.constant-of-proportionality",
+          "title": "Constant of proportionality",
+          "sortOrder": 2,
+          "description": "7.RP.A.2.b: Identify the constant of proportionality (unit rate) in tables, graphs, equations, diagrams, and verbal descriptions of proportional relationships.",
+          "officialWording": "Identify the constant of proportionality (unit rate) in tables, graphs, equations, diagrams, and verbal descriptions of proportional relationships.",
+          "lesson": {
+            "explanation": "In a proportional relationship, the constant of proportionality is the unit rate r that links the quantities: y = r x. In a table, r is y/x for any pair with x not 0. On a graph, r is the y-value at x = 1, or the slope of the line through the origin. In an equation such as y = 4.5x, the constant is 4.5. In a verbal description, r is the 'per one' number.",
+            "workedExample": "A table shows x = 2, 4, 6 and y = 10, 20, 30. Each y/x equals 5, so the constant of proportionality is 5. On the graph, the point (1, 5) would lie on the same line. The equation is y = 5x, not y = x + 5.",
+            "realWorldApplication": "A citrus stand advertises '3 pounds for $6, 5 pounds for $10'. Both pairs give $2 per pound, so the constant of proportionality is 2 dollars per pound. A clerk can price a 7-pound bag as 7 times 2, or $14, without inventing a new rate."
+          }
+        },
+        {
+          "id": "7.RP.A.2c.equation-representation",
+          "title": "Equations for proportional relationships",
+          "sortOrder": 3,
+          "description": "7.RP.A.2.c: Represent proportional relationships by equations.",
+          "officialWording": "Represent proportional relationships by equations. For example, if total cost t is proportional to the number n of items purchased at a constant price p, the relationship between the total cost and the number of items can be expressed as t = pn.",
+          "lesson": {
+            "explanation": "A proportional relationship can be written as an equation y = r x, where r is the constant of proportionality. The official example is total cost t proportional to the number n of items at a constant price p, written t = p n. Once the equation is written, you can find an unknown by substituting a known value and solving. An equation with an added constant, such as t = p n + 3, would describe a fee on top of a proportional cost and would not be a purely proportional model.",
+            "workedExample": "Ribbons cost $2.50 each, with no extra fee. If t is the total cost and n is the number of ribbons, then t = 2.50 n. For 6 ribbons, t = 2.50 times 6 = 15. If a problem gives t = 20 and asks for n, then 20 = 2.50 n, so n = 8.",
+            "realWorldApplication": "A copy center charges a constant $0.08 per page. The total t in dollars for n pages is t = 0.08 n. A 125-page packet would be t = 10, and a $16 budget would allow n = 16 / 0.08 = 200 pages."
+          }
+        },
+        {
+          "id": "7.RP.A.2d.interpret-graph-points",
+          "title": "Interpreting points on a proportional graph",
+          "sortOrder": 4,
+          "description": "7.RP.A.2.d: Explain what a point (x, y) on the graph of a proportional relationship means in terms of the situation, with special attention to the points (0, 0) and (1, r) where r is the unit rate.",
+          "officialWording": "Explain what a point (x, y) on the graph of a proportional relationship means in terms of the situation, with special attention to the points (0, 0) and (1, r) where r is the unit rate.",
+          "lesson": {
+            "explanation": "Each point (x, y) on the graph of a proportional relationship is a pair that actually occurs in the situation: x units of one quantity go with y units of the other. The point (0, 0) means that zero of the first quantity goes with zero of the second—there is no extra starting amount. The point (1, r) shows the unit rate r: when x is 1, y is r.",
+            "workedExample": "A graph of hours worked versus dollars earned is a line through the origin, and (1, 15) is on the line. That means 1 hour of work earns $15, so the unit rate is $15 per hour. The point (0, 0) means 0 hours earn $0. A point (3, 45) means 3 hours earn $45, which matches the same rate.",
+            "realWorldApplication": "A water tank graph shows minutes on the x-axis and gallons on the y-axis, passing through (0, 0) and (1, 4). After 1 minute the tank has 4 gallons, so it is filling at 4 gallons per minute. The origin confirms the tank started empty; a graph starting at (0, 8) would have meant 8 gallons were already in the tank."
+          }
+        }
+      ]
+    },
+    {
+      "code": "7.RP.A.3",
+      "grade": 7,
+      "clusterCode": "7.RP",
+      "clusterTitle": "Analyze proportional relationships and use them to solve real-world and mathematical problems.",
+      "officialWording": "Use proportional relationships to solve multistep ratio and percent problems.",
+      "officialExamples": [
+        "Examples: simple interest, tax, markups and markdowns, gratuities and commissions, fees, percent increase and decrease, percent error."
+      ],
+      "prerequisites": [
+        "7.RP.A.2",
+        "6.RP.A.3"
+      ],
+      "subSkills": [
+        {
+          "id": "7.RP.A.3.tax-markup-markdown",
+          "title": "Tax, markups, and markdowns",
+          "sortOrder": 1,
+          "description": "Solve multi-step percent problems involving sales tax, markups, and markdowns, taking the percent of the correct base.",
+          "lesson": {
+            "explanation": "Tax, markup, and markdown are percent-of-a-base calculations, often followed by an add-or-subtract step. Sales tax is a percent of the pre-tax price; a markup is a percent of the wholesale cost; a markdown is a percent of the original selling price. After you find the percent amount, add it (tax or markup) or subtract it (markdown) to get the final amount. Using the wrong base—for example, taking a markdown percent of the already-reduced price when the problem names the original price—is a typical error.",
+            "workedExample": "A jacket costs $80 and is marked up 25%, then a 6% sales tax is added to the marked-up price. The markup is 0.25 times 80 = $20, so the tagged price is $100. The tax is 0.06 times 100 = $6, and the customer pays $106. Taking 6% of the original $80 would have used the wrong base for the tax.",
+            "realWorldApplication": "A shop marks a $40 frame up 30% to set a shelf price of $52, then offers a 10% markdown off that shelf price during a sale. The sale discount is 0.10 times 52 = $5.20, so the sale price is $46.80. Taking 10% off the original $40 would not match the advertised '10% off the shelf price'."
+          }
+        },
+        {
+          "id": "7.RP.A.3.percent-increase-decrease",
+          "title": "Percent increase and decrease",
+          "sortOrder": 2,
+          "description": "Solve percent increase and percent decrease problems, including finding a new amount or recovering the original amount.",
+          "lesson": {
+            "explanation": "A percent increase multiplies the original amount by (1 + p/100); a percent decrease multiplies by (1 - p/100). The percent is of the original amount unless a problem clearly names a different base. To recover an original amount after a change, divide the new amount by that same factor. Adding or subtracting the percent as if it were a raw number, instead of a rate per 100, breaks the proportional model.",
+            "workedExample": "A population of 250 grows by 12%. The new population is 250 times 1.12 = 280. If a later census shows 280 after a 12% increase, the earlier population was 280 / 1.12 = 250. Subtracting 12 from 250, or taking 12% of 280 when the increase was based on 250, would be incorrect.",
+            "realWorldApplication": "A streaming plan costs $15 and then drops by 20%. The new price is 15 times 0.80 = $12. If a promo price of $12 is '20% off', the regular price is 12 / 0.80 = $15. Starting from $12 and adding 20% of $12 would not return to the regular price, because that uses the promo price as the base."
+          }
+        },
+        {
+          "id": "7.RP.A.3.interest-tips-commission",
+          "title": "Simple interest, tips, and commissions",
+          "sortOrder": 3,
+          "description": "Solve simple-interest, gratuity, and commission problems with proportional percent relationships.",
+          "lesson": {
+            "explanation": "Simple interest, a restaurant tip, and a sales commission are all a percent of a named base (the principal, the bill, or the sales total). Simple interest for one period is I = P times r, with r written as a decimal; for a whole number of years at simple interest, I = P times r times t. A tip or commission is the rate times the bill or sales amount, and the total paid or earned adds that amount to the base when the problem asks for a total.",
+            "workedExample": "A $600 principal earns 5% simple interest for 3 years. Interest is 600 times 0.05 times 3 = $90, so the account holds $690. A 18% tip on a $40 bill is 0.18 times 40 = $7.20, and the total paid is $47.20. Taking 5% of $690, or tipping 18% of the total after the tip, would use the wrong base.",
+            "realWorldApplication": "A salesperson earns a 12% commission on $2,500 of sales, which is $300. If a later paycheck shows a $300 commission at 12%, the sales total was 300 / 0.12 = $2,500. Combining the commission with a 8% bonus taken of the commission rather than of the sales would not match the contract."
+          }
+        },
+        {
+          "id": "7.RP.A.3.percent-error-fees",
+          "title": "Percent error and fees",
+          "sortOrder": 4,
+          "description": "Solve percent-error and fee problems, including multi-step calculations that use a percent of a specified base.",
+          "lesson": {
+            "explanation": "Percent error compares the size of an error to the accepted or true value: percent error = (absolute error / true value) times 100. A fee is often a percent of a transaction plus a fixed amount. In both cases the base must be the quantity the problem names as the true value or the amount the fee is calculated on. Leaving the error as a raw difference, or dividing by the measured value when the true value is given, changes the percent error.",
+            "workedExample": "A container's true mass is 50 grams, and a scale reads 47 grams. The absolute error is 3 grams, and the percent error is (3/50) times 100 = 6%. Dividing 3 by 47 instead would use the measured value as the base. If a payment app adds a 3% fee plus $0.50 on a $20 payment, the fee is 0.03 times 20 + 0.50 = $1.10, and the total charged is $21.10.",
+            "realWorldApplication": "A lab's accepted boiling point is 100°C and a trial reads 104°C. The percent error is 4/100 times 100 = 4%. Reporting 4°C without relating it to 100, or dividing 4 by 104, would not be the percent error of the trial. A ticket site that adds a 5% service fee and a $2 handling fee on a $40 ticket charges 0.05 times 40 + 2 = $4 in fees, for a total of $44."
+          }
+        }
+      ]
+    }
+  ]
+}

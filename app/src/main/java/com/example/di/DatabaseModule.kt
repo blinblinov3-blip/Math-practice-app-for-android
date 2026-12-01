@@ -11,7 +11,10 @@ import com.example.data.local.ProblemAttemptDao
 import com.example.data.local.StandardLessonProgressDao
 import com.example.data.local.StreakDao
 import com.example.data.local.TierProgressDao
+import com.example.data.local.MasteryDao
 import com.example.data.local.UserProgressDao
+import com.example.domain.mastery.EpochClock
+import com.example.domain.mastery.SystemEpochClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -84,4 +87,12 @@ object DatabaseModule {
     @Singleton
     fun provideLessonCacheDao(database: AppDatabase): LessonCacheDao =
         database.lessonCacheDao()
+
+    @Provides
+    @Singleton
+    fun provideMasteryDao(database: AppDatabase): MasteryDao = database.masteryDao()
+
+    @Provides
+    @Singleton
+    fun provideEpochClock(): EpochClock = SystemEpochClock()
 }
