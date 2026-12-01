@@ -16,3 +16,8 @@
 local.properties
 .env
 debug.keystore
+
+# Release signing secrets live outside the repo (see BUILD.md)
+keystore.properties
+*.jks
+*.keystore
