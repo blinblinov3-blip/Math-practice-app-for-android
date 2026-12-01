@@ -17,6 +17,12 @@ interface MasteryDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertSubSkills(rows: List<MasterySubSkillEntity>)
 
+    @Query("DELETE FROM mastery_standard_progress")
+    suspend fun clearStandardProgress()
+
+    @Query("DELETE FROM mastery_sub_skill_progress")
+    suspend fun clearSubSkillProgress()
+
     @Query("DELETE FROM mastery_prerequisites")
     suspend fun deletePrerequisites()
 

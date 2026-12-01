@@ -1005,10 +1005,13 @@ class AxiomViewModel @Inject constructor(
             )
         }
 
-    fun resetProgress() {
+    /** Complete restart (only reachable through the guarded reset flow). */
+    fun resetProgress(onDone: () -> Unit = {}) {
         viewModelScope.launch {
             repository.resetAllProgress(todayEpochDay)
+            ReminderScheduler.cancelDailyReminder(application)
             ephemeral.value = LocalEphemeralState()
+            onDone()
         }
     }
 

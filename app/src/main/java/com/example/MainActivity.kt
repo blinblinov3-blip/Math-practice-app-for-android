@@ -54,6 +54,8 @@ import com.example.ui.screens.SubSkillLessonScreen
 import com.example.ui.screens.findNonPilotMiniLesson
 import com.example.ui.screens.findNonPilotTitle
 import com.example.ui.screens.PlacementScreen
+import com.example.ui.screens.ResetFlowScreen
+import com.example.ui.screens.ResetSummary
 import com.example.ui.screens.PracticeScreen
 import com.example.ui.screens.StatsScreen
 import com.example.ui.screens.ProgressScreen
@@ -102,6 +104,7 @@ private sealed class TopDestination(
 
 private const val PLACEMENT_ROUTE = "placement"
 private const val STATS_ROUTE = "stats"
+private const val RESET_ROUTE = "reset"
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -134,7 +137,7 @@ private fun AxiomAppRoot(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
-    val hideChrome = LessonRoutes.isDetailRoute(currentRoute) || currentRoute == PLACEMENT_ROUTE || currentRoute == STATS_ROUTE
+    val hideChrome = LessonRoutes.isDetailRoute(currentRoute) || currentRoute == PLACEMENT_ROUTE || currentRoute == STATS_ROUTE || currentRoute == RESET_ROUTE
     val placementViewModel: PlacementViewModel = viewModel()
     val placementState by placementViewModel.state.collectAsStateWithLifecycle()
     // Offer the optional placement test once, on first launch for a brand-new learner.
@@ -394,6 +397,30 @@ private fun AxiomAppRoot(
                                 }
                             )
                         }
+                        composable(RESET_ROUTE) {
+                            val progressByCode = uiState.masteryProgressByCode
+                            ResetFlowScreen(
+                                summary = ResetSummary(
+                                    standardsStarted = progressByCode.values.count {
+                                        it.stage != com.example.domain.mastery.MasteryStage.NOT_STARTED || it.lessonOpened
+                                    },
+                                    standardsMastered = progressByCode.values.count {
+                                        it.stage.isAtLeast(com.example.domain.mastery.MasteryStage.MASTERED)
+                                    },
+                                    answers = uiState.totalAttempts,
+                                    currentStreak = uiState.currentStreak
+                                ),
+                                onCancel = { navController.popBackStack() },
+                                onConfirmReset = {
+                                    viewModel.resetProgress(onDone = { placementViewModel.recheckOffer() })
+                                    mathProblemViewModel.clearTransientAttemptState()
+                                    navController.navigate(TopDestination.Practice.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            )
+                        }
                         composable(STATS_ROUTE) {
                             StatsScreen(
                                 onBack = { navController.popBackStack() },
@@ -401,8 +428,12 @@ private fun AxiomAppRoot(
                             )
                         }
                         composable(TopDestination.Progress.route) {
+                            val statsViewModel: com.example.ui.viewmodel.StatsViewModel = viewModel()
+                            val stats by statsViewModel.stats.collectAsStateWithLifecycle()
+                            LaunchedEffect(Unit) { statsViewModel.refresh() }
                             ProgressScreen(
                                 uiState = uiState,
+                                understanding = stats?.understanding,
                                 onOpenStats = { navController.navigate(STATS_ROUTE) },
                                 onOpenPlacement = {
                                     placementViewModel.reset()
@@ -433,10 +464,7 @@ private fun AxiomAppRoot(
                 onSelectHighSchoolTrack = viewModel::setHighSchoolTrack,
                 onUpdateReminders = viewModel::updateReminderSettings,
                 onSendTestReminder = viewModel::sendTestReminderNotification,
-                onResetProgress = {
-                    viewModel.resetProgress()
-                    mathProblemViewModel.clearTransientAttemptState()
-                },
+                onOpenReset = { navController.navigate(RESET_ROUTE) },
                 onOpenPlacement = {
                     placementViewModel.reset()
                     navController.navigate(PLACEMENT_ROUTE)

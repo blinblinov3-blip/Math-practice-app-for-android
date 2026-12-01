@@ -136,6 +136,19 @@ class UserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] = epochDay }
     }
 
+    /**
+     * Complete reset: removes every stored preference (tier, streaks, placement status, reminders,
+     * high-school track, collapsed cards, last lesson) except the light/dark theme, which is a
+     * display setting rather than learner data and avoids a jarring flash on restart.
+     */
+    suspend fun resetAllLearnerData() {
+        context.dataStore.edit { prefs ->
+            val theme = prefs[Keys.THEME_MODE]
+            prefs.clear()
+            if (theme != null) prefs[Keys.THEME_MODE] = theme
+        }
+    }
+
     suspend fun resetProgress() {
         context.dataStore.edit {
             it[Keys.CURRENT_TIER_LEVEL] = 1

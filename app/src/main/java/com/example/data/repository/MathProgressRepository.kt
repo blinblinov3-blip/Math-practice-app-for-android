@@ -863,7 +863,12 @@ class MathProgressRepository @Inject constructor(
     suspend fun setReminderSettings(enabled: Boolean, hour: Int, minute: Int) =
         preferences.setReminderSettings(enabled, hour, minute)
 
+    /**
+     * Complete restart, as if freshly installed: every learner table and preference is wiped
+     * (only the theme is kept), then the empty starting state is re-created.
+     */
     suspend fun resetAllProgress(todayEpochDay: Long) {
+        masteryRepository.clearLearnerData()
         mathProblemRepository.clearAllProblems()
         attemptDao.clearAll()
         sessionDao.clearAll()
@@ -874,7 +879,7 @@ class MathProgressRepository @Inject constructor(
         lessonRepository.resetFoundationReviews()
         userProgressDao.clearAll()
         streakDao.clearAll()
-        preferences.resetProgress()
+        preferences.resetAllLearnerData()
         ensureInitialized(todayEpochDay)
     }
 

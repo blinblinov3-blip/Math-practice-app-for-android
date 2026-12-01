@@ -26,6 +26,7 @@ import androidx.compose.material.icons.rounded.OfflinePin
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -60,13 +61,14 @@ fun SettingsBottomSheet(
     onSelectHighSchoolTrack: (HighSchoolTrack) -> Unit = {},
     onUpdateReminders: (Boolean, Int, Int) -> Unit,
     onSendTestReminder: () -> Unit,
-    onResetProgress: () -> Unit,
+    /** Opens the guarded, multi-step reset flow (never resets directly). */
+    onOpenReset: () -> Unit,
     onOpenPlacement: () -> Unit = {},
     onOpenStats: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val axiomColors = LocalAxiomColors.current
-    var showResetConfirm by remember { mutableStateOf(false) }
+    var showDataSection by remember { mutableStateOf(false) }
     var permissionMessage by remember { mutableStateOf<String?>(null) }
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -377,40 +379,40 @@ fun SettingsBottomSheet(
 
             Spacer(modifier = Modifier.height(14.dp))
 
+            // Destructive actions live in a collapsed section at the very bottom, away from common buttons.
+            Spacer(modifier = Modifier.height(36.dp))
+            HorizontalDivider()
             TextButton(
-                onClick = { showResetConfirm = true },
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.error
-                ),
-                modifier = Modifier.align(Alignment.End)
+                onClick = { showDataSection = !showDataSection },
+                modifier = Modifier.fillMaxWidth().testTag("settings_data_section_toggle")
             ) {
-                Text("Reset All Progress")
+                Text(
+                    if (showDataSection) "Data & advanced ▾" else "Data & advanced ▸",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
-        }
-    }
-
-    if (showResetConfirm) {
-        AlertDialog(
-            onDismissRequest = { showResetConfirm = false },
-            title = { Text("Reset Progress?") },
-            text = { Text("This clears your streak, tier unlocks, and solved history back to Tier 1.") },
-            confirmButton = {
+            if (showDataSection) {
+                Text(
+                    "Start over erases all of your progress. You will be asked three times before anything is erased.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(8.dp))
                 TextButton(
                     onClick = {
-                        showResetConfirm = false
-                        onResetProgress()
                         onDismiss()
-                    }
+                        onOpenReset()
+                    },
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = MaterialTheme.colorScheme.error
+                    ),
+                    modifier = Modifier.align(Alignment.End).testTag("settings_start_over")
                 ) {
-                    Text("Reset", color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showResetConfirm = false }) {
-                    Text("Cancel")
+                    Text("Start over (erase all progress)…")
                 }
             }
-        )
+        }
     }
 }
 
