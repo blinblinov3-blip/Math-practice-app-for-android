@@ -17,6 +17,21 @@ data class MisconceptionEventEntity(
     val timestampMillis: Long
 )
 
+/** One answered mastery item, tagged as understanding (conceptual) or procedure. Local only. */
+@Entity(tableName = "answer_kind_events")
+data class AnswerKindEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val standardCode: String,
+    val conceptual: Boolean,
+    val isCorrect: Boolean,
+    /** "practice" for daily work, "placement" for the placement test. */
+    val source: String,
+    val epochDay: Long,
+    val timestampMillis: Long
+)
+
+data class KindAccuracyRow(val conceptual: Boolean, val answered: Int, val correct: Int)
+
 data class DayTotalRow(val epochDay: Long, val answered: Int, val correct: Int)
 
 data class TagCountRow(val misconceptionId: String, val count: Int)
@@ -42,4 +57,18 @@ interface StatsDao {
 
     @Query("DELETE FROM misconception_events")
     suspend fun clearMisconceptionEvents()
+
+    @Insert
+    suspend fun insertAnswerKindEvent(event: AnswerKindEventEntity)
+
+    /** Accuracy split into understanding (conceptual = 1) and procedure (conceptual = 0) items. */
+    @Query(
+        "SELECT conceptual AS conceptual, COUNT(*) AS answered, " +
+            "SUM(CASE WHEN isCorrect = 1 THEN 1 ELSE 0 END) AS correct " +
+            "FROM answer_kind_events WHERE epochDay >= :fromEpochDay GROUP BY conceptual"
+    )
+    suspend fun kindAccuracy(fromEpochDay: Long): List<KindAccuracyRow>
+
+    @Query("DELETE FROM answer_kind_events")
+    suspend fun clearAnswerKindEvents()
 }

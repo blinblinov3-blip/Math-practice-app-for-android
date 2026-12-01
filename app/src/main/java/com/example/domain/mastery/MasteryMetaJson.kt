@@ -12,6 +12,7 @@ object MasteryMetaJson {
             .put("difficulty", meta.difficulty.name)
             .put("itemKind", meta.itemKind.name)
             .put("hintsAllowed", meta.hintsAllowed)
+            .put("conceptual", meta.conceptual)
         if (meta.skillTitle != null) obj.put("skillTitle", meta.skillTitle)
         if (meta.stepLabel != null) obj.put("stepLabel", meta.stepLabel)
         val choices = JSONArray()
@@ -53,7 +54,8 @@ object MasteryMetaJson {
                 hintsAllowed = obj.optBoolean("hintsAllowed", false),
                 taggedChoices = choices,
                 skillTitle = obj.optString("skillTitle").takeIf { it.isNotBlank() },
-                stepLabel = obj.optString("stepLabel").takeIf { it.isNotBlank() }
+                stepLabel = obj.optString("stepLabel").takeIf { it.isNotBlank() },
+                conceptual = obj.optBoolean("conceptual", false)
             )
         }.getOrNull()
     }

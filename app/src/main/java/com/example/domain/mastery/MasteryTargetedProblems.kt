@@ -36,7 +36,8 @@ object MasteryTargetedProblems {
             seed = seed
         )
         val rng = Random(seed * 1009L + 13L)
-        return plan.mapIndexed { index, target ->
+        val capped = capMasteryChecks(plan, masteryProgress, pools.activeCodes, pools.catalogCodes)
+        return capped.mapIndexed { index, (target, allowCheck) ->
             problemFor(
                 target = target,
                 lesson = lesson,
@@ -44,8 +45,48 @@ object MasteryTargetedProblems {
                 masteryProgress = masteryProgress,
                 nonPilotProgress = nonPilotProgress,
                 rng = rng,
-                id = "${todayEpochDay}_${tier.level}_${index}_${target.kind.name.lowercase()}"
+                id = "${todayEpochDay}_${tier.level}_${index}_${target.kind.name.lowercase()}",
+                allowMixedCheck = allowCheck
             )
+        }
+    }
+
+    /** Most mixed mastery-check items in one daily set; further check slots become learning practice. */
+    const val MAX_CHECK_ITEMS_PER_SET = 3
+
+    /** True when [target] would be served as a mixed mastery check. */
+    internal fun isCheckSlot(target: MasterySetTarget, progress: Map<String, StandardMasteryProgress>): Boolean =
+        target.isPilot && target.kind != PilotSlotKind.REVIEW &&
+            (progress[target.standardCode]?.stage ?: MasteryStage.NOT_STARTED) == MasteryStage.PRACTICED
+
+    /**
+     * Keeps at most [MAX_CHECK_ITEMS_PER_SET] mastery-check items in a set. Extra check slots go to a
+     * standard still being learned (round robin, keeping the mix balanced); when there is none, the
+     * slot stays on its standard as a non-check practice item. Returns each target with whether a
+     * mixed check is allowed for it.
+     */
+    internal fun capMasteryChecks(
+        plan: List<MasterySetTarget>,
+        progress: Map<String, StandardMasteryProgress>,
+        activeCodes: List<String>,
+        catalogCodes: Set<String>
+    ): List<Pair<MasterySetTarget, Boolean>> {
+        val learningCodes = activeCodes.filter { code ->
+            !(progress[code]?.stage ?: MasteryStage.NOT_STARTED).isAtLeast(MasteryStage.PRACTICED)
+        }
+        var checks = 0
+        var next = 0
+        return plan.map { target ->
+            if (!isCheckSlot(target, progress)) return@map target to true
+            if (checks < MAX_CHECK_ITEMS_PER_SET) {
+                checks++
+                target to true
+            } else if (learningCodes.isNotEmpty()) {
+                val code = learningCodes[next++ % learningCodes.size]
+                target.copy(kind = PilotSlotKind.ACTIVE, standardCode = code, isPilot = code in catalogCodes) to true
+            } else {
+                target to false
+            }
         }
     }
 
@@ -155,7 +196,8 @@ object MasteryTargetedProblems {
         masteryProgress: Map<String, StandardMasteryProgress>,
         nonPilotProgress: Map<String, NonPilotStandardProgress>,
         rng: Random,
-        id: String
+        id: String,
+        allowMixedCheck: Boolean = true
     ): MathProblem {
         return if (target.isPilot) {
             generatePilotProblem(
@@ -165,7 +207,8 @@ object MasteryTargetedProblems {
                 progress = masteryProgress[target.standardCode],
                 rng = rng,
                 id = id,
-                allProgress = masteryProgress
+                allProgress = masteryProgress,
+                allowMixedCheck = allowMixedCheck
             )
         } else {
             generateNonPilotProblem(
@@ -185,13 +228,16 @@ object MasteryTargetedProblems {
         progress: StandardMasteryProgress?,
         rng: Random,
         id: String,
-        allProgress: Map<String, StandardMasteryProgress> = emptyMap()
+        allProgress: Map<String, StandardMasteryProgress> = emptyMap(),
+        allowMixedCheck: Boolean = true
     ): MathProblem {
         val standard = curriculum.standardsByCode.getValue(code)
         val stage = progress?.stage ?: MasteryStage.NOT_STARTED
         val resolvedKind = when {
             kind == PilotSlotKind.REVIEW || stage == MasteryStage.MASTERED || stage == MasteryStage.RETAINED ->
                 MasteryItemKind.REVIEW
+            // Over the daily check cap: keep the standard warm with a medium item that is not a check.
+            stage == MasteryStage.PRACTICED && !allowMixedCheck -> MasteryItemKind.INTERLEAVED
             stage == MasteryStage.PRACTICED -> MasteryItemKind.MIXED_CHECK
             kind == PilotSlotKind.INTERLEAVED && stage.isAtLeast(MasteryStage.LEARNED) ->
                 when (stage) {

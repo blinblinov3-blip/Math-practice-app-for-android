@@ -86,7 +86,8 @@ object RpMasteryJson {
             subSkills = subSkills,
             teachingOrder = obj.optInt("teachingOrder", 0),
             unit = obj.optInt("unit", 0),
-            unitTitle = obj.optString("unitTitle")
+            unitTitle = obj.optString("unitTitle"),
+            rulesAndWhy = parseRules(obj.optJSONArray("rulesAndWhy"))
         )
     }
 
@@ -117,6 +118,16 @@ object RpMasteryJson {
             ),
             requiresStandards = stringList(obj.optJSONArray("requires"))
         )
+    }
+
+    private fun parseRules(array: JSONArray?): List<RuleAndWhy> {
+        if (array == null) return emptyList()
+        return buildList {
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                add(RuleAndWhy(rule = item.getString("rule"), why = item.optString("why")))
+            }
+        }
     }
 
     private fun parseWorkedExample(lessonObj: JSONObject): LessonWorkedExample {

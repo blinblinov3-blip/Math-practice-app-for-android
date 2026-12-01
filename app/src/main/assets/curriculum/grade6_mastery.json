@@ -116,7 +116,21 @@
       ],
       "teachingOrder": 8,
       "unit": 4,
-      "unitTitle": "Dividing Fractions"
+      "unitTitle": "Dividing Fractions",
+      "rulesAndWhy": [
+        {
+          "rule": "To divide by a fraction, multiply by its reciprocal: a/b ÷ c/d = a/b × d/c.",
+          "why": "Dividing asks how many c/d fit into a/b; multiplying by d/c counts those pieces."
+        },
+        {
+          "rule": "Only the divisor (the second fraction) is flipped.",
+          "why": "Flipping the first fraction changes the question being asked."
+        },
+        {
+          "rule": "Dividing by a number between 0 and 1 makes the answer bigger.",
+          "why": "A piece smaller than 1 fits into each whole more than once."
+        }
+      ]
     },
     {
       "code": "6.NS.B.2",
@@ -190,7 +204,21 @@
       ],
       "teachingOrder": 9,
       "unit": 5,
-      "unitTitle": "Decimals, Factors & Multiples"
+      "unitTitle": "Decimals, Factors & Multiples",
+      "rulesAndWhy": [
+        {
+          "rule": "In long division, divide, multiply, subtract, then bring down the next digit.",
+          "why": "Each step shares one place value; what is left over is regrouped into the next place."
+        },
+        {
+          "rule": "The remainder must be less than the divisor.",
+          "why": "If it were not, one more full group would still fit."
+        },
+        {
+          "rule": "Check: quotient × divisor + remainder = dividend.",
+          "why": "Division undoes multiplication, so this always rebuilds the starting number."
+        }
+      ]
     },
     {
       "code": "6.NS.B.3",
@@ -296,7 +324,21 @@
       ],
       "teachingOrder": 10,
       "unit": 5,
-      "unitTitle": "Decimals, Factors & Multiples"
+      "unitTitle": "Decimals, Factors & Multiples",
+      "rulesAndWhy": [
+        {
+          "rule": "To add or subtract decimals, line up the decimal points.",
+          "why": "That lines up place values, so tenths add to tenths and hundredths to hundredths."
+        },
+        {
+          "rule": "When multiplying decimals, the answer has as many decimal places as the factors have together.",
+          "why": "Tenths × tenths = hundredths, because 1/10 × 1/10 = 1/100."
+        },
+        {
+          "rule": "To divide by a decimal, multiply the dividend and the divisor by the same power of 10 first.",
+          "why": "Scaling both numbers by the same factor does not change the quotient."
+        }
+      ]
     },
     {
       "code": "6.NS.B.4",
@@ -404,7 +446,21 @@
       ],
       "teachingOrder": 11,
       "unit": 5,
-      "unitTitle": "Decimals, Factors & Multiples"
+      "unitTitle": "Decimals, Factors & Multiples",
+      "rulesAndWhy": [
+        {
+          "rule": "The GCF is the greatest number that divides both numbers; it is never bigger than the smaller number.",
+          "why": "A factor of a number cannot be larger than the number itself."
+        },
+        {
+          "rule": "The LCM is the smallest number that both numbers divide into; it is never smaller than the larger number.",
+          "why": "A multiple of a number is at least as big as the number."
+        },
+        {
+          "rule": "A sum with a common factor can be rewritten with the distributive property: 36 + 8 = 4(9 + 2).",
+          "why": "Factoring out reverses distributing, so the value does not change."
+        }
+      ]
     },
     {
       "code": "6.NS.C.5",
@@ -478,7 +534,21 @@
       ],
       "teachingOrder": 21,
       "unit": 7,
-      "unitTitle": "Negative Numbers & the Coordinate Plane"
+      "unitTitle": "Negative Numbers & the Coordinate Plane",
+      "rulesAndWhy": [
+        {
+          "rule": "Positive and negative numbers describe opposite directions or values from 0.",
+          "why": "Above/below sea level, deposit/withdrawal, gain/loss all have a natural zero."
+        },
+        {
+          "rule": "0 is a reference point, not “nothing”.",
+          "why": "0 °C is a real temperature; it is just the point we measure from."
+        },
+        {
+          "rule": "The opposite of a negative number is positive.",
+          "why": "Opposites are the same distance from 0 on opposite sides."
+        }
+      ]
     },
     {
       "code": "6.NS.C.6",
@@ -588,7 +658,21 @@
       ],
       "teachingOrder": 22,
       "unit": 7,
-      "unitTitle": "Negative Numbers & the Coordinate Plane"
+      "unitTitle": "Negative Numbers & the Coordinate Plane",
+      "rulesAndWhy": [
+        {
+          "rule": "−a is the opposite of a, and −(−a) = a.",
+          "why": "Taking the opposite twice flips the direction twice, back to where you started."
+        },
+        {
+          "rule": "Changing the sign of x reflects a point across the y-axis; changing the sign of y reflects it across the x-axis.",
+          "why": "Only one coordinate changes, so the point flips over the other axis."
+        },
+        {
+          "rule": "On a number line, numbers increase to the right, including negatives.",
+          "why": "That is why −8 is to the left of −3."
+        }
+      ]
     },
     {
       "code": "6.NS.C.7",
@@ -728,7 +812,21 @@
       ],
       "teachingOrder": 23,
       "unit": 7,
-      "unitTitle": "Negative Numbers & the Coordinate Plane"
+      "unitTitle": "Negative Numbers & the Coordinate Plane",
+      "rulesAndWhy": [
+        {
+          "rule": "a < b means a is to the left of b on the number line.",
+          "why": "Order is about position, not about the digits you see."
+        },
+        {
+          "rule": "For negatives, the number farther from 0 is smaller.",
+          "why": "−8 is farther left than −3, so −8 < −3."
+        },
+        {
+          "rule": "|a| is the distance from a to 0, so it is never negative.",
+          "why": "Distance only measures size, not direction."
+        }
+      ]
     },
     {
       "code": "6.NS.C.8",
@@ -805,7 +903,21 @@
       ],
       "teachingOrder": 24,
       "unit": 7,
-      "unitTitle": "Negative Numbers & the Coordinate Plane"
+      "unitTitle": "Negative Numbers & the Coordinate Plane",
+      "rulesAndWhy": [
+        {
+          "rule": "Points with the same y-coordinate are on a horizontal line; with the same x-coordinate, on a vertical line.",
+          "why": "Only the other coordinate changes, so the points line up."
+        },
+        {
+          "rule": "On the same side of an axis, subtract absolute values to find a distance; on opposite sides, add them.",
+          "why": "Opposite sides means you must cross 0, so both distances count."
+        },
+        {
+          "rule": "A distance is never negative.",
+          "why": "It measures how far apart two points are, not a direction."
+        }
+      ]
     },
     {
       "code": "6.EE.A.1",
@@ -879,7 +991,21 @@
       ],
       "teachingOrder": 12,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "bⁿ means n factors of b multiplied together: 2³ = 2 × 2 × 2.",
+          "why": "An exponent counts repeated multiplication, not repeated addition."
+        },
+        {
+          "rule": "Order of operations: parentheses, exponents, multiplication and division (left to right), then addition and subtraction (left to right).",
+          "why": "Everyone must evaluate an expression the same way to get the same value."
+        },
+        {
+          "rule": "b² is not 2b (except when b = 0 or 2).",
+          "why": "b × b and b + b are different operations."
+        }
+      ]
     },
     {
       "code": "6.EE.A.2",
@@ -989,7 +1115,21 @@
       ],
       "teachingOrder": 13,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "Terms are separated by + or −; factors are multiplied together.",
+          "why": "In 3(x + 2), 3 is a factor of the whole sum, not a separate term."
+        },
+        {
+          "rule": "“k less than n” is n − k, and “k more than n” is n + k.",
+          "why": "“Less than” starts from n and takes away, so the order is reversed from the words."
+        },
+        {
+          "rule": "A letter stands for a number, so substitute the number and keep the operation: 4x at x = 3 is 4 × 3.",
+          "why": "Writing 43 would join digits instead of multiplying."
+        }
+      ]
     },
     {
       "code": "6.EE.A.3",
@@ -1068,7 +1208,21 @@
       ],
       "teachingOrder": 14,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "Distributive property: a(b + c) = ab + ac. Multiply every term inside the parentheses.",
+          "why": "a groups of (b + c) are a groups of b plus a groups of c."
+        },
+        {
+          "rule": "Only like terms (same variable part) can be combined: 3x + 2x = 5x, but 3x + 2 stays as it is.",
+          "why": "3x counts x's; 2 is just a number, so they are different kinds of things."
+        },
+        {
+          "rule": "Commutative and associative properties let you reorder and regroup sums and products, not differences or quotients.",
+          "why": "5 − 2 ≠ 2 − 5, so subtraction cannot be reordered."
+        }
+      ]
     },
     {
       "code": "6.EE.A.4",
@@ -1146,7 +1300,21 @@
       ],
       "teachingOrder": 15,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "Two expressions are equivalent if they have the same value for every value of the variable.",
+          "why": "Equal at one value can be a coincidence: 2x and x + 2 match only at x = 2."
+        },
+        {
+          "rule": "One value where they differ proves two expressions are not equivalent.",
+          "why": "A single counterexample is enough to break “for every value”."
+        },
+        {
+          "rule": "Use the properties of operations to show equivalence.",
+          "why": "Each property keeps the value the same, so the result is always equivalent."
+        }
+      ]
     },
     {
       "code": "6.EE.B.5",
@@ -1222,7 +1390,21 @@
       ],
       "teachingOrder": 16,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "A solution is a value that makes an equation or inequality true.",
+          "why": "Substituting it in turns the statement into a true number fact."
+        },
+        {
+          "rule": "To check, substitute and compute; do not guess from how it looks.",
+          "why": "Only the computed values tell you if both sides match."
+        },
+        {
+          "rule": "An equation like x + 3 = 7 has one solution; an inequality like x > 4 has infinitely many.",
+          "why": "Every number greater than 4 works, including fractions and decimals."
+        }
+      ]
     },
     {
       "code": "6.EE.B.6",
@@ -1298,7 +1480,21 @@
       ],
       "teachingOrder": 17,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "A variable stands for an unknown number or for any number in a set.",
+          "why": "That lets one expression describe every case at once."
+        },
+        {
+          "rule": "In one equation, the same letter always means the same number.",
+          "why": "n + n = 10 means n = 5; both n's are the same value."
+        },
+        {
+          "rule": "Choose what the variable means and include units.",
+          "why": "“Let c be the cost in dollars” makes the expression readable."
+        }
+      ]
     },
     {
       "code": "6.EE.B.7",
@@ -1377,7 +1573,21 @@
       ],
       "teachingOrder": 18,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "You may do the same operation to both sides of an equation (except divide by 0).",
+          "why": "Both sides are equal, so equal changes keep them equal, like a balanced scale."
+        },
+        {
+          "rule": "Undo an operation with its inverse: subtract to undo +, divide to undo ×.",
+          "why": "Inverse operations cancel each other, leaving x alone."
+        },
+        {
+          "rule": "Check by substituting the solution into the original equation.",
+          "why": "If both sides match, the solution is right."
+        }
+      ]
     },
     {
       "code": "6.EE.B.8",
@@ -1453,7 +1663,21 @@
       ],
       "teachingOrder": 19,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "x > c means every number greater than c; c itself is not included.",
+          "why": "“Greater than” is strict, so the boundary is left out."
+        },
+        {
+          "rule": "On a number line, use an open circle at c and shade in the direction of the solutions.",
+          "why": "The open circle shows c is not a solution."
+        },
+        {
+          "rule": "Inequalities have infinitely many solutions.",
+          "why": "Between any two numbers there are always more numbers."
+        }
+      ]
     },
     {
       "code": "6.EE.C.9",
@@ -1567,7 +1791,21 @@
       ],
       "teachingOrder": 20,
       "unit": 6,
-      "unitTitle": "Expressions & Equations"
+      "unitTitle": "Expressions & Equations",
+      "rulesAndWhy": [
+        {
+          "rule": "The independent variable is the input you choose; the dependent variable is the output that depends on it.",
+          "why": "In d = 50t you pick the time t, and the distance d follows."
+        },
+        {
+          "rule": "In y = kx, each increase of 1 in x increases y by k.",
+          "why": "y is always k times x, so each extra 1 of x adds k."
+        },
+        {
+          "rule": "A table, a graph and an equation can show the same relationship.",
+          "why": "Each row of the table is a point on the graph and a solution of the equation."
+        }
+      ]
     },
     {
       "code": "6.G.A.1",
@@ -1671,7 +1909,21 @@
       ],
       "teachingOrder": 1,
       "unit": 1,
-      "unitTitle": "Area & Surface Area"
+      "unitTitle": "Area & Surface Area",
+      "rulesAndWhy": [
+        {
+          "rule": "Area of a triangle = ½ × base × height.",
+          "why": "Two copies of the triangle make a parallelogram with area base × height."
+        },
+        {
+          "rule": "The height must be perpendicular to the base, not a slanted side.",
+          "why": "Area measures squares that fit straight up from the base."
+        },
+        {
+          "rule": "Find the area of other polygons by splitting them into rectangles and triangles, or by subtracting pieces.",
+          "why": "Area adds up: the whole equals the sum of the non-overlapping parts."
+        }
+      ]
     },
     {
       "code": "6.G.A.2",
@@ -1750,7 +2002,21 @@
       ],
       "teachingOrder": 4,
       "unit": 1,
-      "unitTitle": "Area & Surface Area"
+      "unitTitle": "Area & Surface Area",
+      "rulesAndWhy": [
+        {
+          "rule": "Volume of a rectangular prism = length × width × height (V = Bh), even with fractional edges.",
+          "why": "Packing with unit-fraction cubes gives the same count as multiplying the edges."
+        },
+        {
+          "rule": "A cube with edge 1/n has volume 1/n³.",
+          "why": "All three dimensions are 1/n, so (1/n) × (1/n) × (1/n)."
+        },
+        {
+          "rule": "Scaling every edge by k scales the volume by k × k × k.",
+          "why": "Each of the three dimensions grows by k."
+        }
+      ]
     },
     {
       "code": "6.G.A.3",
@@ -1829,7 +2095,21 @@
       ],
       "teachingOrder": 3,
       "unit": 1,
-      "unitTitle": "Area & Surface Area"
+      "unitTitle": "Area & Surface Area",
+      "rulesAndWhy": [
+        {
+          "rule": "A side with equal y-coordinates is horizontal; its length is the difference of the x-coordinates.",
+          "why": "Only x changes along the side, so the change in x is the length."
+        },
+        {
+          "rule": "A side with equal x-coordinates is vertical; its length is the difference of the y-coordinates.",
+          "why": "Only y changes along the side."
+        },
+        {
+          "rule": "If the endpoints are on opposite sides of an axis, add their distances to that axis.",
+          "why": "The side crosses 0, so both parts count."
+        }
+      ]
     },
     {
       "code": "6.G.A.4",
@@ -1905,7 +2185,21 @@
       ],
       "teachingOrder": 2,
       "unit": 1,
-      "unitTitle": "Area & Surface Area"
+      "unitTitle": "Area & Surface Area",
+      "rulesAndWhy": [
+        {
+          "rule": "A net shows every face of a 3-D figure laid flat.",
+          "why": "Folding the net back up rebuilds the figure, so each face appears exactly once."
+        },
+        {
+          "rule": "Surface area = the sum of the areas of all faces.",
+          "why": "It measures the outside covering, not the space inside."
+        },
+        {
+          "rule": "Surface area is in square units; volume is in cubic units.",
+          "why": "Area counts squares; volume counts cubes."
+        }
+      ]
     },
     {
       "code": "6.SP.A.1",
@@ -1981,7 +2275,21 @@
       ],
       "teachingOrder": 25,
       "unit": 8,
-      "unitTitle": "Statistics"
+      "unitTitle": "Statistics",
+      "rulesAndWhy": [
+        {
+          "rule": "A statistical question expects answers that vary.",
+          "why": "Collecting many different answers is what makes data to study."
+        },
+        {
+          "rule": "A question with one fixed answer is not statistical.",
+          "why": "“How old am I?” has no variability."
+        },
+        {
+          "rule": "Turn a question into a statistical one by asking about a group.",
+          "why": "A group gives many values that can differ."
+        }
+      ]
     },
     {
       "code": "6.SP.A.2",
@@ -2057,7 +2365,21 @@
       ],
       "teachingOrder": 26,
       "unit": 8,
-      "unitTitle": "Statistics"
+      "unitTitle": "Statistics",
+      "rulesAndWhy": [
+        {
+          "rule": "Data are described by center, spread and overall shape.",
+          "why": "One number cannot show both a typical value and how values differ."
+        },
+        {
+          "rule": "Data sets with the same center can have very different spreads.",
+          "why": "{5, 5, 5} and {0, 5, 10} both have a mean of 5."
+        },
+        {
+          "rule": "Look for clusters, gaps, peaks, symmetry and outliers when describing shape.",
+          "why": "These features tell the story the numbers alone can miss."
+        }
+      ]
     },
     {
       "code": "6.SP.A.3",
@@ -2134,7 +2456,21 @@
       ],
       "teachingOrder": 27,
       "unit": 8,
-      "unitTitle": "Statistics"
+      "unitTitle": "Statistics",
+      "rulesAndWhy": [
+        {
+          "rule": "A measure of center (mean or median) summarizes all values with one number.",
+          "why": "It is a single typical value for the whole set."
+        },
+        {
+          "rule": "A measure of variation (range, IQR, MAD) describes how spread out the values are.",
+          "why": "It tells how much the values differ from each other or from the center."
+        },
+        {
+          "rule": "Adding the same number to every value shifts the center but not the spread.",
+          "why": "Every value moves together, so distances between them stay the same."
+        }
+      ]
     },
     {
       "code": "6.SP.B.4",
@@ -2240,7 +2576,21 @@
       ],
       "teachingOrder": 28,
       "unit": 8,
-      "unitTitle": "Statistics"
+      "unitTitle": "Statistics",
+      "rulesAndWhy": [
+        {
+          "rule": "A dot plot shows each value; a histogram shows counts in intervals; a box plot shows the five-number summary.",
+          "why": "Each display trades detail for a clearer overall picture."
+        },
+        {
+          "rule": "The box in a box plot holds the middle half of the data, from Q1 to Q3.",
+          "why": "Q1 and Q3 split the data into quarters."
+        },
+        {
+          "rule": "The tallest stack in a dot plot is the mode, not the median.",
+          "why": "The median is the middle value in order, which may be elsewhere."
+        }
+      ]
     },
     {
       "code": "6.SP.B.5",
@@ -2382,7 +2732,21 @@
       ],
       "teachingOrder": 29,
       "unit": 8,
-      "unitTitle": "Statistics"
+      "unitTitle": "Statistics",
+      "rulesAndWhy": [
+        {
+          "rule": "Report how many observations there are and what was measured, with units.",
+          "why": "Numbers without context cannot be interpreted."
+        },
+        {
+          "rule": "For roughly symmetric data use the mean and MAD; for skewed data or outliers use the median and IQR.",
+          "why": "The median and IQR are not pulled by extreme values."
+        },
+        {
+          "rule": "Range = maximum − minimum, IQR = Q3 − Q1, and MAD = average distance from the mean.",
+          "why": "Each measures spread in a different way."
+        }
+      ]
     }
   ]
 }

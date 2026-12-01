@@ -123,7 +123,21 @@
       ],
       "teachingOrder": 5,
       "unit": 2,
-      "unitTitle": "Ratios & Equivalent Ratios"
+      "unitTitle": "Ratios & Equivalent Ratios",
+      "rulesAndWhy": [
+        {
+          "rule": "A ratio a:b compares two quantities by multiplication: for every a of one, there are b of the other.",
+          "why": "That is why 2:3 and 4:6 describe the same mix even though the counts differ."
+        },
+        {
+          "rule": "Order matters: a:b and b:a are different ratios.",
+          "why": "Each position names a specific quantity, so swapping them changes the meaning."
+        },
+        {
+          "rule": "Part-to-part and part-to-whole ratios are different: the whole is the sum of the parts.",
+          "why": "Red:blue = 2:3 means red:all = 2:5, because all = 2 + 3."
+        }
+      ]
     },
     {
       "code": "6.RP.A.2",
@@ -240,7 +254,21 @@
       "officialFootnote": "Expectations for unit rates in this grade are limited to non-complex fractions.",
       "teachingOrder": 6,
       "unit": 2,
-      "unitTitle": "Ratios & Equivalent Ratios"
+      "unitTitle": "Ratios & Equivalent Ratios",
+      "rulesAndWhy": [
+        {
+          "rule": "The unit rate of a:b (b ≠ 0) is a/b: the amount of the first quantity for 1 of the second.",
+          "why": "Dividing both quantities by b scales the ratio down to exactly 1 of the second quantity."
+        },
+        {
+          "rule": "Every ratio has two unit rates, a/b and b/a, and they mean different things.",
+          "why": "Miles per hour and hours per mile answer different questions."
+        },
+        {
+          "rule": "b can never be 0.",
+          "why": "You cannot share an amount among zero groups, so a/0 has no meaning."
+        }
+      ]
     },
     {
       "code": "6.RP.A.3",
@@ -399,7 +427,21 @@
       ],
       "teachingOrder": 7,
       "unit": 3,
-      "unitTitle": "Unit Rates & Percents"
+      "unitTitle": "Unit Rates & Percents",
+      "rulesAndWhy": [
+        {
+          "rule": "Equivalent ratios come from multiplying or dividing both values by the same nonzero number. Adding the same amount does not work.",
+          "why": "Multiplying keeps the comparison the same; adding changes it (1:2 + 1 → 2:3, a different mix)."
+        },
+        {
+          "rule": "p% means p per 100, so p% of x = (p/100) × x.",
+          "why": "Percent is just a rate with 100 as the second quantity."
+        },
+        {
+          "rule": "To convert units, multiply or divide by the conversion rate; a smaller unit always gives a bigger number.",
+          "why": "It takes more small units than big units to measure the same amount."
+        }
+      ]
     },
     {
       "code": "7.RP.A.1",
@@ -569,11 +611,11 @@
           "lesson": {
             "explanationChunks": [
               "The constant of proportionality is the single number k that every pair in a proportional relationship shares. It is the same as the unit rate: y = k × x, so k = y ÷ x (when x is not zero).",
-              "You can find k in a table (pick any pair and divide), on a graph (it is the y-value when x is 1, or the slope of the line through the origin), in an equation (the coefficient of x), or in a sentence (“3 dollars for every 1 pack”).",
+              "You can find k in a table: pick any pair and divide. You can also find it on a graph (it is the y-value when x is 1, or the slope of the line through the origin), in an equation (the coefficient of x), or in a sentence (“3 dollars for every 1 pack”).",
               "If a juice costs $2 per bottle with no extra fee, then k = 2, and cost = 2 × bottles. On the graph, the point (1, 2) shows that constant.",
               "Different representations should give the same k. If they do not, the relationship may not be proportional."
             ],
-            "explanation": "The constant of proportionality is the single number k that every pair in a proportional relationship shares. It is the same as the unit rate: y = k × x, so k = y ÷ x (when x is not zero). You can find k in a table (pick any pair and divide), on a graph (it is the y-value when x is 1, or the slope of the line through the origin), in an equation (the coefficient of x), or in a sentence (“3 dollars for every 1 pack”). If a juice costs $2 per bottle with no extra fee, then k = 2, and cost = 2 × bottles. On the graph, the point (1, 2) shows that constant. Different representations should give the same k. If they do not, the relationship may not be proportional.",
+            "explanation": "The constant of proportionality is the single number k that every pair in a proportional relationship shares. It is the same as the unit rate: y = k × x, so k = y ÷ x (when x is not zero). You can find k in a table: pick any pair and divide. You can also find it on a graph (it is the y-value when x is 1, or the slope of the line through the origin), in an equation (the coefficient of x), or in a sentence (“3 dollars for every 1 pack”). If a juice costs $2 per bottle with no extra fee, then k = 2, and cost = 2 × bottles. On the graph, the point (1, 2) shows that constant. Different representations should give the same k. If they do not, the relationship may not be proportional.",
             "whyItMatters": "Why it matters: Once you know k, you can find any missing value and compare two situations, like two brands’ prices or two players’ scoring rates.",
             "watchOut": [
               "k is y ÷ x, not x ÷ y, unless the question swaps which variable is which.",

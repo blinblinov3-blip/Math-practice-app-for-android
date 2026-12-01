@@ -27,9 +27,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MasteryPrerequisiteEntity::class,
         MasteryStandardProgressEntity::class,
         MasterySubSkillProgressEntity::class,
-        MisconceptionEventEntity::class
+        MisconceptionEventEntity::class,
+        AnswerKindEventEntity::class
     ],
-    version = 18,
+    version = 19,
     exportSchema = false
 )
 @TypeConverters(AxiomTypeConverters::class)
@@ -286,6 +287,22 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Adds the understanding-vs-procedure answer log; existing data is untouched. */
+        val MIGRATION_18_19 = object : Migration(18, 19) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `answer_kind_events` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`standardCode` TEXT NOT NULL, " +
+                        "`conceptual` INTEGER NOT NULL, " +
+                        "`isCorrect` INTEGER NOT NULL, " +
+                        "`source` TEXT NOT NULL, " +
+                        "`epochDay` INTEGER NOT NULL, " +
+                        "`timestampMillis` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         val MIGRATION_16_17 = object : Migration(16, 17) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -410,7 +427,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_14_15,
                         MIGRATION_15_16,
                         MIGRATION_16_17,
-                        MIGRATION_17_18
+                        MIGRATION_17_18,
+                        MIGRATION_18_19
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

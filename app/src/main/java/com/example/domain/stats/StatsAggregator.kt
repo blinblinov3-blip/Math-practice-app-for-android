@@ -31,6 +31,43 @@ data class Grade7UnlockStat(
     val unlocked: Boolean
 )
 
+/** Accuracy on "can you do it" (procedure) vs "do you know why" (understanding) items. */
+data class UnderstandingSplit(
+    val proceduralAnswered: Int = 0,
+    val proceduralCorrect: Int = 0,
+    val conceptualAnswered: Int = 0,
+    val conceptualCorrect: Int = 0
+) {
+    val proceduralAccuracy: Float? get() = if (proceduralAnswered == 0) null else proceduralCorrect.toFloat() / proceduralAnswered
+    val conceptualAccuracy: Float? get() = if (conceptualAnswered == 0) null else conceptualCorrect.toFloat() / conceptualAnswered
+
+    /** A short coaching line when one side clearly lags (at least 5 answers each, 15+ points apart). */
+    val advice: String?
+        get() {
+            val p = proceduralAccuracy ?: return null
+            val c = conceptualAccuracy ?: return null
+            if (proceduralAnswered < 5 || conceptualAnswered < 5) return null
+            return when {
+                p - c >= 0.15f -> "You can compute well. Spend time on the Rules & why in each lesson so new variations don't stop you."
+                c - p >= 0.15f -> "You understand the ideas. More step-by-step practice will make the procedures reliable."
+                else -> null
+            }
+        }
+
+    companion object {
+        fun of(rows: List<Triple<Boolean, Int, Int>>): UnderstandingSplit {
+            val proc = rows.filter { !it.first }
+            val concept = rows.filter { it.first }
+            return UnderstandingSplit(
+                proceduralAnswered = proc.sumOf { it.second },
+                proceduralCorrect = proc.sumOf { it.third },
+                conceptualAnswered = concept.sumOf { it.second },
+                conceptualCorrect = concept.sumOf { it.third }
+            )
+        }
+    }
+}
+
 data class StatsSnapshot(
     val currentStreak: Int,
     val bestStreak: Int,
@@ -39,7 +76,8 @@ data class StatsSnapshot(
     val totalCorrect: Int,
     val units: List<UnitStageCounts>,
     val topMisconceptions: List<MisconceptionStat>,
-    val grade7: Grade7UnlockStat
+    val grade7: Grade7UnlockStat,
+    val understanding: UnderstandingSplit = UnderstandingSplit()
 ) {
     val overallAccuracy: Float? get() = if (totalAnswered == 0) null else totalCorrect.toFloat() / totalAnswered
 }

@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.local.MasteryDao
+import com.example.data.local.AnswerKindEventEntity
 import com.example.data.local.MisconceptionEventEntity
 import com.example.data.local.StatsDao
 import com.example.data.local.MasteryPrerequisiteEntity
@@ -86,6 +87,18 @@ class MasteryRepository(
 
     val dueReviewCountFlow: Flow<Int> = progressFlow.map { map ->
         MasteryEngine.dueReviews(map.values, clock.todayEpochDay()).size
+    }
+
+    /**
+     * Part of a complete reset: erases every learner row (mastery stages, sub-skill attempts,
+     * review schedule, misconception log, understanding log). The catalog itself is re-seeded.
+     */
+    suspend fun clearLearnerData() {
+        masteryDao.clearSubSkillProgress()
+        masteryDao.clearStandardProgress()
+        statsDao?.clearMisconceptionEvents()
+        statsDao?.clearAnswerKindEvents()
+        ensureSeeded()
     }
 
     suspend fun ensureSeeded() {
@@ -191,6 +204,20 @@ class MasteryRepository(
         return if (progress.lessonOpened) emptyList() else listOf(meta.standardCode)
     }
 
+    /** Logs whether an answered item was an understanding or a procedure item (for the Stats split). */
+    suspend fun logAnswerKind(meta: MasteryProblemMeta, isCorrect: Boolean, source: String) {
+        statsDao?.insertAnswerKindEvent(
+            AnswerKindEventEntity(
+                standardCode = meta.standardCode,
+                conceptual = meta.conceptual,
+                isCorrect = isCorrect,
+                source = source,
+                epochDay = clock.todayEpochDay(),
+                timestampMillis = clock.nowMillis()
+            )
+        )
+    }
+
     suspend fun recordAnswer(
         meta: MasteryProblemMeta,
         isCorrect: Boolean,
@@ -216,6 +243,7 @@ class MasteryRepository(
         progress = progress.copy(
             subSkillProgress = progress.subSkillProgress + (meta.subSkillId to updatedSkill)
         )
+        logAnswerKind(meta, isCorrect, source = "practice")
         updatedSkill.lastMissMisconception?.let { tag ->
             statsDao?.insertMisconceptionEvent(
                 MisconceptionEventEntity(

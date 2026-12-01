@@ -57,7 +57,9 @@ data class MasteryProblemMeta(
     val hintsAllowed: Boolean,
     val taggedChoices: List<TaggedChoice> = emptyList(),
     val skillTitle: String? = null,
-    val stepLabel: String? = null
+    val stepLabel: String? = null,
+    /** True for "why / is this allowed / spot the error / always-sometimes-never" understanding items. */
+    val conceptual: Boolean = false
 ) {
     fun explanationFor(userAnswer: String): String? {
         val trimmed = userAnswer.trim()
@@ -67,6 +69,12 @@ data class MasteryProblemMeta(
         }?.explanation
     }
 }
+
+/** One explicitly stated rule or property and why it is true. */
+data class RuleAndWhy(
+    val rule: String,
+    val why: String
+)
 
 data class LessonWorkedExample(
     val problem: String,
@@ -116,7 +124,9 @@ data class MasteryStandard(
     /** Position in the Grade 6 teaching sequence (lower comes first); 0 means unspecified. */
     val teachingOrder: Int = 0,
     val unit: Int = 0,
-    val unitTitle: String = ""
+    val unitTitle: String = "",
+    /** The rules/properties of this standard, each with the reason it works (“Rules & why”). */
+    val rulesAndWhy: List<RuleAndWhy> = emptyList()
 ) {
     val tier: MathTier
         get() = if (grade <= 6) MathTier.GRADE_6_CCSSM else MathTier.GRADE_7_CCSSM

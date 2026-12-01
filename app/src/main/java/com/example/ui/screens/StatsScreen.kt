@@ -182,6 +182,9 @@ fun StatsContent(
             }
             Spacer(Modifier.height(12.dp))
 
+            UnderstandingSplitCard(stats.understanding)
+            Spacer(Modifier.height(12.dp))
+
             EditorialCard(modifier = Modifier.testTag("stats_misconceptions")) {
                 Text("Most-missed mix-ups (30 days)", style = MaterialTheme.typography.titleMedium)
                 if (stats.topMisconceptions.isEmpty()) {
@@ -204,6 +207,36 @@ fun StatsContent(
                 Text("Take the Grade 6 placement test")
             }
             Spacer(Modifier.height(20.dp))
+        }
+    }
+}
+
+/** Procedure vs understanding accuracy. Shared by the Stats and Progress screens. */
+@Composable
+fun UnderstandingSplitCard(split: com.example.domain.stats.UnderstandingSplit, modifier: Modifier = Modifier) {
+    EditorialCard(modifier = modifier.testTag("stats_understanding")) {
+        Text("Steps vs. understanding", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Procedure items ask you to compute. Understanding items ask why a rule works, whether a step is allowed, or where a solution went wrong.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(6.dp))
+        fun line(label: String, correct: Int, answered: Int, acc: Float?) =
+            if (acc == null) "$label: none yet" else "$label: ${(acc * 100).toInt()}% ($correct/$answered)"
+        Text(
+            line("Procedure", split.proceduralCorrect, split.proceduralAnswered, split.proceduralAccuracy),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("stats_procedural_accuracy")
+        )
+        Text(
+            line("Understanding", split.conceptualCorrect, split.conceptualAnswered, split.conceptualAccuracy),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.testTag("stats_conceptual_accuracy")
+        )
+        split.advice?.let {
+            Spacer(Modifier.height(4.dp))
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("stats_understanding_advice"))
         }
     }
 }

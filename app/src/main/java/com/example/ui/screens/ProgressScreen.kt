@@ -42,7 +42,8 @@ fun ProgressScreen(
     onPracticeTier: (MathTier) -> Unit = {},
     modifier: Modifier = Modifier,
     onOpenStats: () -> Unit = {},
-    onOpenPlacement: () -> Unit = {}
+    onOpenPlacement: () -> Unit = {},
+    understanding: com.example.domain.stats.UnderstandingSplit? = null
 ) {
     val axiomColors = LocalAxiomColors.current
     val accuracyPct = if (uiState.totalAttempts > 0) {
@@ -82,6 +83,11 @@ fun ProgressScreen(
                     onClick = onOpenPlacement,
                     modifier = Modifier.testTag("progress_open_placement")
                 ) { Text("Placement test") }
+            }
+
+            if (understanding != null && (understanding.proceduralAnswered + understanding.conceptualAnswered) > 0) {
+                Spacer(modifier = Modifier.height(14.dp))
+                UnderstandingSplitCard(understanding)
             }
 
             Spacer(modifier = Modifier.height(14.dp))

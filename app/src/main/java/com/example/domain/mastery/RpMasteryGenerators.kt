@@ -17,6 +17,23 @@ object RpMasteryGenerators {
         rng: Random,
         id: String
     ): MathProblem {
+        // A standard's mixed check on its anchor sub-skill is an understanding (conceptual) item,
+        // so MASTERED always requires at least one "why / is this allowed" question.
+        if (kind == MasteryItemKind.MIXED_CHECK && ConceptualGenerators.isAnchor(standard, subSkill)) {
+            ConceptualGenerators.generate(standard, difficulty, kind, rng, id)?.let { return GeneratorGuards.sanitize(it) }
+        }
+        return GeneratorGuards.sanitize(generateProcedural(standard, subSkill, difficulty, kind, rng, id))
+    }
+
+    /** A procedural ("can you do it") item for any sub-skill in any grade's catalog. */
+    fun generateProcedural(
+        standard: MasteryStandard,
+        subSkill: MasterySubSkill,
+        difficulty: MasteryDifficulty,
+        kind: MasteryItemKind,
+        rng: Random,
+        id: String
+    ): MathProblem {
         val builder = when (subSkill.id) {
             "6.RP.A.1.ratio-language" -> ::ratioLanguage
             "6.RP.A.1.part-to-part-whole" -> ::partToPartWhole
@@ -272,11 +289,14 @@ object RpMasteryGenerators {
     ): MathProblem {
         val a = rng.int(2, 6)
         val b = rng.distinctInt(3, 9, a)
-        val scale = when (difficulty) {
-            MasteryDifficulty.BASIC -> rng.int(2, 4)
-            MasteryDifficulty.MEDIUM -> rng.int(3, 6)
-            MasteryDifficulty.HARD -> rng.int(5, 9)
+        val scaleRange = when (difficulty) {
+            MasteryDifficulty.BASIC -> 2..4
+            MasteryDifficulty.MEDIUM -> 3..6
+            MasteryDifficulty.HARD -> 5..9
         }
+        // Keep the three distractors (b + k, a·k, b·k − 1) distinct from each other and from b·k.
+        val scale = scaleRange.filter { k -> setOf(b * k, b + k, a * k, b * k - 1).size == 4 }
+            .ifEmpty { listOf(scaleRange.last) }.random(rng)
         val prompt = "A table of equivalent ratios starts with $a cups of oats to $b cups of yogurt. If a later row has ${a * scale} cups of oats, how many cups of yogurt belong in that row?"
         val correct = (b * scale).toString()
         return numericProblem(
@@ -301,12 +321,15 @@ object RpMasteryGenerators {
     ): MathProblem {
         val lawns = listOf(2, 3, 4, 5).random(rng)
         // lawns × lawns == hours would make the "inverted rate" distractor equal the answer.
-        val hours = listOf(3, 4, 6, 7).filter { it != lawns * lawns }.random(rng)
         val factor = when (difficulty) {
             MasteryDifficulty.BASIC -> 3
             MasteryDifficulty.MEDIUM -> 5
             MasteryDifficulty.HARD -> 7
         }
+        // Every distractor (lawns + factor, laterHours ÷ lawns, lawns) must differ from the answer and each other.
+        val hours = listOf(3, 4, 6, 7).filter { h ->
+            setOf((lawns * factor).toString(), (lawns + factor).toString(), exact(h * factor, lawns), lawns.toString()).size == 4
+        }.random(rng)
         val laterHours = hours * factor
         val prompt = "It took $hours hours to mow $lawns lawns at a constant rate. How many lawns could be mowed in $laterHours hours at that rate?"
         val correct = (lawns * factor).toString()
@@ -425,28 +448,27 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val num1 = listOf(1, 2, 3, 5).random(rng)
-        val den1 = listOf(2, 3, 4, 5, 6).filter { it != num1 }.random(rng)
+        val den1 = listOf(2, 3, 4, 5, 6).filter { it != num1 && gcd(num1, it) == 1 }.random(rng)
         val num2 = 1
         val den2 = when (difficulty) {
-            MasteryDifficulty.BASIC -> listOf(2, 3, 4).random(rng)
-            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).random(rng)
-            MasteryDifficulty.HARD -> listOf(4, 5, 6, 8).random(rng)
+            MasteryDifficulty.BASIC -> listOf(2, 3, 4).filter { num1 * it != den1 }.random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).filter { num1 * it != den1 }.random(rng)
+            MasteryDifficulty.HARD -> listOf(4, 5, 6, 8).filter { num1 * it != den1 }.random(rng)
         }
         val actor = listOf("walker", "runner", "cyclist", "hiker", "courier").random(rng)
-        val value = (num1.toDouble() / den1) / (num2.toDouble() / den2)
         val prompt = "A $actor covers $num1/$den1 mile in $num2/$den2 hour. What is the unit rate in miles per hour?"
-        val correct = trimNumber(value)
+        val correct = exact(num1 * den2, den1 * num2)
         return numericProblem(
             id, standard, subSkill, difficulty, kind, prompt, "($num1/$den1) ÷ ($num2/$den2)", correct,
-            aliases = listOf(fractionString(num1 * den2, den1 * num2), trimNumber(value, 4)),
+            aliases = listOf(fractionString(num1 * den2, den1 * num2)),
             hint = "Divide the distance fraction by the time fraction: multiply by the reciprocal.",
             steps = listOf(
                 "($num1/$den1) ÷ ($num2/$den2) = ($num1/$den1) × ($den2/$num2).",
                 "That product is $correct miles per hour."
             ),
             tagged = listOf(
-                TaggedChoice(trimNumber((num2.toDouble() / den2) / (num1.toDouble() / den1)), "unit_rate_inverted", "That is hours per mile, the reciprocal of miles per hour."),
-                TaggedChoice(trimNumber((num1.toDouble() / den1) * (num2.toDouble() / den2)), "forgot_to_scale", "Multiply by the reciprocal of the time; do not multiply the two fractions as if they were a product of amounts.")
+                TaggedChoice(exact(num2 * den1, den2 * num1), "unit_rate_inverted", "That is hours per mile, the reciprocal of miles per hour."),
+                TaggedChoice(exact(num1 * num2, den1 * den2), "forgot_to_scale", "Multiply by the reciprocal of the time; do not multiply the two fractions as if they were a product of amounts.")
             )
         )
     }
@@ -460,24 +482,23 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val galNum = listOf(1, 2, 3, 5).random(rng)
-        val galDen = listOf(2, 3, 4, 5, 6).filter { it != galNum }.random(rng)
+        val galDen = listOf(2, 3, 4, 5, 6).filter { it != galNum && gcd(galNum, it) == 1 }.random(rng)
         val minDen = when (difficulty) {
-            MasteryDifficulty.BASIC -> listOf(2, 3, 4).random(rng)
-            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).random(rng)
-            MasteryDifficulty.HARD -> listOf(4, 5, 6).random(rng)
+            MasteryDifficulty.BASIC -> listOf(2, 3, 4).filter { galNum * it != galDen }.random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).filter { galNum * it != galDen }.random(rng)
+            MasteryDifficulty.HARD -> listOf(4, 5, 6).filter { galNum * it != galDen }.random(rng)
         }
         val tool = listOf("hose", "pump", "tap", "spigot").random(rng)
-        val value = (galNum.toDouble() / galDen) / (1.0 / minDen)
         val prompt = "A $tool fills $galNum/$galDen gallon in 1/$minDen minute. How many gallons per minute is that?"
-        val correct = trimNumber(value)
+        val correct = exact(galNum * minDen, galDen)
         return numericProblem(
             id, standard, subSkill, difficulty, kind, prompt, "($galNum/$galDen) ÷ (1/$minDen)", correct,
-            aliases = listOf(fractionString(galNum * minDen, galDen), trimNumber(value, 4)),
+            aliases = listOf(fractionString(galNum * minDen, galDen)),
             hint = "Divide the gallons by the time, keeping the unlike units in the rate.",
             steps = listOf("($galNum/$galDen) × $minDen = $correct gallons per minute."),
             tagged = listOf(
-                TaggedChoice(trimNumber((1.0 / minDen) / (galNum.toDouble() / galDen)), "unit_rate_inverted", "That is minutes per gallon, not gallons per minute."),
-                TaggedChoice(trimNumber(galNum.toDouble() / galDen / minDen), "forgot_to_scale", "You need to divide by 1/$minDen, which is the same as multiplying by $minDen.")
+                TaggedChoice(exact(galDen, galNum * minDen), "unit_rate_inverted", "That is minutes per gallon, not gallons per minute."),
+                TaggedChoice(exact(galNum, galDen * minDen), "forgot_to_scale", "You need to divide by 1/$minDen, which is the same as multiplying by $minDen.")
             )
         )
     }
@@ -491,24 +512,23 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val roomNum = listOf(1, 2, 3, 5).random(rng)
-        val roomDen = listOf(2, 3, 4, 5, 6).filter { it != roomNum }.random(rng)
+        val roomDen = listOf(2, 3, 4, 5, 6).filter { it != roomNum && gcd(roomNum, it) == 1 }.random(rng)
         val drawDen = when (difficulty) {
-            MasteryDifficulty.BASIC -> listOf(2, 3, 4).random(rng)
-            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).random(rng)
-            MasteryDifficulty.HARD -> listOf(5, 6, 8).random(rng)
+            MasteryDifficulty.BASIC -> listOf(2, 3, 4).filter { roomNum * it != roomDen && roomDen * roomDen != it * roomNum * roomNum }.random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(3, 4, 5).filter { roomNum * it != roomDen && roomDen * roomDen != it * roomNum * roomNum }.random(rng)
+            MasteryDifficulty.HARD -> listOf(5, 6, 8).filter { roomNum * it != roomDen && roomDen * roomDen != it * roomNum * roomNum }.random(rng)
         }
         val place = listOf("room", "hallway", "patio", "stage").random(rng)
-        val value = (roomNum.toDouble() / roomDen) / (1.0 / drawDen)
         val prompt = "On a scale drawing, 1/$drawDen inch represents $roomNum/$roomDen foot in a $place. How many feet in the $place does 1 inch on the drawing represent?"
-        val correct = trimNumber(value)
+        val correct = exact(roomNum * drawDen, roomDen)
         return numericProblem(
             id, standard, subSkill, difficulty, kind, prompt, "($roomNum/$roomDen) ÷ (1/$drawDen)", correct,
-            aliases = listOf(fractionString(roomNum * drawDen, roomDen), trimNumber(value, 4)),
+            aliases = listOf(fractionString(roomNum * drawDen, roomDen)),
             hint = "The unit rate is room feet per 1 drawing inch.",
             steps = listOf("Divide $roomNum/$roomDen foot by 1/$drawDen inch.", "The scale is $correct feet per inch."),
             tagged = listOf(
-                TaggedChoice(trimNumber((1.0 / drawDen) / (roomNum.toDouble() / roomDen)), "unit_rate_inverted", "That is drawing inches per room foot, the reciprocal scale."),
-                TaggedChoice(trimNumber(roomNum.toDouble() / roomDen), "forgot_to_scale", "That is the room length shown by 1/$drawDen inch, not by a full inch.")
+                TaggedChoice(exact(roomDen, drawDen * roomNum), "unit_rate_inverted", "That is drawing inches per room foot, the reciprocal scale."),
+                TaggedChoice(exact(roomNum, roomDen), "forgot_to_scale", "That is the room length shown by 1/$drawDen inch, not by a full inch.")
             )
         )
     }
@@ -550,7 +570,7 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val r = when (difficulty) {
-            MasteryDifficulty.BASIC -> rng.int(2, 8)
+            MasteryDifficulty.BASIC -> rng.int(3, 8) // r = 2 with x = 2 would make y − x equal r
             MasteryDifficulty.MEDIUM -> listOf(3, 4, 5, 6, 8).random(rng)
             MasteryDifficulty.HARD -> listOf(2, 3, 5, 7).random(rng)
         }
@@ -566,7 +586,7 @@ object RpMasteryGenerators {
             hint = "The constant of proportionality is the unit rate y/x.",
             steps = listOf("r = $y ÷ $x = $r.", "The equation is y = ${r}x."),
             tagged = listOf(
-                TaggedChoice(trimNumber(x.toDouble() / y), "unit_rate_inverted", "x/y is the reciprocal of the constant of proportionality."),
+                TaggedChoice(exact(x, y), "unit_rate_inverted", "x/y is the reciprocal of the constant of proportionality."),
                 TaggedChoice((y - x).toString(), "additive_not_multiplicative", "A proportional relationship uses a constant multiplier, not a constant difference.")
             )
         )
@@ -611,7 +631,7 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val r = rng.int(3, 12)
-        val x = if (difficulty == MasteryDifficulty.BASIC) 1 else rng.int(2, 6)
+        val x = if (difficulty == MasteryDifficulty.BASIC) 1 else (2..5).filter { it != r }.random(rng)
         val y = r * x
         val prompt = when (difficulty) {
             MasteryDifficulty.BASIC ->
@@ -624,7 +644,11 @@ object RpMasteryGenerators {
             hint = "The point (1, r) shows the unit rate. (0, 0) means there is no starting amount.",
             steps = listOf("r = y/x = $y/$x = $r.", "So the graph also contains (1, $r)."),
             tagged = listOf(
-                TaggedChoice(y.toString(), "forgot_to_scale", if (x == 1) "Here (1, $y) already is the unit-rate point." else "($x, $y) is a later point; divide y by x to find r."),
+                if (x == 1) {
+                    TaggedChoice("0", "used_origin", "(0, 0) only shows the line starts at zero; the unit rate is the y-value at x = 1.")
+                } else {
+                    TaggedChoice(y.toString(), "forgot_to_scale", "($x, $y) is a later point; divide y by x to find r.")
+                },
                 TaggedChoice(x.toString(), "unit_rate_inverted", "The unit rate is y for each 1 of x, not the x-coordinate itself.")
             )
         )
@@ -638,50 +662,59 @@ object RpMasteryGenerators {
         rng: Random,
         id: String
     ): MathProblem {
-        val base = listOf(40, 50, 80, 100).random(rng)
+        // No $100 base: there p% is exactly $p, so the "percent as dollars" distractor would equal the answer.
+        val base = listOf(40, 50, 80, 120).random(rng)
         return when (difficulty) {
             MasteryDifficulty.BASIC -> {
                 val tax = listOf(5, 6, 8, 10).random(rng)
-                val amount = base * tax / 100
-                val prompt = "A \$$base item has a $tax% sales tax. How many dollars is the tax? "
+                val amount = base * tax / 100.0
+                val prompt = "A \$$base item has a $tax% sales tax. How many dollars is the tax?"
                 numericProblem(
-                    id, standard, subSkill, difficulty, kind, prompt, "$tax% of $base", trimNumber(amount.toDouble()),
+                    id, standard, subSkill, difficulty, kind, prompt, "$tax% of $base", money(amount),
+                    aliases = moneyAliases(amount),
                     hint = "Take the tax percent of the pre-tax price.",
-                    steps = listOf("($tax/100) × $base = $amount."),
+                    steps = listOf("($tax/100) × $base = ${money(amount)}."),
                     tagged = listOf(
                         TaggedChoice(tax.toString(), "raw_percent_as_amount", "The number $tax is the percent, not the tax in dollars."),
-                        TaggedChoice((base - amount).toString(), "percent_of_wrong_base", "That is a markdown-style remainder, not the tax amount.")
+                        TaggedChoice(money(base - amount), "percent_of_wrong_base", "That is a markdown-style remainder, not the tax amount.")
                     )
                 )
             }
             MasteryDifficulty.MEDIUM -> {
                 val markdown = listOf(10, 20, 25).random(rng)
-                val sale = base * (100 - markdown) / 100
+                val discount = base * markdown / 100.0
+                val sale = base - discount
                 val prompt = "A jacket priced at \$$base is marked down $markdown%. What is the sale price in dollars?"
                 numericProblem(
-                    id, standard, subSkill, difficulty, kind, prompt, "$base × (1 - $markdown/100)", sale.toString(),
+                    id, standard, subSkill, difficulty, kind, prompt, "$base × (1 − $markdown/100)", money(sale),
+                    aliases = moneyAliases(sale),
                     hint = "A markdown is a percent of the original price, then subtracted from that original price.",
-                    steps = listOf("Discount = ($markdown/100) × $base = ${base * markdown / 100}.", "Sale price = $base − ${base * markdown / 100} = $sale."),
+                    steps = listOf("Discount = ($markdown/100) × $base = ${money(discount)}.", "Sale price = $base − ${money(discount)} = ${money(sale)}."),
                     tagged = listOf(
-                        TaggedChoice((base * markdown / 100).toString(), "forgot_to_scale", "That is only the discount, not the resulting sale price."),
+                        TaggedChoice(money(discount), "forgot_to_scale", "That is only the discount, not the resulting sale price."),
                         TaggedChoice((base - markdown).toString(), "raw_percent_as_amount", "Subtracting $markdown dollars treats the percent as a raw amount.")
                     )
                 )
             }
             MasteryDifficulty.HARD -> {
-                val markup = 25
-                val tax = 8
-                val tagged = base * (100 + markup) / 100
-                val total = tagged * (100 + tax) / 100
+                val markup = listOf(20, 25, 50).random(rng)
+                val tax = listOf(5, 8, 10).random(rng)
+                val marked = base * (100 + markup) / 100.0
+                val total = marked * (100 + tax) / 100.0
                 val prompt = "A shop marks up a \$$base cost by $markup%, then adds $tax% tax on the marked-up price. What is the final price in dollars?"
                 numericProblem(
-                    id, standard, subSkill, difficulty, kind, prompt, "markup then tax on new base", trimNumber(total.toDouble()),
-                    aliases = listOf(total.toString(), String.format("%.2f", total.toDouble())),
+                    id, standard, subSkill, difficulty, kind, prompt, "markup, then tax on the new price", money(total),
+                    aliases = moneyAliases(total),
                     hint = "Apply the markup first; then take the tax percent of the new price, not of the original cost.",
-                    steps = listOf("Marked-up price = $base × 1.25 = $tagged.", "Tax = 0.08 × $tagged = ${tagged * tax / 100}.", "Final price = $total."),
+                    steps = listOf(
+                        "Marked-up price = $base × ${trimNumber(1 + markup / 100.0)} = ${money(marked)}.",
+                        "Tax = ${trimNumber(tax / 100.0)} × ${money(marked)} = ${money(marked * tax / 100.0)}.",
+                        "Final price = ${money(total)}."
+                    ),
                     tagged = listOf(
-                        TaggedChoice(trimNumber(base * (100 + tax) / 100.0), "percent_of_wrong_base", "That takes the tax of the original cost and skips the markup."),
-                        TaggedChoice(tagged.toString(), "forgot_to_scale", "That is the marked-up price before tax.")
+                        TaggedChoice(money(base * (100 + tax) / 100.0), "percent_of_wrong_base", "That takes the tax of the original cost and skips the markup."),
+                        TaggedChoice(money(marked), "forgot_to_scale", "That is the marked-up price before tax."),
+                        TaggedChoice(money(base * (100 + markup + tax) / 100.0), "added_percents", "Adding the two percents ignores that the tax is taken of the larger, marked-up price.")
                     )
                 )
             }
@@ -696,36 +729,37 @@ object RpMasteryGenerators {
         rng: Random,
         id: String
     ): MathProblem {
-        val original = listOf(20, 25, 40, 50, 80, 150).random(rng)
-        val p = listOf(10, 20, 25, 50).random(rng)
-        val increase = difficulty != MasteryDifficulty.MEDIUM || rng.nextBoolean()
+        val original = listOf(20, 40, 60, 80, 120, 160).random(rng)
+        val p = when (difficulty) {
+            MasteryDifficulty.BASIC -> listOf(10, 25, 50).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(15, 20, 30).random(rng)
+            MasteryDifficulty.HARD -> listOf(5, 15, 35).random(rng)
+        }
+        val increase = difficulty == MasteryDifficulty.BASIC || rng.nextBoolean()
+        val change = original * p / 100.0
+        val newAmt = if (increase) original + change else original - change
+        val word = if (increase) "increase" else "decrease"
         if (difficulty == MasteryDifficulty.HARD && rng.nextBoolean()) {
             val factor = if (increase) 1 + p / 100.0 else 1 - p / 100.0
-            val newAmt = (original * factor).roundToInt()
-            val prompt = "A quantity is now $newAmt after a $p% ${if (increase) "increase" else "decrease"}. What was the original amount?"
+            val wrongFactor = if (increase) 1 - p / 100.0 else 1 + p / 100.0
+            val prompt = "A quantity is now ${trimNumber(newAmt)} after a $p% $word. What was the original amount?"
             return numericProblem(
-                id, standard, subSkill, difficulty, kind, prompt, "$newAmt ÷ ${trimNumber(factor)}", original.toString(),
+                id, standard, subSkill, difficulty, kind, prompt, "${trimNumber(newAmt)} ÷ ${trimNumber(factor)}", original.toString(),
                 hint = "Divide the new amount by (1 ± p/100), using the original as the base of the percent.",
-                steps = listOf("Let the original be x.", "x × ${trimNumber(factor)} = $newAmt.", "x = $original."),
+                steps = listOf("Let the original be x.", "x × ${trimNumber(factor)} = ${trimNumber(newAmt)}.", "x = $original."),
                 tagged = listOf(
-                    TaggedChoice(
-                        trimNumber(if (increase) newAmt / (1 - p / 100.0) else newAmt / (1 + p / 100.0)),
-                        "percent_of_wrong_base",
-                        "Use 1 + p/100 for an increase and 1 − p/100 for a decrease, and divide the new amount by that factor."
-                    ),
-                    TaggedChoice((if (increase) newAmt - p else newAmt + p).toString(), "raw_percent_as_amount", "The percent is a rate per 100, not a number of units to add or subtract.")
+                    TaggedChoice(trimNumber(newAmt / wrongFactor, 2), "percent_of_wrong_base", "Use 1 + p/100 for an increase and 1 − p/100 for a decrease, and divide the new amount by that factor."),
+                    TaggedChoice(trimNumber(if (increase) newAmt - newAmt * p / 100.0 else newAmt + newAmt * p / 100.0, 2), "percent_of_new_amount", "The percent was taken of the original, not of the new amount, so undoing it is not the same percent of the new amount.")
                 )
             )
         }
-        val factor = if (increase) 1 + p / 100.0 else 1 - p / 100.0
-        val newAmt = (original * factor).roundToInt()
         val prompt = "A quantity of $original ${if (increase) "increases" else "decreases"} by $p%. What is the new amount?"
         return numericProblem(
-            id, standard, subSkill, difficulty, kind, prompt, "$original × ${trimNumber(factor)}", newAmt.toString(),
+            id, standard, subSkill, difficulty, kind, prompt, "$original × ${trimNumber(if (increase) 1 + p / 100.0 else 1 - p / 100.0)}", trimNumber(newAmt),
             hint = "Multiply by (1 + p/100) for an increase or (1 − p/100) for a decrease.",
-            steps = listOf("Change = ($p/100) × $original = ${original * p / 100}.", "New amount = $newAmt."),
+            steps = listOf("Change = ($p/100) × $original = ${trimNumber(change)}.", "New amount = ${trimNumber(newAmt)}."),
             tagged = listOf(
-                TaggedChoice((original * p / 100).toString(), "forgot_to_scale", "That is only the change, not the new amount."),
+                TaggedChoice(trimNumber(change), "forgot_to_scale", "That is only the change, not the new amount."),
                 TaggedChoice((if (increase) original + p else original - p).toString(), "raw_percent_as_amount", "Do not add or subtract the percent as if it were a raw count.")
             )
         )
@@ -744,7 +778,7 @@ object RpMasteryGenerators {
                 val bill = listOf(20, 40, 50, 80).random(rng)
                 val tip = listOf(10, 15, 18, 20).random(rng)
                 val amount = (bill * tip / 100.0)
-                val prompt = "A \$$bill bill receives an $tip% tip. How many dollars is the tip?"
+                val prompt = "A \$$bill bill receives a $tip% tip. How many dollars is the tip?"
                 numericProblem(
                     id, standard, subSkill, difficulty, kind, prompt, "$tip% of $bill", trimNumber(amount),
                     aliases = listOf(String.format("%.2f", amount), trimNumber(amount, 2)),
@@ -800,21 +834,21 @@ object RpMasteryGenerators {
     ): MathProblem {
         return when (difficulty) {
             MasteryDifficulty.BASIC, MasteryDifficulty.MEDIUM -> {
-                val trueVal = listOf(25, 40, 50, 80, 100).random(rng)
+                val trueVal = listOf(20, 25, 40, 50, 80).random(rng)
                 val error = when (difficulty) {
                     MasteryDifficulty.BASIC -> listOf(2, 4, 5).random(rng)
                     else -> listOf(3, 6, 8).random(rng)
-                }
-                val percentError = (error.toDouble() / trueVal) * 100
+                }.let { if (it * 100 == it * trueVal) it + 1 else it } // avoid percent == raw error (true value 100)
+                val percentError = error * 100.0 / trueVal
                 val measured = trueVal + if (rng.nextBoolean()) error else -error
                 val prompt = "The accepted value is $trueVal and a measurement is $measured. What is the percent error?"
                 numericProblem(
-                    id, standard, subSkill, difficulty, kind, prompt, "|error| / true × 100", trimNumber(percentError),
-                    aliases = listOf(trimNumber(percentError, 2), String.format("%.1f", percentError)),
+                    id, standard, subSkill, difficulty, kind, prompt, "|error| / accepted × 100", trimNumber(percentError, 2),
+                    aliases = listOf(String.format(java.util.Locale.US, "%.1f", percentError), "${trimNumber(percentError, 2)}%"),
                     hint = "Percent error is the absolute error divided by the accepted value, times 100.",
-                    steps = listOf("Absolute error = |$measured − $trueVal| = $error.", "Percent error = ($error / $trueVal) × 100 = ${trimNumber(percentError)}."),
+                    steps = listOf("Absolute error = |$measured − $trueVal| = $error.", "Percent error = ($error / $trueVal) × 100 = ${trimNumber(percentError, 2)}%."),
                     tagged = listOf(
-                        TaggedChoice(trimNumber((error.toDouble() / measured) * 100), "percent_of_wrong_base", "Divide by the accepted value $trueVal, not by the measurement $measured."),
+                        TaggedChoice(trimNumber(error * 100.0 / measured, 2), "percent_of_wrong_base", "Divide by the accepted value $trueVal, not by the measurement $measured."),
                         TaggedChoice(error.toString(), "raw_percent_as_amount", "That is the raw error, not the percent error.")
                     )
                 )
@@ -823,23 +857,26 @@ object RpMasteryGenerators {
                 val ticket = listOf(16, 20, 24, 40, 48, 50, 60, 80).random(rng)
                 val rate = listOf(4, 5, 8, 10).random(rng)
                 val fee = listOf(1, 2, 3).random(rng)
-                val totalFees = ticket * rate / 100 + fee
+                val service = ticket * rate / 100.0
+                val totalFees = service + fee
                 val total = ticket + totalFees
                 val venue = listOf("concert", "game", "play", "festival").random(rng)
                 val prompt = "A \$$ticket $venue ticket has a $rate% service fee plus a \$$fee handling fee. What is the total charged, in dollars?"
                 numericProblem(
-                    id, standard, subSkill, difficulty, kind, prompt, "ticket + 5% + $fee", total.toString(),
+                    id, standard, subSkill, difficulty, kind, prompt, "ticket + $rate% + $fee", money(total),
+                    aliases = moneyAliases(total),
                     hint = "Compute the percent of the ticket, add the fixed fee, then add both to the ticket.",
-                    steps = listOf("Service fee = 0.05 × $ticket = ${ticket * rate / 100}.", "Fees = ${ticket * rate / 100} + $fee = $totalFees.", "Total = $ticket + $totalFees = $total."),
+                    steps = listOf("Service fee = ${trimNumber(rate / 100.0)} × $ticket = ${money(service)}.", "Fees = ${money(service)} + $fee = ${money(totalFees)}.", "Total = $ticket + ${money(totalFees)} = ${money(total)}."),
                     tagged = listOf(
-                        TaggedChoice((ticket + ticket * rate / 100).toString(), "forgot_to_scale", "That omits the \$$fee handling fee."),
-                        TaggedChoice((ticket * rate / 100 + fee).toString(), "percent_of_wrong_base", "That is only the fees, not the total charged.")
+                        TaggedChoice(money(ticket + service), "forgot_to_scale", "That omits the \$$fee handling fee."),
+                        TaggedChoice(money(totalFees), "percent_of_wrong_base", "That is only the fees, not the total charged.")
                     )
                 )
             }
         }
     }
 
+    /** Dollar amount rounded to cents, without trailing zeros ("2.4", "54"). */
     private fun choiceProblem(
         id: String,
         standard: MasteryStandard,
@@ -919,16 +956,6 @@ object RpMasteryGenerators {
         )
     )
 
-    private val MasteryItemKind.hintsAllowed: Boolean
-        get() = this == MasteryItemKind.GUIDED || this == MasteryItemKind.PRACTICE
-
-    private val MasteryDifficulty.complexity: ProblemComplexity
-        get() = when (this) {
-            MasteryDifficulty.BASIC -> ProblemComplexity.STANDARD
-            MasteryDifficulty.MEDIUM -> ProblemComplexity.MULTI_STEP
-            MasteryDifficulty.HARD -> ProblemComplexity.SYNTHESIS
-        }
-
     private fun Random.int(min: Int, max: Int): Int = nextInt(min, max + 1)
 
     private fun Random.distinctInt(min: Int, max: Int, banned: Int): Int {
@@ -940,42 +967,18 @@ object RpMasteryGenerators {
         return value
     }
 
-    private fun gcd(a: Int, b: Int): Int {
-        var x = abs(a)
-        var y = abs(b)
-        while (y != 0) {
-            val t = x % y
-            x = y
-            y = t
-        }
-        return x.coerceAtLeast(1)
-    }
+    private fun gcd(a: Int, b: Int): Int = MasteryNumberFormat.gcd(a, b)
 
     /** Exact value: a terminating decimal when possible, otherwise a reduced fraction (never 2.6667). */
-    private fun exact(num: Int, den: Int): String {
-        val g = gcd(num, den)
-        var d = den / g
-        val n = num / g
-        var r = d
-        while (r % 2 == 0) r /= 2
-        while (r % 5 == 0) r /= 5
-        return if (r == 1) trimNumber(n.toDouble() / d) else "$n/$d"
-    }
+    private fun exact(num: Int, den: Int): String = MasteryNumberFormat.exact(num, den)
 
-    private fun fractionString(num: Int, den: Int): String {
-        val g = gcd(num, den)
-        val n = num / g
-        val d = den / g
-        return if (d == 1) n.toString() else "$n/$d"
-    }
+    private fun fractionString(num: Int, den: Int): String = MasteryNumberFormat.fraction(num, den)
 
-    private fun trimNumber(value: Double, decimals: Int = 4): String {
-        val factor = Math.pow(10.0, decimals.toDouble())
-        val rounded = (value * factor).roundToInt() / factor
-        return if (abs(rounded - rounded.roundToInt()) < 1e-9) {
-            rounded.roundToInt().toString()
-        } else {
-            rounded.toString().trimEnd('0').trimEnd('.')
-        }
-    }
+    private fun trimNumber(value: Double, decimals: Int = 4): String = MasteryNumberFormat.trimNumber(value, decimals)
+
+    /** Dollar amount rounded to cents, without trailing zeros ("2.4", "54"). */
+    private fun money(value: Double): String = trimNumber(value, 2)
+
+    private fun moneyAliases(value: Double): List<String> =
+        listOf(String.format(java.util.Locale.US, "%.2f", value), "\$" + money(value), "\$" + String.format(java.util.Locale.US, "%.2f", value))
 }

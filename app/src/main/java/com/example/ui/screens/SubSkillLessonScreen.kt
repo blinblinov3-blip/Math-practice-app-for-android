@@ -145,6 +145,10 @@ fun StandardLessonHubScreen(
                 }
             }
         }
+        if (standard.rulesAndWhy.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            RulesAndWhyCard(standard.rulesAndWhy, tag = "hub_rules_and_why")
+        }
     }
 }
 
@@ -273,6 +277,11 @@ fun SubSkillLessonScreen(
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
+        }
+
+        if (standard.rulesAndWhy.isNotEmpty()) {
+            Spacer(modifier = Modifier.height(12.dp))
+            RulesAndWhyCard(standard.rulesAndWhy)
         }
 
         if (lesson.whyItMatters.isNotBlank()) {
@@ -758,4 +767,34 @@ fun findNonPilotTitle(standardCode: String, track: HighSchoolTrack): String {
         lesson.standardLessons.firstOrNull { it.standardCode == standardCode }?.let { return it.title }
     }
     return standardCode
+}
+
+/** States the standard's rules/properties explicitly, each with the reason it works. */
+@Composable
+fun RulesAndWhyCard(rules: List<com.example.domain.mastery.RuleAndWhy>, tag: String = "rules_and_why") {
+    EditorialCard(modifier = Modifier.testTag(tag)) {
+        SectionLabel("Rules & why")
+        Text(
+            text = "Know what you are allowed to do, and why. That is what lets you handle a problem you have not seen before.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+        rules.forEachIndexed { index, item ->
+            Text(
+                text = "${index + 1}. ${item.rule}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                modifier = Modifier.testTag("rule_$index")
+            )
+            if (item.why.isNotBlank()) {
+                Text(
+                    text = "Why: ${item.why}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 12.dp, bottom = 8.dp)
+                )
+            }
+        }
+    }
 }

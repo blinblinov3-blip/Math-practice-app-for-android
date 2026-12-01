@@ -9,6 +9,7 @@ import com.example.domain.mastery.FakeEpochClock
 import com.example.domain.mastery.MasteryCurriculum
 import com.example.domain.mastery.MasterySequence
 import com.example.domain.mastery.MasteryStage
+import com.example.domain.mastery.PlacementPart
 import com.example.domain.mastery.PlacementSession
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -28,56 +29,107 @@ class PlacementTestTest {
 
     private fun wrongAnswer(correct: String) = if (correct == "999999") "1" else "999999"
 
-    /** Runs a session, answering correctly when [answerCorrectly] says so for the item's unit. */
-    private fun run(seed: Long, answerCorrectly: (unit: Int, number: Int) -> Boolean): PlacementSession {
+    /** Runs a session; [answerCorrectly] gets the unit, the part, and the 1-based index within that part. */
+    private fun run(seed: Long, answerCorrectly: (unit: Int, part: PlacementPart, indexInPart: Int) -> Boolean): PlacementSession {
         val s = PlacementSession(catalog, seed)
         var guard = 0
-        while (!s.finished && guard++ < 100) {
+        val counts = mutableMapOf<Pair<Int, PlacementPart>, Int>()
+        while (!s.finished && guard++ < 200) {
             val item = s.currentItem()!!
-            val ok = answerCorrectly(item.unit.unit, item.number)
+            val key = item.unit.unit to item.part
+            val n = (counts[key] ?: 0) + 1
+            counts[key] = n
+            val ok = answerCorrectly(item.unit.unit, item.part, n)
             s.answer(if (ok) item.problem.correctAnswer else wrongAnswer(item.problem.correctAnswer))
         }
         return s
     }
 
     @Test
-    fun walksTheEightUnitsInTeachingOrderWithNoHints() {
+    fun everyUnitAsksProcedureAndUnderstandingInterleavedWithNoHints() {
         val s = PlacementSession(catalog, 7L)
         assertEquals((1..8).toList(), s.units.map { it.unit })
         assertEquals(29, s.units.sumOf { it.standards.size })
+        s.units.forEach { u ->
+            assertEquals(2, u.understandingItems)
+            assertTrue(u.procedureItems in setOf(2, 4))
+            assertEquals(listOf(PlacementPart.PROCEDURE, PlacementPart.UNDERSTANDING, PlacementPart.PROCEDURE, PlacementPart.UNDERSTANDING), u.basePlan.take(4))
+        }
         var lastUnit = 0
+        val seenParts = mutableMapOf<Int, MutableList<PlacementPart>>()
         while (!s.finished) {
             val item = s.currentItem()!!
             assertTrue(item.unit.unit >= lastUnit)
             lastUnit = item.unit.unit
             assertEquals("", item.problem.hint)
             assertTrue(item.standardCode in item.unit.standards.map { it.code })
+            assertEquals(item.part == PlacementPart.UNDERSTANDING, item.problem.masteryMeta!!.conceptual)
+            seenParts.getOrPut(item.unit.unit) { mutableListOf() } += item.part
             s.answer(item.problem.correctAnswer)
+        }
+        seenParts.values.forEach { parts ->
+            assertTrue(PlacementPart.PROCEDURE in parts)
+            assertEquals(2, parts.count { it == PlacementPart.UNDERSTANDING })
+        }
+    }
+
+    @Test
+    fun understandingItemsInAUnitAreDifferentQuestions() {
+        for (seed in 1L..10L) {
+            val s = PlacementSession(catalog, seed)
+            val prompts = mutableMapOf<Int, MutableList<String>>()
+            while (!s.finished) {
+                val item = s.currentItem()!!
+                if (item.part == PlacementPart.UNDERSTANDING) prompts.getOrPut(item.unit.unit) { mutableListOf() } += item.problem.prompt
+                s.answer(item.problem.correctAnswer)
+            }
+            prompts.forEach { (unit, list) -> assertEquals("seed $seed unit $unit: $list", list.size, list.toSet().size) }
         }
     }
 
     @Test
     fun strongLearnerPassesEveryUnitWithinTheQuestionBudget() {
         for (seed in 1L..20L) {
-            val s = run(seed) { _, _ -> true }
-            assertTrue("seed $seed asked ${s.questionsAnswered}", s.questionsAnswered in 15..PlacementSession.MAX_QUESTIONS)
+            val s = run(seed) { _, _, _ -> true }
+            assertEquals(s.units.sumOf { it.baseItems }, s.questionsAnswered)
+            assertTrue(s.questionsAnswered <= PlacementSession.MAX_QUESTIONS)
             assertEquals(8, s.unitResults().count { it.passed == true })
+            assertTrue(s.unitResults().all { it.procedurePassed == true && it.understandingPassed == true })
             assertEquals(catalog.standardsForGrade(6).map { it.code }.toSet(), s.creditedStandardCodes().toSet())
         }
     }
 
     @Test
+    fun computingWithoutUnderstandingEarnsNoCreditAndSaysWhy() {
+        val s = run(4L) { _, part, _ -> part == PlacementPart.PROCEDURE }
+        // A failed understanding part alone does not end the test: every unit is decided.
+        assertEquals(8, s.unitResults().count { it.passed != null })
+        assertTrue(s.unitResults().all { it.passed == false && it.procedurePassed == true && it.understandingPassed == false })
+        assertTrue(s.unitResults().all { it.feedback == "You can compute, but review why it works" })
+        assertTrue(s.creditedStandardCodes().isEmpty())
+    }
+
+    @Test
+    fun understandingWithoutProcedureEarnsNoCreditAndStopsAtTheFrontier() {
+        val s = run(6L) { _, part, _ -> part == PlacementPart.UNDERSTANDING }
+        val decided = s.unitResults().filter { it.passed != null }
+        assertEquals(2, decided.size)
+        assertTrue(decided.all { it.feedback == "You understand the idea; practice the steps" })
+        assertTrue(s.creditedStandardCodes().isEmpty())
+    }
+
+    @Test
     fun newLearnerStopsAfterTwoFailedUnitsAndGetsNoCredit() {
-        val s = run(3L) { _, _ -> false }
-        assertEquals(4, s.questionsAnswered)
+        val s = run(3L) { _, _, _ -> false }
+        assertEquals(s.units[0].baseItems + s.units[1].baseItems, s.questionsAnswered)
         assertEquals(listOf(false, false), s.unitResults().filter { it.passed != null }.map { it.passed })
-        assertTrue(s.unitResults().drop(2).all { it.passed == null })
+        assertTrue(s.unitResults().drop(2).all { it.passed == null && it.feedback == "Not reached" })
         assertTrue(s.creditedStandardCodes().isEmpty())
     }
 
     @Test
     fun adaptiveStopCreditsOnlyTheUnitsShown() {
-        val s = run(5L) { unit, _ -> unit <= 3 }
+        val s = run(5L) { unit, _, _ -> unit <= 3 }
         val passed = s.unitResults().filter { it.passed == true }.map { it.unit }
         assertEquals(listOf(1, 2, 3), passed)
         assertEquals(listOf(4, 5), s.unitResults().filter { it.passed == false }.map { it.unit })
@@ -86,23 +138,33 @@ class PlacementTestTest {
     }
 
     @Test
-    fun halfRightTriggersOneTieBreaker() {
-        // Unit 1 has 2 base questions: miss the first, get the second; the tie-breaker decides.
-        val pass = run(11L) { unit, number -> if (unit == 1) number != 1 else false }
+    fun halfRightOnOnePartTriggersOneTieBreakerForThatPart() {
+        // Unit 1: miss the first procedure question, get the second; understanding all right.
+        val pass = run(11L) { unit, part, n -> if (unit == 1) !(part == PlacementPart.PROCEDURE && n == 1) else false }
         val unit1 = pass.unitResults().first { it.unit == 1 }
-        assertEquals(3, unit1.asked)
+        assertEquals(3, unit1.procedureAsked)
+        assertEquals(2, unit1.understandingAsked)
         assertEquals(true, unit1.passed)
 
-        val fail = run(11L) { unit, number -> if (unit == 1) number == 2 else false }
+        val fail = run(11L) { unit, part, n -> if (unit == 1) !(part == PlacementPart.PROCEDURE && n != 2) else false }
         val unit1Fail = fail.unitResults().first { it.unit == 1 }
-        assertEquals(3, unit1Fail.asked)
+        assertEquals(3, unit1Fail.procedureAsked)
         assertEquals(false, unit1Fail.passed)
+        assertEquals("You understand the idea; practice the steps", unit1Fail.feedback)
+
+        // Same for the understanding part.
+        val u = run(12L) { unit, part, n -> if (unit == 1) !(part == PlacementPart.UNDERSTANDING && n == 1) else false }
+        val unit1U = u.unitResults().first { it.unit == 1 }
+        assertEquals(3, unit1U.understandingAsked)
+        assertEquals(2, unit1U.procedureAsked)
+        assertEquals(true, unit1U.passed)
     }
 
     @Test
     fun finishingEarlyKeepsDecidedUnitsAndMarksTheRestNotReached() {
         val s = PlacementSession(catalog, 9L)
-        repeat(3) { s.answer(s.currentItem()!!.problem.correctAnswer) } // unit 1 passes (2), unit 2 starts
+        val unit1Size = s.units[0].baseItems
+        repeat(unit1Size + 1) { s.answer(s.currentItem()!!.problem.correctAnswer) } // unit 1 passes, unit 2 starts
         s.finishNow()
         assertTrue(s.finished)
         assertNull(s.currentItem())

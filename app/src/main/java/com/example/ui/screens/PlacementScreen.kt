@@ -76,13 +76,14 @@ private fun PlacementIntro(onStart: () -> Unit, onSkip: () -> Unit) {
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "It goes through the 8 Grade 6 units in order and takes about 15–25 questions. " +
-                "It stops early once questions get too hard. There are no hints, and nothing counts against you.",
+            "It goes through the 8 Grade 6 units in order. Each unit asks you to solve problems and to show you understand why the rules work " +
+                "(which step is allowed, spot the error, always/sometimes/never). It takes up to 40 questions and stops early once questions get too hard. " +
+                "There are no hints, and nothing counts against you.",
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            "Units you pass are marked Practiced. You still take each mastery check and the spaced reviews, so nothing is marked Mastered from the test alone.",
+            "A unit counts only if you pass both the solving and the understanding questions. Units you pass are marked Practiced. You still take each mastery check and the spaced reviews, so nothing is marked Mastered from the test alone.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -102,7 +103,8 @@ private fun PlacementQuestion(
     val item = state.item ?: return
     val problem = item.problem
     Text(
-        "Question ${item.number} · Unit ${item.unit.unit} of ${state.unitCount}: ${item.unit.title}",
+        "Question ${item.number} · Unit ${item.unit.unit} of ${state.unitCount}: ${item.unit.title} · " +
+            if (item.part == com.example.domain.mastery.PlacementPart.UNDERSTANDING) "Understanding" else "Procedure",
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.testTag("placement_progress_label")
@@ -176,26 +178,41 @@ private fun PlacementResults(state: PlacementUiState, onDone: () -> Unit) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            "${state.answered} questions answered. ${state.creditedCodes.size} standards are now marked Practiced; their mastery checks will show up in your daily set.",
+            "${state.answered} questions answered. ${state.creditedCodes.size} standards are now marked Practiced; their mastery checks will show up in your daily set, a few at a time.",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(10.dp))
         state.results.forEach { r ->
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("placement_unit_${r.unit}"),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Unit ${r.unit} · ${r.title}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text(
-                    when (r.passed) {
-                        true -> "Credited (${r.correct}/${r.asked})"
-                        false -> "To learn (${r.correct}/${r.asked})"
-                        null -> "Not reached"
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (r.passed == true) LocalAxiomColors.current.mastery else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("placement_unit_${r.unit}")) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Unit ${r.unit} · ${r.title}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    Text(
+                        when (r.passed) {
+                            true -> "Credited"
+                            false -> "To learn"
+                            null -> "Not reached"
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (r.passed == true) LocalAxiomColors.current.mastery else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (r.passed != null) {
+                    Text(
+                        "Procedure ${r.procedureCorrect}/${r.procedureAsked}" +
+                            (if (r.understandingAsked > 0) " · Understanding ${r.understandingCorrect}/${r.understandingAsked}" else ""),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (r.passed == false) {
+                        Text(
+                            r.feedback,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.testTag("placement_unit_feedback_${r.unit}")
+                        )
+                    }
+                }
             }
         }
         Spacer(Modifier.height(12.dp))

@@ -6,6 +6,7 @@ import com.example.domain.mastery.EpochClock
 import com.example.domain.stats.MisconceptionStat
 import com.example.domain.stats.StatsAggregator
 import com.example.domain.stats.StatsSnapshot
+import com.example.domain.stats.UnderstandingSplit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,7 +37,12 @@ class StatsRepository @Inject constructor(
             totalCorrect = dayStats.sumOf { it.correct },
             units = StatsAggregator.unitStageCounts(masteryRepository.curriculum, progress),
             topMisconceptions = tags,
-            grade7 = StatsAggregator.grade7Unlock(masteryRepository.requiredCodesForTier(1), progress)
+            grade7 = StatsAggregator.grade7Unlock(masteryRepository.requiredCodesForTier(1), progress),
+            understanding = understandingSplit()
         )
     }
+
+    /** All-time accuracy on procedure vs understanding items (practice and placement). */
+    suspend fun understandingSplit(): UnderstandingSplit =
+        UnderstandingSplit.of(statsDao.kindAccuracy(0L).map { Triple(it.conceptual, it.answered, it.correct) })
 }

@@ -43,12 +43,18 @@ class PlacementViewModel @Inject constructor(
     private var session: PlacementSession? = null
 
     init {
+        recheckOffer()
+    }
+
+    /** Re-evaluates the first-launch offer (on start, and after a complete reset). */
+    fun recheckOffer() {
+        session = null
         viewModelScope.launch {
             val status = preferences.getSnapshot().placementStatus
             masteryRepository.ensureSeeded()
             val progress = masteryRepository.snapshot()
             val fresh = progress.values.none { it.lessonOpened || MasterySequence.hasBegunPractice(it.standardCode, progress) }
-            _state.update { it.copy(offerOnLaunch = status == PlacementStatus.NONE && fresh) }
+            _state.update { PlacementUiState(offerOnLaunch = status == PlacementStatus.NONE && fresh) }
         }
     }
 
@@ -85,7 +91,11 @@ class PlacementViewModel @Inject constructor(
         val s = session ?: return
         val response = _state.value.draft
         if (response.isBlank()) return
-        s.answer(response)
+        val item = s.currentItem()
+        val correct = s.answer(response)
+        item?.problem?.masteryMeta?.let { meta ->
+            viewModelScope.launch { masteryRepository.logAnswerKind(meta, correct, source = "placement") }
+        }
         if (s.finished) finish(s) else _state.update { it.copy(item = s.currentItem(), draft = "", answered = s.questionsAnswered) }
     }
 

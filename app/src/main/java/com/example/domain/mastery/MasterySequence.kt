@@ -55,8 +55,25 @@ object MasterySequence {
     }
 
     /**
-     * The standards to introduce/practice now, in teaching order: everything already in progress,
-     * plus the next introducible standards (earliest units first) until [window] are in play.
+     * At most this many standards waiting for their mixed mastery check are in the active pool at
+     * once; the rest stay queued in teaching order. Keeps a placement test (which can credit many
+     * standards at once) from turning the daily set into nothing but checks.
+     */
+    const val MAX_CHECK_STANDARDS = 2
+
+    /** Standards that are practiced and waiting for their mixed mastery check, in teaching order. */
+    fun awaitingCheck(
+        standards: List<MasteryStandard>,
+        progress: Map<String, StandardMasteryProgress>
+    ): List<MasteryStandard> =
+        standards.sortedBy { if (it.teachingOrder > 0) it.teachingOrder else Int.MAX_VALUE }
+            .filter { stageOf(it.code, progress) == MasteryStage.PRACTICED && !isWaiting(it, progress) }
+
+    /**
+     * The standards to introduce/practice now, in teaching order: standards being learned, up to
+     * [MAX_CHECK_STANDARDS] standards awaiting their mastery check (the rest queue), plus the next
+     * introducible standards (earliest unlearned units first) until [window] are in play. There is
+     * always room for at least one learning standard, so new learning never stalls behind checks.
      */
     fun activeStandards(
         standards: List<MasteryStandard>,
@@ -66,15 +83,17 @@ object MasterySequence {
         val ordered = standards.sortedBy { if (it.teachingOrder > 0) it.teachingOrder else Int.MAX_VALUE }
         val live = ordered.filter { !stageOf(it.code, progress).isAtLeast(MasteryStage.MASTERED) && !isWaiting(it, progress) }
         if (live.isEmpty()) return emptyList()
-        val lowestUnit = live.minOf { it.unit }
-        val inPlay = live.filter { hasBegunPractice(it.code, progress) }
-        val fresh = live.filter {
+        val checks = live.filter { stageOf(it.code, progress) == MasteryStage.PRACTICED }.take(MAX_CHECK_STANDARDS)
+        val unlearned = live.filter { !stageOf(it.code, progress).isAtLeast(MasteryStage.PRACTICED) }
+        val learning = unlearned.filter { hasBegunPractice(it.code, progress) }
+        val lowestUnit = (unlearned.ifEmpty { live }).minOf { it.unit }
+        val fresh = unlearned.filter {
             !hasBegunPractice(it.code, progress) &&
                 isIntroducible(it, progress) &&
                 it.unit <= lowestUnit + LOOKAHEAD_UNITS
         }
-        val room = (window - inPlay.size).coerceAtLeast(0)
-        val picked = inPlay + fresh.take(room)
+        val room = (window - learning.size - checks.size).coerceAtLeast(if (learning.isEmpty()) 1 else 0)
+        val picked = checks + learning + fresh.take(room)
         return picked.ifEmpty { fresh.take(1) }.sortedBy { if (it.teachingOrder > 0) it.teachingOrder else Int.MAX_VALUE }
     }
 
