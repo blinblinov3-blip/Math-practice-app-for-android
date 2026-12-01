@@ -54,6 +54,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.screens.CurriculumScreen
 import com.example.ui.screens.FoundationalLessonScreen
+import com.example.ui.components.PilotStandardLessonDialog
 import com.example.ui.screens.InteractiveLessonScreen
 import com.example.ui.screens.PracticeScreen
 import com.example.ui.screens.ProgressScreen
@@ -272,7 +273,13 @@ private fun AxiomAppRoot(
                                     }
                                 },
                                 onOpenLesson = viewModel::openLesson,
-                                onDismissPromotion = viewModel::dismissPromotionBanner
+                                onDismissPromotion = viewModel::dismissPromotionBanner,
+                                onOpenPilotStandard = viewModel::openPilotLesson,
+                                onSelectPilotStandard = viewModel::selectPilotStandard,
+                                onPilotDraftChange = viewModel::updatePilotPracticeDraft,
+                                onSelectPilotChoice = viewModel::selectPilotPracticeChoice,
+                                onSubmitPilotPractice = viewModel::submitPilotPractice,
+                                onAdvancePilotPractice = viewModel::advancePilotPractice
                             )
                         }
                         composable(TopDestination.Lessons.route) {
@@ -292,6 +299,7 @@ private fun AxiomAppRoot(
                                 onOpenTierLesson = { tier ->
                                     viewModel.openLesson(tier)
                                 },
+                                onOpenPilotStandard = viewModel::openPilotLesson,
                                 onSelectHighSchoolTrack = viewModel::setHighSchoolTrack,
                                 onOpenFoundation = viewModel::openFoundation
                             )
@@ -345,6 +353,23 @@ private fun AxiomAppRoot(
                     standardProgressMap = activeStandardProgress,
                     requireThreeStepMastery = true
                 )
+            }
+            if (uiState.showPilotLesson) {
+                val pilotStandard = uiState.allPilotStandards.firstOrNull {
+                    it.code == uiState.activePilotStandardCode
+                }
+                if (pilotStandard != null) {
+                    PilotStandardLessonDialog(
+                        standard = pilotStandard,
+                        progress = uiState.masteryProgressByCode[pilotStandard.code],
+                        sourceAttribution = uiState.masterySourceAttribution,
+                        onDismiss = viewModel::closePilotLesson,
+                        onOpened = viewModel::openPilotLesson,
+                        onTryGuided = {
+                            viewModel.startPilotGuided(pilotStandard.code)
+                        }
+                    )
+                }
             }
             InteractiveLessonScreen(
                 lesson = uiState.activeLesson,

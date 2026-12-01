@@ -46,7 +46,9 @@ data class MathProblemUiState(
     val bonusProblem: MathProblem? = null,
     val bonusAnswer: String? = null,
     val bonusSubmitted: Boolean = false,
-    val bonusCorrect: Boolean = false
+    val bonusCorrect: Boolean = false,
+    val misconceptionExplanation: String? = null,
+    val suggestedPrerequisiteCode: String? = null
 ) {
     val activeSlot: DailyProblemState?
         get() = dailyProblems.getOrNull(selectedProblemIndex)
@@ -77,7 +79,9 @@ private data class AttemptLocalState(
     val bonusProblem: MathProblem? = null,
     val bonusAnswer: String? = null,
     val bonusSubmitted: Boolean = false,
-    val bonusCorrect: Boolean = false
+    val bonusCorrect: Boolean = false,
+    val misconceptionExplanation: String? = null,
+    val suggestedPrerequisiteCode: String? = null
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -161,7 +165,9 @@ class MathProblemViewModel @Inject constructor(
             bonusProblem = local.bonusProblem,
             bonusAnswer = local.bonusAnswer,
             bonusSubmitted = local.bonusSubmitted,
-            bonusCorrect = local.bonusCorrect
+            bonusCorrect = local.bonusCorrect,
+            misconceptionExplanation = local.misconceptionExplanation,
+            suggestedPrerequisiteCode = local.suggestedPrerequisiteCode
         )
     }.catch { throwable ->
         emit(
@@ -321,7 +327,9 @@ class MathProblemViewModel @Inject constructor(
                         isSubmitting = false,
                         promotedBannerTier = outcome.promotedToTier ?: it.promotedBannerTier,
                         streakJustIncremented = it.streakJustIncremented || outcome.streakIncremented,
-                        showHint = false
+                        showHint = false,
+                        misconceptionExplanation = outcome.misconceptionExplanation,
+                        suggestedPrerequisiteCode = outcome.suggestedPrerequisiteCode
                     )
                 }
             }.onFailure { throwable ->

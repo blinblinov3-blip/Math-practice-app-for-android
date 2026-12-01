@@ -58,6 +58,8 @@ import com.example.domain.model.MathStage
 import com.example.domain.model.MathTier
 import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.components.EditorialCard
+import com.example.ui.components.PilotStandardsSection
+import com.example.ui.components.PilotTierAdvanceCard
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalAxiomColors
 import com.example.ui.viewmodel.AxiomUiState
@@ -70,6 +72,7 @@ fun CurriculumScreen(
     onOpenTierLesson: (MathTier) -> Unit,
     onSelectHighSchoolTrack: (HighSchoolTrack) -> Unit = {},
     onOpenFoundation: (String) -> Unit = {},
+    onOpenPilotStandard: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
@@ -475,6 +478,23 @@ fun CurriculumScreen(
                                     Text(
                                         if (isActive) "Active ($solvedCount)" else "Set Tier"
                                     )
+                                }
+                            }
+
+                            val pilotForTier = uiState.allPilotStandards.filter { it.grade == if (tier.level == 1) 6 else if (tier.level == 2) 7 else -1 }
+                            if (pilotForTier.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                PilotStandardsSection(
+                                    title = "Ratios & Proportional Relationships · mastery pilot",
+                                    standards = pilotForTier,
+                                    progressByCode = uiState.masteryProgressByCode,
+                                    onOpenStandard = onOpenPilotStandard
+                                )
+                                if (isActive) {
+                                    uiState.pilotTierAdvance?.let { status ->
+                                        Spacer(modifier = Modifier.height(10.dp))
+                                        PilotTierAdvanceCard(status = status)
+                                    }
                                 }
                             }
                         }

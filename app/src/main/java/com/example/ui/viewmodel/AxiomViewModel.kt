@@ -15,6 +15,10 @@ import com.example.data.repository.LessonRepository
 import com.example.data.repository.MathProblemRepository
 import com.example.data.repository.MathProgressRepository
 import com.example.domain.curriculum.CurriculumRepository
+import com.example.domain.mastery.MasteryEngine
+import com.example.domain.mastery.MasteryStandard
+import com.example.domain.mastery.PilotTierAdvanceStatus
+import com.example.domain.mastery.StandardMasteryProgress
 import com.example.domain.curriculum.FoundationalLessonsCatalog
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.DailyProblemState
@@ -110,8 +114,22 @@ data class AxiomUiState(
     val pendingSyncModuleCount: Int = 0,
     val allSessions: List<DailySessionEntity> = emptyList(),
     val recentAttempts: List<ProblemAttemptEntity> = emptyList(),
-    val lessonFocusStandardCodes: Set<String> = emptySet()
+    val lessonFocusStandardCodes: Set<String> = emptySet(),
+    val masteryProgressByCode: Map<String, StandardMasteryProgress> = emptyMap(),
+    val dueReviewCount: Int = 0,
+    val pilotTierAdvance: PilotTierAdvanceStatus? = null,
+    val allPilotStandards: List<MasteryStandard> = emptyList(),
+    val masterySourceAttribution: String = "",
+    val showPilotLesson: Boolean = false,
+    val activePilotStandardCode: String? = null,
+    val pilotPracticeProblem: MathProblem? = null,
+    val pilotPracticeDraft: String = "",
+    val pilotPracticeChoice: String? = null,
+    val pilotPracticeSubmitted: Boolean = false,
+    val pilotPracticeCorrect: Boolean = false,
+    val pilotPracticeExplanation: String? = null
 )
+
 
 private data class LocalEphemeralState(
     val selectedProblemIndex: Int? = null,
@@ -140,8 +158,17 @@ private data class LocalEphemeralState(
     val practiceProgressionSubmitted: Boolean = false,
     val practiceProgressionSubmittedAnswer: String? = null,
     val practiceProgressionCorrect: Boolean = false,
-    val lessonFocusStandardCodes: Set<String> = emptySet()
+    val lessonFocusStandardCodes: Set<String> = emptySet(),
+    val showPilotLesson: Boolean = false,
+    val activePilotStandardCode: String? = null,
+    val pilotPracticeProblem: MathProblem? = null,
+    val pilotPracticeDraft: String = "",
+    val pilotPracticeChoice: String? = null,
+    val pilotPracticeSubmitted: Boolean = false,
+    val pilotPracticeCorrect: Boolean = false,
+    val pilotPracticeExplanation: String? = null
 )
+
 
 @HiltViewModel
 class AxiomViewModel @Inject constructor(
@@ -206,8 +233,9 @@ class AxiomViewModel @Inject constructor(
     val uiState: StateFlow<AxiomUiState> = combine(
         repository.preferencesFlow,
         roomProgressFlow,
-        ephemeral
-    ) { prefs, snapshot, local ->
+        ephemeral,
+        repository.masteryRepository.progressFlow
+    ) { prefs, snapshot, local, masteryProgress ->
         val userProgress = snapshot.userProgress
         val streak = snapshot.streak
         val currentTier = MathTier.fromLevel(userProgress.currentTierLevel)
@@ -328,7 +356,20 @@ class AxiomViewModel @Inject constructor(
             pendingSyncModuleCount = snapshot.lessonProgress.count { it.needsSync },
             allSessions = snapshot.sessions,
             recentAttempts = snapshot.recentAttempts,
-            lessonFocusStandardCodes = local.lessonFocusStandardCodes
+            lessonFocusStandardCodes = local.lessonFocusStandardCodes,
+            masteryProgressByCode = masteryProgress,
+            dueReviewCount = MasteryEngine.dueReviews(masteryProgress.values, todayEpochDay).size,
+            pilotTierAdvance = repository.masteryRepository.tierAdvanceStatus(currentTier.level, masteryProgress),
+            allPilotStandards = repository.masteryRepository.curriculum.standards,
+            masterySourceAttribution = "Official standard wording from ${repository.masteryRepository.curriculum.sourceTitle} (${repository.masteryRepository.curriculum.sourceUrl}, retrieved ${repository.masteryRepository.curriculum.sourceRetrieved}). Lesson explanations are original.",
+            showPilotLesson = local.showPilotLesson,
+            activePilotStandardCode = local.activePilotStandardCode,
+            pilotPracticeProblem = local.pilotPracticeProblem,
+            pilotPracticeDraft = local.pilotPracticeDraft,
+            pilotPracticeChoice = local.pilotPracticeChoice,
+            pilotPracticeSubmitted = local.pilotPracticeSubmitted,
+            pilotPracticeCorrect = local.pilotPracticeCorrect,
+            pilotPracticeExplanation = local.pilotPracticeExplanation
         )
     }.stateIn(
         scope = viewModelScope,
@@ -372,7 +413,101 @@ class AxiomViewModel @Inject constructor(
     }
 
     fun openLessonForStandards(standardCodes: Collection<String>, tier: MathTier? = null) {
+        val pilotCode = standardCodes.firstOrNull { repository.masteryRepository.isPilotStandard(it) }
+        if (pilotCode != null) {
+            openPilotLesson(pilotCode)
+            return
+        }
         openLesson(tier = tier, focusStandardCodes = standardCodes.toSet())
+    }
+
+    fun openPilotLesson(standardCode: String) {
+        ephemeral.update {
+            it.copy(showPilotLesson = true, activePilotStandardCode = standardCode)
+        }
+        viewModelScope.launch {
+            repository.masteryRepository.markLessonOpened(standardCode)
+        }
+    }
+
+    fun closePilotLesson() {
+        ephemeral.update { it.copy(showPilotLesson = false) }
+    }
+
+    fun selectPilotStandard(standardCode: String) {
+        val progress = uiState.value.masteryProgressByCode[standardCode]
+            ?: StandardMasteryProgress(standardCode)
+        val problem = repository.masteryRepository.generatePracticeProblem(
+            standardCode = standardCode,
+            progress = progress,
+            seed = System.currentTimeMillis()
+        )
+        ephemeral.update {
+            it.copy(
+                selectedPracticeStandardCode = standardCode,
+                activePilotStandardCode = standardCode,
+                pilotPracticeProblem = problem,
+                pilotPracticeDraft = "",
+                pilotPracticeChoice = null,
+                pilotPracticeSubmitted = false,
+                pilotPracticeCorrect = false,
+                pilotPracticeExplanation = null
+            )
+        }
+    }
+
+    fun updatePilotPracticeDraft(value: String) {
+        ephemeral.update { it.copy(pilotPracticeDraft = value) }
+    }
+
+    fun selectPilotPracticeChoice(value: String?) {
+        ephemeral.update { it.copy(pilotPracticeChoice = value) }
+    }
+
+    fun startPilotGuided(standardCode: String) {
+        val problem = repository.masteryRepository.generateGuidedProblem(standardCode, todayEpochDay)
+        ephemeral.update {
+            it.copy(
+                showPilotLesson = false,
+                selectedPracticeStandardCode = standardCode,
+                activePilotStandardCode = standardCode,
+                pilotPracticeProblem = problem,
+                pilotPracticeDraft = "",
+                pilotPracticeChoice = null,
+                pilotPracticeSubmitted = false,
+                pilotPracticeCorrect = false,
+                pilotPracticeExplanation = null
+            )
+        }
+    }
+
+    fun submitPilotPractice(answer: String) {
+        val problem = ephemeral.value.pilotPracticeProblem ?: return
+        val meta = problem.masteryMeta ?: return
+        viewModelScope.launch {
+            val unread = repository.masteryRepository.unreadHowToStandardCodes(problem)
+            if (unread.isNotEmpty()) {
+                ephemeral.update {
+                    it.copy(pilotPracticeExplanation = "Read the how-to lesson first")
+                }
+                return@launch
+            }
+            val isCorrect = CurriculumRepository.isAnswerCorrect(problem, answer)
+            val result = repository.masteryRepository.recordAnswer(meta, isCorrect, answer.trim())
+            ephemeral.update {
+                it.copy(
+                    pilotPracticeSubmitted = true,
+                    pilotPracticeCorrect = isCorrect,
+                    pilotPracticeExplanation = result.misconceptionExplanation
+                        ?: result.suggestedPrerequisiteCode?.let { code -> "Suggested step back: $code" }
+                )
+            }
+        }
+    }
+
+    fun advancePilotPractice() {
+        val code = ephemeral.value.activePilotStandardCode ?: return
+        selectPilotStandard(code)
     }
 
     fun markStandardHowToOpened(standardCode: String) {

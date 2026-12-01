@@ -59,6 +59,7 @@ import com.example.ui.components.ProblemAnswerSection
 import com.example.ui.components.ProblemComplexityBadges
 import com.example.ui.components.StreakBadgePill
 import com.example.ui.components.TierBadge
+import com.example.ui.components.DueReviewCountChip
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalAxiomColors
 import com.example.ui.viewmodel.AxiomUiState
@@ -140,6 +141,10 @@ fun TodayScreen(
                 }
                 StreakBadgePill(streakCount = problemUiState.currentStreak)
                 Spacer(modifier = Modifier.width(6.dp))
+                DueReviewCountChip(count = uiState.dueReviewCount)
+                if (uiState.dueReviewCount > 0) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
                 IconButton(
                     onClick = onOpenSettings,
                     modifier = Modifier.testTag("settings_button")
@@ -585,6 +590,26 @@ fun TodayScreen(
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
+                                        val misconception = problemUiState.misconceptionExplanation
+                                            ?: activeProblem.masteryMeta?.explanationFor(submittedAnswer.orEmpty())
+                                        if (!misconception.isNullOrBlank()) {
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = misconception,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.testTag("misconception_explanation")
+                                            )
+                                        }
+                                        problemUiState.suggestedPrerequisiteCode?.let { code ->
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "Suggested step back: $code",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.error,
+                                                modifier = Modifier.testTag("daily_suggested_prerequisite")
+                                            )
+                                        }
                                     }
                                 }
                             }

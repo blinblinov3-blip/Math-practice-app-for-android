@@ -58,6 +58,9 @@ import com.example.domain.model.ProblemComplexity
 import com.example.domain.model.StandardCheckDifficulty
 import com.example.ui.components.AdaptiveMasteryBar
 import com.example.ui.components.EditorialCard
+import com.example.ui.components.MasteryStageBadge
+import com.example.ui.components.PilotStandardsSection
+import com.example.ui.components.PilotTierAdvanceCard
 import com.example.ui.components.ProblemAnswerSection
 import com.example.ui.components.ProblemComplexityBadges
 import com.example.ui.components.StreakBadgePill
@@ -84,6 +87,12 @@ fun PracticeScreen(
     onGoToDailyProblems: () -> Unit,
     onOpenLesson: (MathTier?) -> Unit,
     onDismissPromotion: () -> Unit,
+    onOpenPilotStandard: (String) -> Unit = {},
+    onSelectPilotStandard: (String) -> Unit = {},
+    onPilotDraftChange: (String) -> Unit = {},
+    onSelectPilotChoice: (String?) -> Unit = {},
+    onSubmitPilotPractice: (String) -> Unit = {},
+    onAdvancePilotPractice: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
@@ -350,7 +359,13 @@ fun PracticeScreen(
                         onSubmitStandardOption = onSubmitStandardOption,
                         onAdvanceStandardPractice = onAdvanceStandardPractice,
                         onStartStandardReplay = onStartStandardReplay,
-                        onOpenLesson = onOpenLesson
+                        onOpenLesson = onOpenLesson,
+                        onOpenPilotStandard = onOpenPilotStandard,
+                        onSelectPilotStandard = onSelectPilotStandard,
+                        onPilotDraftChange = onPilotDraftChange,
+                        onSelectPilotChoice = onSelectPilotChoice,
+                        onSubmitPilotPractice = onSubmitPilotPractice,
+                        onAdvancePilotPractice = onAdvancePilotPractice
                     )
                 }
 
@@ -378,7 +393,13 @@ private fun ByStandardPracticeSection(
     onSubmitStandardOption: (standardCode: String, optionIndex: Int) -> Unit,
     onAdvanceStandardPractice: () -> Unit,
     onStartStandardReplay: (String) -> Unit,
-    onOpenLesson: (MathTier?) -> Unit
+    onOpenLesson: (MathTier?) -> Unit,
+    onOpenPilotStandard: (String) -> Unit = {},
+    onSelectPilotStandard: (String) -> Unit = {},
+    onPilotDraftChange: (String) -> Unit = {},
+    onSelectPilotChoice: (String?) -> Unit = {},
+    onSubmitPilotPractice: (String) -> Unit = {},
+    onAdvancePilotPractice: () -> Unit = {}
 ) {
     val axiomColors = LocalAxiomColors.current
     val lesson = uiState.practiceLesson
@@ -451,6 +472,75 @@ private fun ByStandardPracticeSection(
     }
 
     Spacer(modifier = Modifier.height(12.dp))
+
+    val grade = when (uiState.practiceTier.level) {
+        1 -> 6
+        2 -> 7
+        else -> -1
+    }
+    val pilotStandards = uiState.allPilotStandards.filter { it.grade == grade }
+    if (pilotStandards.isNotEmpty()) {
+        PilotStandardsSection(
+            title = "RP mastery pilot · stages",
+            standards = pilotStandards,
+            progressByCode = uiState.masteryProgressByCode,
+            onOpenStandard = { code ->
+                onSelectPilotStandard(code)
+                onOpenPilotStandard(code)
+            }
+        )
+        uiState.pilotTierAdvance?.takeIf { it.tierLevel == uiState.practiceTier.level }?.let { status ->
+            Spacer(modifier = Modifier.height(10.dp))
+            PilotTierAdvanceCard(status = status)
+        }
+        val selectedPilot = uiState.activePilotStandardCode?.let { code ->
+            pilotStandards.firstOrNull { it.code == code }
+        }
+        val pilotProblem = uiState.pilotPracticeProblem
+        if (selectedPilot != null && pilotProblem != null) {
+            Spacer(modifier = Modifier.height(12.dp))
+            EditorialCard(modifier = Modifier.testTag("pilot_practice_card")) {
+                androidx.compose.foundation.layout.Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = selectedPilot.code,
+                        style = MaterialTheme.typography.titleSmall.copy(fontFamily = JetBrainsMonoFontFamily)
+                    )
+                    MasteryStageBadge(uiState.masteryProgressByCode[selectedPilot.code]?.stage ?: com.example.domain.mastery.MasteryStage.NOT_STARTED)
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(pilotProblem.prompt, style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(10.dp))
+                ProblemAnswerSection(
+                    problem = pilotProblem,
+                    draftInput = uiState.pilotPracticeDraft,
+                    onDraftChange = onPilotDraftChange,
+                    selectedChoice = uiState.pilotPracticeChoice,
+                    onSelectChoice = { onSelectPilotChoice(it) },
+                    isSubmitted = uiState.pilotPracticeSubmitted,
+                    submittedAnswer = if (uiState.pilotPracticeSubmitted) {
+                        uiState.pilotPracticeChoice ?: uiState.pilotPracticeDraft
+                    } else null,
+                    onSubmit = onSubmitPilotPractice
+                )
+                if (uiState.pilotPracticeSubmitted) {
+                    uiState.pilotPracticeExplanation?.let { expl ->
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(expl, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("pilot_practice_explanation"))
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = onAdvancePilotPractice,
+                        modifier = Modifier.testTag("pilot_practice_next")
+                    ) { Text("Next variant") }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
+    }
 
     if (selectedCode != null && selectedTopic != null && selectedMiniLesson != null) {
         val persisted = moduleStdProgress[selectedCode]
