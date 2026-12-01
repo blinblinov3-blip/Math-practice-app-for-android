@@ -378,7 +378,9 @@ class LessonRepository @Inject constructor(
             totalStandardCount > 0 -> completedStandardCount.coerceIn(0, totalStandardCount).toFloat() / totalStandardCount.toFloat()
             else -> 0f
         }
-        val computedProgress = 0.25f + (0.50f * masteryRatio) + (if (mainCheckpointPassed) 0.25f else 0f)
+        // Theory open is 25%; remaining 75% is per-standard 3/3 mastery.
+        // The removed lesson checkpoint quiz no longer gates module completion.
+        val computedProgress = 0.25f + (0.75f * masteryRatio)
         updateLessonProgress(
             lesson = lesson,
             track = track,

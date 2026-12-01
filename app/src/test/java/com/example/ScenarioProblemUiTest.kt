@@ -11,7 +11,10 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import com.example.data.local.StandardLessonProgressEntity
 import com.example.domain.curriculum.CurriculumRepository
+import com.example.domain.model.HighSchoolTrack
+import com.example.domain.model.StandardChecklistTracker
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.DailyProblemState
 import com.example.domain.model.MathTier
@@ -19,6 +22,7 @@ import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.AxiomTheme
 import com.example.ui.viewmodel.AxiomUiState
 import com.example.ui.viewmodel.MathProblemUiState
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +52,16 @@ class ScenarioProblemUiTest {
         var selectedIndex by mutableIntStateOf(4) // 5th problem (real-world scenario)
         var showHint by mutableStateOf(false)
         var draft by mutableStateOf("")
+        val lesson = LessonCatalog.lessonForTier(tier)
+        val openedProgress = lesson.standardTopics.associate { topic ->
+            topic.code to StandardLessonProgressEntity(
+                moduleId = lesson.id,
+                standardCode = topic.code,
+                tierLevel = tier.level,
+                highSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL.name,
+                howToOpenedAtMillis = 1L
+            )
+        }
 
         composeTestRule.setContent {
             AxiomTheme {
@@ -55,8 +69,9 @@ class ScenarioProblemUiTest {
                     uiState = AxiomUiState(
                         isLoading = false,
                         currentTier = tier,
-                        activeLesson = LessonCatalog.lessonForTier(tier),
-                        lessonNeedsAttention = false
+                        activeLesson = lesson,
+                        lessonNeedsAttention = false,
+                        standardProgressByModule = mapOf(lesson.id to openedProgress)
                     ),
                     problemUiState = MathProblemUiState(
                         isLoading = false,
@@ -129,5 +144,57 @@ class ScenarioProblemUiTest {
             .assertIsDisplayed()
             .assertTextContains(slots[4].problem.formulaDisplay)
         composeTestRule.onNodeWithText("DERIVATION").assertExists()
+    }
+
+    @Test
+    fun dailyProblemShowsReadLessonFirstGateUntilHowToIsOpened() {
+        val tier = MathTier.GRADE_6_CCSSM
+        val problem = CurriculumRepository.generateProblemVariant(
+            tier = tier,
+            variantIndex = 0,
+            seed = 20481L,
+            highSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
+        )
+        val required = StandardChecklistTracker.matchingStandardsForProblem(
+            problem,
+            HighSchoolTrack.CCSSM_TRADITIONAL
+        )
+        assertTrue(required.isNotEmpty())
+        val slots = listOf(DailyProblemState(index = 0, problem = problem))
+        val lesson = LessonCatalog.lessonForTier(tier)
+
+        composeTestRule.setContent {
+            AxiomTheme {
+                TodayScreen(
+                    uiState = AxiomUiState(
+                        isLoading = false,
+                        currentTier = tier,
+                        activeLesson = lesson,
+                        lessonNeedsAttention = false
+                    ),
+                    problemUiState = MathProblemUiState(
+                        isLoading = false,
+                        currentTier = tier,
+                        dailyProblems = slots,
+                        selectedProblemIndex = 0
+                    ),
+                    onSelectProblem = {},
+                    onDraftChange = {},
+                    onSelectChoice = {},
+                    onToggleHint = {},
+                    onSubmitAnswer = {},
+                    onNextProblem = {},
+                    onOpenLesson = {},
+                    onStartBonus = {},
+                    onExitBonus = {},
+                    onDismissPromotion = {},
+                    onOpenSettings = {}
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("daily_lesson_gate").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("read_lesson_first_button").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("numeric_answer_input").assertDoesNotExist()
     }
 }

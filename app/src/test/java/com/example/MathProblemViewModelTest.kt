@@ -9,6 +9,9 @@ import com.example.data.repository.LessonRepository
 import com.example.data.repository.MathProblemRepository
 import com.example.data.repository.MathProgressRepository
 import com.example.domain.curriculum.CurriculumRepository
+import com.example.domain.curriculum.LessonCatalog
+import com.example.domain.model.HighSchoolTrack
+import com.example.domain.model.StandardChecklistTracker
 import com.example.domain.model.ProblemComplexity
 import com.example.ui.viewmodel.MathProblemViewModel
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +86,17 @@ class MathProblemViewModelTest {
             predicate()
         }
 
+
+    private suspend fun openHowTosForDailyProblems(problems: List<com.example.domain.model.DailyProblemState>) {
+        val track = HighSchoolTrack.CCSSM_TRADITIONAL
+        problems.forEach { slot ->
+            val lesson = LessonCatalog.lessonForTier(slot.problem.tier, track)
+            StandardChecklistTracker.matchingStandardsForProblem(slot.problem, track).forEach { topic ->
+                progressRepository.markStandardHowToOpened(lesson, track, topic.code)
+            }
+        }
+    }
+
     @Test
     fun fetchesDailyProblemsAndManagesCurrentProblemAttemptState() = runBlocking {
         val viewModel = MathProblemViewModel(mathProblemRepository, progressRepository)
@@ -101,6 +115,7 @@ class MathProblemViewModelTest {
         assertEquals(0, initialState.selectedProblemIndex)
         assertNotNull(initialState.activeProblem)
         assertFalse(initialState.isCurrentSubmitted)
+        openHowTosForDailyProblems(initialState.dailyProblems)
 
         // Draft input, choice selection, and hint visibility state
         viewModel.updateDraftInput("42")
@@ -151,6 +166,7 @@ class MathProblemViewModelTest {
 
         // Complete slots 1..4 first and confirm daily set is NOT complete until slot 5 (6th problem) is finished
         for (idx in 1 until CurriculumRepository.DAILY_PROBLEM_COUNT) {
+            openHowTosForDailyProblems(viewModel.uiState.value.dailyProblems)
             viewModel.selectProblemIndex(idx)
             val slotState = awaitCondition {
                 viewModel.uiState.first { it.selectedProblemIndex == idx && !it.isCurrentSubmitted }
@@ -195,6 +211,7 @@ class MathProblemViewModelTest {
         assertTrue(initialState.dailyProblems.all { it.problem.complexity == ProblemComplexity.STANDARD })
         assertTrue(initialState.dailyProblems[4].problem.isScenarioExtraction)
         assertTrue(initialState.dailyProblems[5].problem.isScenarioExtraction)
+        openHowTosForDailyProblems(initialState.dailyProblems)
 
         // Answer slot 0 and slot 1 correctly -> consecutiveCorrect reaches 2, upgrading slots 2..5 to MULTI_STEP
         for (idx in 0..1) {
@@ -218,9 +235,11 @@ class MathProblemViewModelTest {
         }
         assertTrue(escalatedToMultiStep.dailyProblems[4].problem.isScenarioExtraction)
         assertTrue(escalatedToMultiStep.dailyProblems[4].problem.solutionSteps.size >= 4)
+        openHowTosForDailyProblems(escalatedToMultiStep.dailyProblems)
 
         // Answer slot 2 (Multi-Step) and slot 3 correctly -> consecutiveCorrect reaches 4, upgrading scenario slots 4 and 5 to SYNTHESIS
         for (idx in 2..3) {
+            openHowTosForDailyProblems(viewModel.uiState.value.dailyProblems)
             viewModel.selectProblemIndex(idx)
             val slotState = awaitCondition {
                 viewModel.uiState.first { it.selectedProblemIndex == idx && !it.isCurrentSubmitted }

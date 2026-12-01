@@ -78,12 +78,20 @@ fun InteractiveLessonScreen(
     coverage: TierStandardCoverage? = null,
     savedProgress: LessonProgressEntity? = null,
     standardProgress: Map<String, StandardLessonProgressEntity> = emptyMap(),
-    onSaveProgress: (param1: Float, param2: Float, selectedCheckIndex: Int?, checkpointPassed: Boolean) -> Unit = { _, _, _, _ -> }
+    onSaveProgress: (param1: Float, param2: Float, selectedCheckIndex: Int?, checkpointPassed: Boolean) -> Unit = { _, _, _, _ -> },
+    initiallyExpandedStandardCodes: Set<String> = emptySet(),
+    onStandardHowToOpened: (String) -> Unit = {}
 ) {
     var param1 by remember(lesson.id) { mutableFloatStateOf(savedProgress?.savedParam1 ?: lesson.param1.defaultValue) }
     var param2 by remember(lesson.id) { mutableFloatStateOf(savedProgress?.savedParam2 ?: lesson.param2.defaultValue) }
     var hydratedFromDb by remember(lesson.id) { mutableStateOf(savedProgress != null) }
-    var expandedStandards by remember(lesson.id) { mutableStateOf(emptySet<String>()) }
+    var expandedStandards by remember(lesson.id, initiallyExpandedStandardCodes) {
+        mutableStateOf(initiallyExpandedStandardCodes)
+    }
+
+    LaunchedEffect(lesson.id, expandedStandards) {
+        expandedStandards.forEach { code -> onStandardHowToOpened(code) }
+    }
 
     LaunchedEffect(lesson.id, savedProgress?.moduleId) {
         if (!hydratedFromDb && savedProgress != null) {

@@ -36,8 +36,6 @@ object StandardChecklistTracker {
     ): TierStandardCoverage {
         val topics = tier.standardTopics(track)
         val tierAttempts = attempts.filter { it.tierLevel == tier.level }
-        val isTierMastered = tierProgress?.mastered == true
-
         val items = topics.map { topic ->
             val matching = tierAttempts.filter { attempt ->
                 matchesStandardTopic(attempt.topicTag, topic)
@@ -50,11 +48,10 @@ object StandardChecklistTracker {
                 persisted != null -> persisted.masteryCount.coerceIn(0, 3)
                 else -> 0
             }
-            val isCovered = if (requireThreeStepMastery) {
-                checkedInLesson || mastery >= 3 || isTierMastered
-            } else {
-                correctCount > 0 || isTierMastered || checkedInLesson
-            }
+            // Coverage is only earned through per-standard 3/3 mastery (isCompleted).
+            // Tier-level masteryTarget must not mark individual standards covered.
+            // requireThreeStepMastery is retained for call-site compatibility.
+            val isCovered = checkedInLesson || mastery >= 3
             TopicCoverageItem(
                 topic = topic,
                 attemptCount = matching.size,
@@ -87,6 +84,17 @@ object StandardChecklistTracker {
             return emptyList()
         }
         return emptyList()
+    }
+
+
+    fun unreadHowToStandardCodes(
+        problem: MathProblem,
+        track: HighSchoolTrack,
+        standardProgressMap: Map<String, StandardLessonProgressEntity>
+    ): List<String> {
+        return matchingStandardsForProblem(problem, track).map { it.code }.filter { code ->
+            standardProgressMap[code]?.howToOpenedAtMillis == null
+        }
     }
 
     fun matchesStandardTopic(topicTag: String, topic: StandardTopic): Boolean {

@@ -233,6 +233,9 @@ private fun AxiomAppRoot(
                                 onExitBonus = mathProblemViewModel::exitBonusMode,
                                 onDismissPromotion = mathProblemViewModel::dismissPromotionBanner,
                                 onOpenSettings = { showSettings = true },
+                                onReadLessonFirst = { codes ->
+                                    viewModel.openLessonForStandards(codes)
+                                },
                                 onOpenPracticeMode = {
                                     viewModel.selectPracticeTier(uiState.currentTier)
                                     navController.navigate(TopDestination.Practice.route) {
@@ -352,6 +355,8 @@ private fun AxiomAppRoot(
                 coverage = lessonCoverage,
                 savedProgress = uiState.lessonProgressMap[uiState.activeLesson.id],
                 standardProgress = activeStandardProgress,
+                initiallyExpandedStandardCodes = uiState.lessonFocusStandardCodes,
+                onStandardHowToOpened = viewModel::markStandardHowToOpened,
                 onSaveProgress = { p1, p2, checkIdx, passed ->
                     viewModel.saveLessonInteraction(
                         lesson = uiState.activeLesson,

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -49,7 +50,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.MathTier
+import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.components.AdaptiveMasteryBar
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.ProblemAnswerSection
@@ -77,6 +80,7 @@ fun TodayScreen(
     onDismissPromotion: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPracticeMode: () -> Unit = {},
+    onReadLessonFirst: (List<String>) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
@@ -85,6 +89,26 @@ fun TodayScreen(
     val isSubmitted = problemUiState.isCurrentSubmitted
     val isCorrect = problemUiState.isCurrentCorrect
     val submittedAnswer = problemUiState.currentSubmittedAnswer
+    val unreadHowToCodes = remember(
+        bonusProblem,
+        activeProblem,
+        isSubmitted,
+        uiState.highSchoolTrack,
+        uiState.standardProgressByModule
+    ) {
+        val problem = if (bonusProblem != null) null else activeProblem
+        if (problem == null || isSubmitted) {
+            emptyList()
+        } else {
+            val lessonId = LessonCatalog.lessonForTier(problem.tier, uiState.highSchoolTrack).id
+            StandardChecklistTracker.unreadHowToStandardCodes(
+                problem = problem,
+                track = uiState.highSchoolTrack,
+                standardProgressMap = uiState.standardProgressByModule[lessonId].orEmpty()
+            )
+        }
+    }
+    val isLessonGated = unreadHowToCodes.isNotEmpty()
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -481,16 +505,53 @@ fun TodayScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
 
-                    ProblemAnswerSection(
-                        problem = activeProblem,
-                        draftInput = problemUiState.draftInput,
-                        onDraftChange = onDraftChange,
-                        selectedChoice = problemUiState.selectedChoice,
-                        onSelectChoice = onSelectChoice,
-                        isSubmitted = isSubmitted,
-                        submittedAnswer = submittedAnswer,
-                        onSubmit = onSubmitAnswer
-                    )
+                    if (isLessonGated) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
+                                .border(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                    RoundedCornerShape(12.dp)
+                                )
+                                .padding(14.dp)
+                                .testTag("daily_lesson_gate"),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "Read the how-to lesson for ${unreadHowToCodes.joinToString(", ")} before answering this problem.",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Button(
+                                onClick = { onReadLessonFirst(unreadHowToCodes) },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .testTag("read_lesson_first_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Read lesson first")
+                            }
+                        }
+                    } else {
+                        ProblemAnswerSection(
+                            problem = activeProblem,
+                            draftInput = problemUiState.draftInput,
+                            onDraftChange = onDraftChange,
+                            selectedChoice = problemUiState.selectedChoice,
+                            onSelectChoice = onSelectChoice,
+                            isSubmitted = isSubmitted,
+                            submittedAnswer = submittedAnswer,
+                            onSubmit = onSubmitAnswer
+                        )
+                    }
 
                     // Solution Steps & Next Action after submission
                     AnimatedVisibility(visible = isSubmitted) {

@@ -109,7 +109,8 @@ data class AxiomUiState(
     val offlineReadyModuleCount: Int = 0,
     val pendingSyncModuleCount: Int = 0,
     val allSessions: List<DailySessionEntity> = emptyList(),
-    val recentAttempts: List<ProblemAttemptEntity> = emptyList()
+    val recentAttempts: List<ProblemAttemptEntity> = emptyList(),
+    val lessonFocusStandardCodes: Set<String> = emptySet()
 )
 
 private data class LocalEphemeralState(
@@ -138,7 +139,8 @@ private data class LocalEphemeralState(
     val practiceProgressionShowHint: Boolean = false,
     val practiceProgressionSubmitted: Boolean = false,
     val practiceProgressionSubmittedAnswer: String? = null,
-    val practiceProgressionCorrect: Boolean = false
+    val practiceProgressionCorrect: Boolean = false,
+    val lessonFocusStandardCodes: Set<String> = emptySet()
 )
 
 @HiltViewModel
@@ -325,7 +327,8 @@ class AxiomViewModel @Inject constructor(
             offlineReadyModuleCount = snapshot.lessonProgress.count { it.isOfflineAvailable },
             pendingSyncModuleCount = snapshot.lessonProgress.count { it.needsSync },
             allSessions = snapshot.sessions,
-            recentAttempts = snapshot.recentAttempts
+            recentAttempts = snapshot.recentAttempts,
+            lessonFocusStandardCodes = local.lessonFocusStandardCodes
         )
     }.stateIn(
         scope = viewModelScope,
@@ -349,7 +352,7 @@ class AxiomViewModel @Inject constructor(
         ephemeral.update { it.copy(showHint = !it.showHint) }
     }
 
-    fun openLesson(tier: MathTier? = null) {
+    fun openLesson(tier: MathTier? = null, focusStandardCodes: Set<String> = emptySet()) {
         val currentState = uiState.value
         val targetTier = tier ?: currentState.currentTier
         val fallbackLesson = LessonCatalog.lessonForTier(targetTier, currentState.highSchoolTrack)
@@ -357,13 +360,29 @@ class AxiomViewModel @Inject constructor(
         ephemeral.update {
             it.copy(
                 showLessonModal = true,
-                lessonTierOverride = tier
+                lessonTierOverride = tier,
+                lessonFocusStandardCodes = focusStandardCodes
             )
         }
         viewModelScope.launch {
             val lesson = lessonRepository.getCachedLessonForTier(targetTier, currentState.highSchoolTrack)
                 .takeIf { it.id == cachedLesson.id } ?: cachedLesson
             repository.markLessonOpened(todayEpochDay, lesson, currentState.highSchoolTrack)
+        }
+    }
+
+    fun openLessonForStandards(standardCodes: Collection<String>, tier: MathTier? = null) {
+        openLesson(tier = tier, focusStandardCodes = standardCodes.toSet())
+    }
+
+    fun markStandardHowToOpened(standardCode: String) {
+        val state = uiState.value
+        viewModelScope.launch {
+            repository.markStandardHowToOpened(
+                lesson = state.activeLesson,
+                track = state.highSchoolTrack,
+                standardCode = standardCode
+            )
         }
     }
 
@@ -413,6 +432,7 @@ class AxiomViewModel @Inject constructor(
             it.copy(
                 showLessonModal = false,
                 lessonTierOverride = null,
+                lessonFocusStandardCodes = emptySet(),
                 dismissedLessonKeys = it.dismissedLessonKeys + activeKey
             )
         }
@@ -492,6 +512,9 @@ class AxiomViewModel @Inject constructor(
                 userAnswer = rawAnswer,
                 isBonus = false
             )
+            if (outcome.unreadHowToStandardCodes.isNotEmpty()) {
+                return@launch
+            }
             ephemeral.update {
                 it.copy(
                     promotedBannerTier = outcome.promotedToTier ?: it.promotedBannerTier,

@@ -25,5 +25,6 @@ data class StandardLessonProgressEntity(
     val lastAttemptCorrect: Boolean? = null,
     val isCompleted: Boolean = false,
     val completedAtMillis: Long? = null,
+    val howToOpenedAtMillis: Long? = null,
     val updatedAtMillis: Long = 0L
 )

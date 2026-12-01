@@ -43,7 +43,8 @@ data class SubmissionOutcome(
     val completedDailySet: Boolean,
     val streakIncremented: Boolean = false,
     val currentStreak: Int = 0,
-    val updatedStandardCodes: List<String> = emptyList()
+    val updatedStandardCodes: List<String> = emptyList(),
+    val unreadHowToStandardCodes: List<String> = emptyList()
 )
 
 @Singleton
@@ -202,6 +203,26 @@ class MathProgressRepository @Inject constructor(
     ): SubmissionOutcome {
         val now = System.currentTimeMillis()
         val trimmedAnswer = userAnswer.trim()
+        val currentTrack = preferences.getSnapshot().highSchoolTrack
+        if (!isBonus) {
+            val targetLesson = lessonRepository.getCachedLessonForTier(problem.tier, currentTrack)
+            val progressRows = standardLessonProgressDao.getStandardsForModule(targetLesson.id)
+            val progressMap = progressRows.associateBy { it.standardCode }
+            val unread = StandardChecklistTracker.unreadHowToStandardCodes(
+                problem = problem,
+                track = currentTrack,
+                standardProgressMap = progressMap
+            )
+            if (unread.isNotEmpty()) {
+                return SubmissionOutcome(
+                    isCorrect = false,
+                    promotedToTier = null,
+                    completedDailySet = false,
+                    unreadHowToStandardCodes = unread
+                )
+            }
+        }
+
         val submissionResult = mathProblemRepository.submitProblemAttempt(
             problem = problem,
             epochDay = epochDay,
@@ -314,7 +335,6 @@ class MathProgressRepository @Inject constructor(
             )
         )
 
-        val currentTrack = preferences.getSnapshot().highSchoolTrack
         val matchedStandards = StandardChecklistTracker.matchingStandardsForProblem(problem, currentTrack)
         if (matchedStandards.isNotEmpty()) {
             val targetLesson = lessonRepository.getCachedLessonForTier(problem.tier, currentTrack)
@@ -408,14 +428,12 @@ class MathProgressRepository @Inject constructor(
                 mainCheckpointPassed = checkpointPassed,
                 nowMillis = now
             )
-            if (checkpointPassed && completedStandardCount >= lesson.standardTopics.size && lesson.standardTopics.isNotEmpty()) {
-                lessonProgressDao.markModuleCompleted(
-                    moduleId = lesson.id,
-                    epochDay = currentLocalEpochDay(),
-                    completedAtMillis = now,
-                    offlineStatus = ModuleOfflineStatus.PENDING_SYNC.name
-                )
-            }
+            maybeCompleteModuleIfStandardsMastered(
+                epochDay = currentLocalEpochDay(),
+                lesson = lesson,
+                track = track,
+                now = now
+            )
         } else {
             lessonRepository.recordLessonInteraction(
                 lesson = lesson,
@@ -536,6 +554,7 @@ class MathProgressRepository @Inject constructor(
                 lastAttemptCorrect = isCorrect,
                 isCompleted = nowCompleted,
                 completedAtMillis = existing?.completedAtMillis ?: if (nowCompleted) now else null,
+                howToOpenedAtMillis = existing?.howToOpenedAtMillis,
                 updatedAtMillis = now
             )
         )
@@ -563,14 +582,12 @@ class MathProgressRepository @Inject constructor(
             nowMillis = now
         )
 
-        if (mainCheckpointPassed && totalStandards > 0 && completedStandards >= totalStandards) {
-            lessonProgressDao.markModuleCompleted(
-                moduleId = lesson.id,
-                epochDay = epochDay,
-                completedAtMillis = now,
-                offlineStatus = ModuleOfflineStatus.PENDING_SYNC.name
-            )
-        }
+        maybeCompleteModuleIfStandardsMastered(
+            epochDay = epochDay,
+            lesson = lesson,
+            track = track,
+            now = now
+        )
     }
 
     suspend fun markLessonCompleted(epochDay: Long, tier: MathTier) {
@@ -646,6 +663,54 @@ class MathProgressRepository @Inject constructor(
 
     suspend fun markFoundationReviewed(foundationId: String) {
         lessonRepository.markFoundationReviewed(foundationId = foundationId, isReviewed = true)
+    }
+
+
+    suspend fun markStandardHowToOpened(
+        lesson: InteractiveLesson,
+        track: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL,
+        standardCode: String,
+        nowMillis: Long = System.currentTimeMillis()
+    ) {
+        ensureLessonModuleSeeded(lesson, track, nowMillis)
+        val existing = standardLessonProgressDao.getStandardProgress(lesson.id, standardCode)
+        val row = (existing ?: StandardLessonProgressEntity(
+            moduleId = lesson.id,
+            standardCode = standardCode,
+            tierLevel = lesson.tier.level,
+            highSchoolTrack = track.name,
+            updatedAtMillis = nowMillis
+        )).copy(
+            howToOpenedAtMillis = existing?.howToOpenedAtMillis ?: nowMillis,
+            updatedAtMillis = nowMillis
+        )
+        standardLessonProgressDao.upsertStandardProgress(row)
+    }
+
+    private suspend fun maybeCompleteModuleIfStandardsMastered(
+        epochDay: Long,
+        lesson: InteractiveLesson,
+        track: HighSchoolTrack,
+        now: Long
+    ) {
+        val totalStandards = lesson.standardTopics.size
+        if (totalStandards == 0) return
+        val standards = standardLessonProgressDao.getStandardsForModule(lesson.id)
+        val completedStandards = standards.count { it.isCompleted }
+        if (completedStandards < totalStandards) return
+        val moduleRow = lessonProgressDao.getModule(lesson.id)
+        if (moduleRow?.isCompleted != true) {
+            lessonProgressDao.markModuleCompleted(
+                moduleId = lesson.id,
+                epochDay = epochDay,
+                completedAtMillis = now,
+                offlineStatus = ModuleOfflineStatus.PENDING_SYNC.name
+            )
+        }
+        val lessonRow = lessonRepository.getLessonById(lesson.id)
+        if (lessonRow?.isCompleted != true) {
+            lessonRepository.markLessonCompleted(lesson, track, nowMillis = now)
+        }
     }
 
     private suspend fun ensureLessonModuleSeeded(

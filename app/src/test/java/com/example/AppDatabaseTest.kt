@@ -25,6 +25,7 @@ import com.example.domain.curriculum.FoundationalLessonsCatalog
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.HighSchoolTrack
 import com.example.domain.model.MathTier
+import com.example.domain.model.StandardChecklistTracker
 import com.example.domain.model.MisconceptionNote
 import com.example.domain.model.PedagogicalTheorySpec
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -126,6 +127,14 @@ class AppDatabaseTest {
         db.close()
     }
 
+
+    private suspend fun openHowTosFor(problem: com.example.domain.model.MathProblem, track: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL) {
+        val lesson = LessonCatalog.lessonForTier(problem.tier, track)
+        StandardChecklistTracker.matchingStandardsForProblem(problem, track).forEach { topic ->
+            repository.markStandardHowToOpened(lesson, track, topic.code)
+        }
+    }
+
     @Test
     fun persistsMathProblemsProgressHistoryAndStreakInRoom() = runTest {
         val day1 = 20410L
@@ -145,6 +154,7 @@ class AppDatabaseTest {
         }
 
         val problems = initialProblems.map { it.toDomain() }
+        problems.forEach { openHowTosFor(it) }
         problems.forEachIndexed { idx, problem ->
             val outcome = repository.submitProblemAnswer(
                 epochDay = day1,
@@ -569,8 +579,8 @@ class AppDatabaseTest {
         assertEquals(1, afterStep1.variantOffset)
         assertEquals(true, afterStep1.lastAttemptCorrect)
         assertFalse(afterStep1.isCompleted)
-        // 25% + 50% * (1/15) = 28%
-        assertEquals(28, db.lessonDao().getLessonById(lesson.id)!!.progressPercent)
+        // 25% + 75% * (1/15) = 30%
+        assertEquals(30, db.lessonDao().getLessonById(lesson.id)!!.progressPercent)
 
         // Wrong answer at 1/3 subtracts 1 back to 0/3 and rotates variantOffset to 2
         repository.recordStandardQuickCheck(
@@ -603,13 +613,14 @@ class AppDatabaseTest {
             }
         }
         val afterTwo = db.lessonDao().getLessonById(lesson.id)!!
-        // 6 of 15 mastery steps -> 25% + 50% * (6/15) = 45%
-        assertEquals(45, afterTwo.progressPercent)
+        // 6 of 15 mastery steps -> 25% + 75% * (6/15) = 55%
+        assertEquals(55, afterTwo.progressPercent)
         assertEquals(LessonCompletionStatus.IN_PROGRESS, afterTwo.parsedCompletionStatus())
         assertEquals(2, db.standardLessonProgressDao().getStandardsForModule(lesson.id).count { it.isCompleted })
         assertEquals(3, db.standardLessonProgressDao().getStandardProgress(lesson.id, firstStd.standardCode)!!.masteryCount)
 
-        // Passing remaining 3 standards (3 escalating checks each) + main checkpoint reaches 100% COMPLETED
+        // Passing remaining 3 standards (3 escalating checks each) completes the module
+        // without the removed lesson checkpoint quiz.
         for (i in 2 until standards.size) {
             val std = standards[i]
             for (step in 0..2) {
@@ -624,14 +635,6 @@ class AppDatabaseTest {
                 )
             }
         }
-        repository.updateLessonInteraction(
-            lesson = lesson,
-            track = HighSchoolTrack.CCSSM_TRADITIONAL,
-            param1 = 1.5f,
-            param2 = 1.0f,
-            selectedCheckOptionIndex = lesson.checkCorrectIndex,
-            checkpointPassed = true
-        )
 
         val finalLesson = db.lessonDao().getLessonById(lesson.id)!!
         assertEquals(100, finalLesson.progressPercent)
@@ -784,6 +787,7 @@ class AppDatabaseTest {
         val stdRp = lesson1.standardLessons.first { it.standardCode == "6.RP" }
         val dailyProblems = db.mathProblemDao().getProblemsForDay(day).map { it.toDomain() }
         val rpDailyProblem = dailyProblems.first { it.topicTag.contains("[6.RP]") }
+        openHowTosFor(rpDailyProblem)
 
         // Step 1 via Daily Problem (+1 -> 1/3)
         val dailyOutcome = repository.submitProblemAnswer(
@@ -1043,5 +1047,91 @@ class AppDatabaseTest {
         repository.refreshOfflineLessonCache(forceRefresh = true)
         val afterRefresh = lessonRepository.getCachedFoundation(first.id)!!
         assertTrue(afterRefresh.isReviewed)
+    }
+
+    @Test
+    fun dailySubmissionRequiresHowToLessonBeforeAnswering() = runTest {
+        val day = 20600L
+        repository.ensureInitialized(day)
+
+        val track = HighSchoolTrack.CCSSM_TRADITIONAL
+        val lesson = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, track)
+        val problem = CurriculumRepository.generateProblemVariant(
+            tier = MathTier.GRADE_6_CCSSM,
+            variantIndex = 0,
+            seed = day,
+            highSchoolTrack = track
+        )
+        val required = StandardChecklistTracker.matchingStandardsForProblem(problem, track)
+        assertTrue(required.isNotEmpty())
+
+        val blocked = repository.submitProblemAnswer(
+            epochDay = day,
+            problemIndex = 0,
+            problem = problem,
+            userAnswer = problem.correctAnswer,
+            isBonus = false
+        )
+        assertEquals(required.map { it.code }, blocked.unreadHowToStandardCodes)
+        assertFalse(blocked.isCorrect)
+        assertTrue(db.problemAttemptDao().observeDailyAttemptsForDay(day).first().isEmpty())
+
+        required.forEach { topic ->
+            repository.markStandardHowToOpened(
+                lesson = lesson,
+                track = track,
+                standardCode = topic.code,
+                nowMillis = 1L
+            )
+            val row = db.standardLessonProgressDao().getStandardProgress(lesson.id, topic.code)!!
+            assertEquals(1L, row.howToOpenedAtMillis)
+        }
+
+        val allowed = repository.submitProblemAnswer(
+            epochDay = day,
+            problemIndex = 0,
+            problem = problem,
+            userAnswer = problem.correctAnswer,
+            isBonus = false
+        )
+        assertTrue(allowed.unreadHowToStandardCodes.isEmpty())
+        assertTrue(allowed.isCorrect)
+        assertEquals(1, db.problemAttemptDao().observeDailyAttemptsForDay(day).first().size)
+    }
+
+    @Test
+    fun migration14To15AddsHowToOpenedColumn() {
+        val sqliteDb = android.database.sqlite.SQLiteDatabase.create(null)
+        sqliteDb.execSQL(
+            """
+            CREATE TABLE `standard_lesson_progress` (
+                `moduleId` TEXT NOT NULL,
+                `standardCode` TEXT NOT NULL,
+                `tierLevel` INTEGER NOT NULL,
+                `highSchoolTrack` TEXT NOT NULL,
+                `selectedOptionIndex` INTEGER,
+                `masteryCount` INTEGER NOT NULL,
+                `variantOffset` INTEGER NOT NULL,
+                `attemptCount` INTEGER NOT NULL,
+                `lastAttemptCorrect` INTEGER,
+                `isCompleted` INTEGER NOT NULL,
+                `completedAtMillis` INTEGER,
+                `updatedAtMillis` INTEGER NOT NULL,
+                PRIMARY KEY(`moduleId`, `standardCode`)
+            )
+            """.trimIndent()
+        )
+        sqliteDb.execSQL(
+            "INSERT INTO `standard_lesson_progress` VALUES ('lesson_tier_1', '6.RP', 1, 'CCSSM_TRADITIONAL', 0, 1, 0, 1, 1, 0, NULL, 1000)"
+        )
+        sqliteDb.execSQL("ALTER TABLE `standard_lesson_progress` ADD COLUMN `howToOpenedAtMillis` INTEGER")
+        sqliteDb.rawQuery(
+            "SELECT howToOpenedAtMillis FROM standard_lesson_progress WHERE standardCode = '6.RP'",
+            null
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertTrue(cursor.isNull(0))
+        }
+        sqliteDb.close()
     }
 }

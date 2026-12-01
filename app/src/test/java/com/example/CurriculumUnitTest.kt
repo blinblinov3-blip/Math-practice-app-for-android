@@ -1,6 +1,8 @@
 package com.example
 
 import com.example.data.local.ProblemAttemptEntity
+import com.example.data.local.StandardLessonProgressEntity
+import com.example.data.local.TierProgressEntity
 import com.example.domain.curriculum.CurriculumRepository
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.HighSchoolTrack
@@ -94,15 +96,61 @@ class CurriculumUnitTest {
                     )
                 }
 
-                val coverage = StandardChecklistTracker.computeTierCoverage(
+                val missedTopics = expectedTopics.filter { topic ->
+                    attempts.none { StandardChecklistTracker.matchesStandardTopic(it.topicTag, topic) }
+                }
+                assertTrue(
+                    "Expected generated variants to touch every standard topic for $tier ($track), missing: ${
+                        missedTopics.map { it.code }
+                    }",
+                    missedTopics.isEmpty()
+                )
+
+                val attemptedOnly = StandardChecklistTracker.computeTierCoverage(
                     tier = tier,
                     track = track,
                     attempts = attempts,
-                    tierProgress = null
+                    tierProgress = TierProgressEntity(
+                        tierLevel = tier.level,
+                        solvedCount = 10,
+                        correctCount = 10,
+                        unlocked = true,
+                        mastered = true
+                    )
+                )
+                assertEquals(expectedTopics.size, attemptedOnly.totalCount)
+                assertEquals(
+                    "Correct attempts or tier mastery must not mark standards covered without 3/3",
+                    0,
+                    attemptedOnly.coveredCount
+                )
+
+                val masteredProgress = expectedTopics.associate { topic ->
+                    topic.code to StandardLessonProgressEntity(
+                        moduleId = "mod_${tier.level}",
+                        standardCode = topic.code,
+                        tierLevel = tier.level,
+                        highSchoolTrack = track.name,
+                        masteryCount = 3,
+                        isCompleted = true
+                    )
+                }
+                val coverage = StandardChecklistTracker.computeTierCoverage(
+                    tier = tier,
+                    track = track,
+                    attempts = emptyList(),
+                    tierProgress = TierProgressEntity(
+                        tierLevel = tier.level,
+                        solvedCount = 10,
+                        correctCount = 10,
+                        unlocked = true,
+                        mastered = true
+                    ),
+                    standardProgressMap = masteredProgress
                 )
                 assertEquals(expectedTopics.size, coverage.totalCount)
                 assertEquals(
-                    "Expected all standard topics covered for $tier ($track), missing: ${
+                    "Expected all standard topics covered at 3/3 for $tier ($track), missing: ${
                         coverage.topics.filter { !it.isCovered }.map { it.topic.code }
                     }",
                     coverage.totalCount,
