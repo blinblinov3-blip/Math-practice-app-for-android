@@ -26,9 +26,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MasterySubSkillEntity::class,
         MasteryPrerequisiteEntity::class,
         MasteryStandardProgressEntity::class,
-        MasterySubSkillProgressEntity::class
+        MasterySubSkillProgressEntity::class,
+        MisconceptionEventEntity::class
     ],
-    version = 17,
+    version = 18,
     exportSchema = false
 )
 @TypeConverters(AxiomTypeConverters::class)
@@ -44,6 +45,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun standardLessonProgressDao(): StandardLessonProgressDao
     abstract fun lessonCacheDao(): LessonCacheDao
     abstract fun masteryDao(): MasteryDao
+    abstract fun statsDao(): StatsDao
 
     companion object {
         const val DATABASE_NAME = "axiom_math.db"
@@ -269,6 +271,21 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
 
+        /** Adds the local misconception log used by the Stats screen; existing data is untouched. */
+        val MIGRATION_17_18 = object : Migration(17, 18) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `misconception_events` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`standardCode` TEXT NOT NULL, " +
+                        "`subSkillId` TEXT NOT NULL, " +
+                        "`misconceptionId` TEXT NOT NULL, " +
+                        "`epochDay` INTEGER NOT NULL, " +
+                        "`timestampMillis` INTEGER NOT NULL)"
+                )
+            }
+        }
+
         val MIGRATION_16_17 = object : Migration(16, 17) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -392,7 +409,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_13_14,
                         MIGRATION_14_15,
                         MIGRATION_15_16,
-                        MIGRATION_16_17
+                        MIGRATION_16_17,
+                        MIGRATION_17_18
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

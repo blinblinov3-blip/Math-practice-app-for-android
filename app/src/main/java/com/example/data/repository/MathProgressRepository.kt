@@ -89,7 +89,8 @@ class MathProgressRepository @Inject constructor(
         masteryRepository = MasteryRepository(
             masteryDao = database.masteryDao(),
             clock = SystemEpochClock(),
-            curriculum = RpMasteryJson.loadFromClasspath()
+            curriculum = RpMasteryJson.loadFromClasspath(),
+            statsDao = database.statsDao()
         )
     )
 

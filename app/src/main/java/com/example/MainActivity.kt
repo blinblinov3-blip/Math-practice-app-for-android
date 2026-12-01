@@ -29,6 +29,7 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,13 +53,16 @@ import com.example.ui.screens.StandardLessonHubScreen
 import com.example.ui.screens.SubSkillLessonScreen
 import com.example.ui.screens.findNonPilotMiniLesson
 import com.example.ui.screens.findNonPilotTitle
+import com.example.ui.screens.PlacementScreen
 import com.example.ui.screens.PracticeScreen
+import com.example.ui.screens.StatsScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.SettingsBottomSheet
 import com.example.ui.screens.TodayScreen
 import com.example.ui.theme.AxiomTheme
 import com.example.ui.viewmodel.AxiomViewModel
 import com.example.ui.viewmodel.MathProblemViewModel
+import com.example.ui.viewmodel.PlacementViewModel
 import dagger.hilt.android.AndroidEntryPoint
 
 private sealed class TopDestination(
@@ -96,6 +100,9 @@ private sealed class TopDestination(
     )
 }
 
+private const val PLACEMENT_ROUTE = "placement"
+private const val STATS_ROUTE = "stats"
+
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -127,7 +134,15 @@ private fun AxiomAppRoot(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
     val currentRoute = currentDestination?.route
-    val hideChrome = LessonRoutes.isDetailRoute(currentRoute)
+    val hideChrome = LessonRoutes.isDetailRoute(currentRoute) || currentRoute == PLACEMENT_ROUTE || currentRoute == STATS_ROUTE
+    val placementViewModel: PlacementViewModel = viewModel()
+    val placementState by placementViewModel.state.collectAsStateWithLifecycle()
+    // Offer the optional placement test once, on first launch for a brand-new learner.
+    LaunchedEffect(placementState.offerOnLaunch) {
+        if (placementState.offerOnLaunch == true && currentRoute != PLACEMENT_ROUTE) {
+            navController.navigate(PLACEMENT_ROUTE)
+        }
+    }
     var showSettings by remember { mutableStateOf(false) }
 
     val destinations = remember {
@@ -361,9 +376,38 @@ private fun AxiomAppRoot(
                                 )
                             }
                         }
+                        composable(PLACEMENT_ROUTE) {
+                            PlacementScreen(
+                                state = placementState,
+                                onStart = { placementViewModel.start() },
+                                onSkip = {
+                                    placementViewModel.skip()
+                                    navController.popBackStack()
+                                },
+                                onDraftChange = placementViewModel::updateDraft,
+                                onSubmit = placementViewModel::submit,
+                                onFinishNow = placementViewModel::finishNow,
+                                onDone = {
+                                    placementViewModel.reset()
+                                    mathProblemViewModel.clearTransientAttemptState()
+                                    navController.popBackStack()
+                                }
+                            )
+                        }
+                        composable(STATS_ROUTE) {
+                            StatsScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenPlacement = { navController.navigate(PLACEMENT_ROUTE) }
+                            )
+                        }
                         composable(TopDestination.Progress.route) {
                             ProgressScreen(
                                 uiState = uiState,
+                                onOpenStats = { navController.navigate(STATS_ROUTE) },
+                                onOpenPlacement = {
+                                    placementViewModel.reset()
+                                    navController.navigate(PLACEMENT_ROUTE)
+                                },
                                 onPracticeTier = { tier ->
                                     viewModel.selectPracticeTier(tier)
                                     navController.navigate(TopDestination.Practice.route) {
@@ -392,7 +436,12 @@ private fun AxiomAppRoot(
                 onResetProgress = {
                     viewModel.resetProgress()
                     mathProblemViewModel.clearTransientAttemptState()
-                }
+                },
+                onOpenPlacement = {
+                    placementViewModel.reset()
+                    navController.navigate(PLACEMENT_ROUTE)
+                },
+                onOpenStats = { navController.navigate(STATS_ROUTE) }
             )
         }
     }

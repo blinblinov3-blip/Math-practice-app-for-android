@@ -1,0 +1,45 @@
+package com.example.data.local
+
+import androidx.room.Dao
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+
+/** One wrong answer that matched a tagged misconception (local only; feeds the Stats screen). */
+@Entity(tableName = "misconception_events")
+data class MisconceptionEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val standardCode: String,
+    val subSkillId: String,
+    val misconceptionId: String,
+    val epochDay: Long,
+    val timestampMillis: Long
+)
+
+data class DayTotalRow(val epochDay: Long, val answered: Int, val correct: Int)
+
+data class TagCountRow(val misconceptionId: String, val count: Int)
+
+@Dao
+interface StatsDao {
+    @Insert
+    suspend fun insertMisconceptionEvent(event: MisconceptionEventEntity)
+
+    /** Problems answered and answered correctly per day, from [fromEpochDay] on. */
+    @Query(
+        "SELECT epochDay AS epochDay, COUNT(*) AS answered, " +
+            "SUM(CASE WHEN isCorrect = 1 THEN 1 ELSE 0 END) AS correct " +
+            "FROM problem_attempts WHERE epochDay >= :fromEpochDay GROUP BY epochDay ORDER BY epochDay ASC"
+    )
+    suspend fun dailyTotals(fromEpochDay: Long): List<DayTotalRow>
+
+    @Query(
+        "SELECT misconceptionId AS misconceptionId, COUNT(*) AS count FROM misconception_events " +
+            "WHERE epochDay >= :fromEpochDay GROUP BY misconceptionId ORDER BY count DESC, misconceptionId ASC LIMIT :limit"
+    )
+    suspend fun topMisconceptions(fromEpochDay: Long, limit: Int): List<TagCountRow>
+
+    @Query("DELETE FROM misconception_events")
+    suspend fun clearMisconceptionEvents()
+}

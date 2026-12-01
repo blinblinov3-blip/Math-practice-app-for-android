@@ -60,7 +60,9 @@ fun SettingsBottomSheet(
     onSelectHighSchoolTrack: (HighSchoolTrack) -> Unit = {},
     onUpdateReminders: (Boolean, Int, Int) -> Unit,
     onSendTestReminder: () -> Unit,
-    onResetProgress: () -> Unit
+    onResetProgress: () -> Unit,
+    onOpenPlacement: () -> Unit = {},
+    onOpenStats: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val axiomColors = LocalAxiomColors.current
@@ -350,6 +352,27 @@ fun SettingsBottomSheet(
                         )
                     }
                 }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            OutlinedButton(
+                onClick = {
+                    onOpenPlacement()
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().testTag("settings_placement_test")
+            ) {
+                Text("Take the Grade 6 placement test")
+            }
+            OutlinedButton(
+                onClick = {
+                    onOpenStats()
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().testTag("settings_stats")
+            ) {
+                Text("Progress & stats")
             }
 
             Spacer(modifier = Modifier.height(14.dp))

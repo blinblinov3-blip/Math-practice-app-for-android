@@ -2,6 +2,8 @@ package com.example.data.repository
 
 import android.content.Context
 import com.example.data.local.MasteryDao
+import com.example.data.local.MisconceptionEventEntity
+import com.example.data.local.StatsDao
 import com.example.data.local.MasteryPrerequisiteEntity
 import com.example.data.local.MasteryStandardEntity
 import com.example.data.local.MasteryStandardProgressEntity
@@ -41,16 +43,19 @@ data class MasteryAnswerResult(
 class MasteryRepository(
     private val masteryDao: MasteryDao,
     private val clock: EpochClock,
-    private val catalogLoader: () -> MasteryCurriculum
+    private val catalogLoader: () -> MasteryCurriculum,
+    private val statsDao: StatsDao? = null
 ) {
     @Inject
     constructor(
         masteryDao: MasteryDao,
         clock: EpochClock,
+        statsDao: StatsDao,
         @ApplicationContext context: Context
     ) : this(
         masteryDao = masteryDao,
         clock = clock,
+        statsDao = statsDao,
         catalogLoader = {
             val texts = (listOf(RpMasteryJson.ASSET_PATH) + RpMasteryJson.EXTRA_ASSET_PATHS).map { path ->
                 context.assets.open(path).bufferedReader().use { it.readText() }
@@ -62,8 +67,9 @@ class MasteryRepository(
     constructor(
         masteryDao: MasteryDao,
         clock: EpochClock,
-        curriculum: MasteryCurriculum
-    ) : this(masteryDao, clock, { curriculum })
+        curriculum: MasteryCurriculum,
+        statsDao: StatsDao? = null
+    ) : this(masteryDao, clock, { curriculum }, statsDao)
 
     val curriculum: MasteryCurriculum by lazy { catalogLoader() }
 
@@ -210,6 +216,17 @@ class MasteryRepository(
         progress = progress.copy(
             subSkillProgress = progress.subSkillProgress + (meta.subSkillId to updatedSkill)
         )
+        updatedSkill.lastMissMisconception?.let { tag ->
+            statsDao?.insertMisconceptionEvent(
+                MisconceptionEventEntity(
+                    standardCode = meta.standardCode,
+                    subSkillId = meta.subSkillId,
+                    misconceptionId = tag,
+                    epochDay = today,
+                    timestampMillis = now
+                )
+            )
+        }
         progress = when (meta.itemKind) {
             MasteryItemKind.GUIDED -> MasteryEngine.applyGuidedResult(progress, isCorrect, now)
             MasteryItemKind.PRACTICE, MasteryItemKind.INTERLEAVED ->
@@ -242,6 +259,33 @@ class MasteryRepository(
             misconceptionExplanation = misconception,
             suggestedPrerequisiteCode = progress.suggestedPrerequisiteCode
         )
+    }
+
+    /**
+     * Placement credit: moves each standard up to PRACTICED (ladder complete) without touching
+     * anything already at PRACTICED or beyond. It never sets MASTERED/RETAINED, so the mixed
+     * mastery check and spaced reviews still happen. Returns the codes that changed.
+     */
+    suspend fun applyPlacementCredit(codes: Collection<String>): List<String> {
+        ensureSeeded()
+        val now = clock.nowMillis()
+        val changed = mutableListOf<String>()
+        codes.distinct().filter { curriculum.standardsByCode.containsKey(it) }.forEach { code ->
+            val current = progressFor(code)
+            if (current.stage.isAtLeast(MasteryStage.PRACTICED)) return@forEach
+            persist(
+                current.copy(
+                    stage = MasteryStage.PRACTICED,
+                    learnedAtMillis = current.learnedAtMillis ?: now,
+                    practicedAtMillis = now,
+                    practiceLadderIndex = 3,
+                    consecutiveMisses = 0,
+                    updatedAtMillis = now
+                )
+            )
+            changed += code
+        }
+        return changed
     }
 
     suspend fun dueReviews(): List<StandardMasteryProgress> {

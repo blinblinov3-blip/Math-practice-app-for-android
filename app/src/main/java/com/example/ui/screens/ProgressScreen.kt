@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,9 @@ import com.example.ui.viewmodel.AxiomUiState
 fun ProgressScreen(
     uiState: AxiomUiState,
     onPracticeTier: (MathTier) -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onOpenStats: () -> Unit = {},
+    onOpenPlacement: () -> Unit = {}
 ) {
     val axiomColors = LocalAxiomColors.current
     val accuracyPct = if (uiState.totalAttempts > 0) {
@@ -70,6 +73,16 @@ fun ProgressScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onOpenStats,
+                    modifier = Modifier.testTag("progress_open_stats")
+                ) { Text("Detailed stats") }
+                androidx.compose.material3.TextButton(
+                    onClick = onOpenPlacement,
+                    modifier = Modifier.testTag("progress_open_placement")
+                ) { Text("Placement test") }
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
 

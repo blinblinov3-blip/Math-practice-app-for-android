@@ -9,6 +9,7 @@ import com.example.data.local.LessonProgressDao
 import com.example.data.local.MathProblemDao
 import com.example.data.local.ProblemAttemptDao
 import com.example.data.local.StandardLessonProgressDao
+import com.example.data.local.StatsDao
 import com.example.data.local.StreakDao
 import com.example.data.local.TierProgressDao
 import com.example.data.local.MasteryDao
@@ -91,6 +92,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideMasteryDao(database: AppDatabase): MasteryDao = database.masteryDao()
+
+    @Provides
+    @Singleton
+    fun provideStatsDao(database: AppDatabase): StatsDao = database.statsDao()
 
     @Provides
     @Singleton

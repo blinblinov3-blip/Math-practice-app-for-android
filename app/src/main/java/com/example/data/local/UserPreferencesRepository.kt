@@ -32,8 +32,16 @@ data class UserPreferencesState(
     val lastCompletedEpochDay: Long = -1L,
     val lastLessonKey: String = "",
     val highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL,
-    val dailyBriefCollapsedEpochDay: Long = -1L
+    val dailyBriefCollapsedEpochDay: Long = -1L,
+    /** NONE (never offered), SKIPPED, or COMPLETED. */
+    val placementStatus: String = PlacementStatus.NONE
 )
+
+object PlacementStatus {
+    const val NONE = "NONE"
+    const val SKIPPED = "SKIPPED"
+    const val COMPLETED = "COMPLETED"
+}
 
 @Singleton
 class UserPreferencesRepository @Inject constructor(
@@ -53,6 +61,7 @@ class UserPreferencesRepository @Inject constructor(
         val LAST_LESSON_KEY = stringPreferencesKey("last_lesson_key")
         val HIGH_SCHOOL_TRACK = stringPreferencesKey("high_school_track")
         val DAILY_BRIEF_COLLAPSED_EPOCH_DAY = longPreferencesKey("daily_brief_collapsed_epoch_day")
+        val PLACEMENT_STATUS = stringPreferencesKey("placement_status")
     }
 
     val preferencesFlow: Flow<UserPreferencesState> = context.dataStore.data.map { prefs ->
@@ -73,11 +82,16 @@ class UserPreferencesRepository @Inject constructor(
             lastCompletedEpochDay = prefs[Keys.LAST_COMPLETED_EPOCH_DAY] ?: -1L,
             lastLessonKey = prefs[Keys.LAST_LESSON_KEY] ?: "",
             highSchoolTrack = highSchoolTrack,
-            dailyBriefCollapsedEpochDay = prefs[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] ?: -1L
+            dailyBriefCollapsedEpochDay = prefs[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] ?: -1L,
+            placementStatus = prefs[Keys.PLACEMENT_STATUS] ?: PlacementStatus.NONE
         )
     }
 
     suspend fun getSnapshot(): UserPreferencesState = preferencesFlow.first()
+
+    suspend fun setPlacementStatus(status: String) {
+        context.dataStore.edit { it[Keys.PLACEMENT_STATUS] = status }
+    }
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { it[Keys.THEME_MODE] = mode.name }
