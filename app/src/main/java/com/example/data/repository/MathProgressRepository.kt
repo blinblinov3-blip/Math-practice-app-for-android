@@ -21,6 +21,8 @@ import com.example.data.local.UserPreferencesState
 import com.example.data.local.UserProgressDao
 import com.example.data.local.UserProgressEntity
 import com.example.domain.curriculum.CurriculumRepository
+import com.example.domain.mastery.RpMasteryJson
+import com.example.domain.mastery.SystemEpochClock
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.DailyProblemState
 import com.example.domain.model.FoundationalLesson
@@ -44,7 +46,9 @@ data class SubmissionOutcome(
     val streakIncremented: Boolean = false,
     val currentStreak: Int = 0,
     val updatedStandardCodes: List<String> = emptyList(),
-    val unreadHowToStandardCodes: List<String> = emptyList()
+    val unreadHowToStandardCodes: List<String> = emptyList(),
+    val misconceptionExplanation: String? = null,
+    val suggestedPrerequisiteCode: String? = null
 )
 
 @Singleton
@@ -58,7 +62,8 @@ class MathProgressRepository @Inject constructor(
     private val lessonProgressDao: LessonProgressDao,
     private val standardLessonProgressDao: StandardLessonProgressDao,
     private val lessonRepository: LessonRepository,
-    private val preferences: UserPreferencesRepository
+    private val preferences: UserPreferencesRepository,
+    val masteryRepository: MasteryRepository
 ) {
     constructor(
         database: AppDatabase,
@@ -77,7 +82,12 @@ class MathProgressRepository @Inject constructor(
         lessonProgressDao = database.lessonProgressDao(),
         standardLessonProgressDao = database.standardLessonProgressDao(),
         lessonRepository = LessonRepository(database.lessonDao(), database.lessonCacheDao()),
-        preferences = preferences
+        preferences = preferences,
+        masteryRepository = MasteryRepository(
+            masteryDao = database.masteryDao(),
+            clock = SystemEpochClock(),
+            curriculum = RpMasteryJson.loadFromClasspath()
+        )
     )
 
     val preferencesFlow: Flow<UserPreferencesState> = preferences.preferencesFlow
@@ -150,6 +160,7 @@ class MathProgressRepository @Inject constructor(
         lessonProgressDao.insertModulesIfAbsent(bundledModules)
         lessonRepository.ensureBundledLessonsSeeded(now)
         lessonRepository.ensureLessonsAndStandardsCached(nowMillis = now)
+        masteryRepository.ensureSeeded()
 
         val existingSession = sessionDao.getSession(todayEpochDay)
         if (existingSession == null) {
@@ -179,13 +190,21 @@ class MathProgressRepository @Inject constructor(
         if (existingDaily.size < CurriculumRepository.DAILY_PROBLEM_COUNT) {
             val activeTier = MathTier.fromLevel(currentProgress.currentTierLevel)
             val track = preferences.getSnapshot().highSchoolTrack
-            val generated = CurriculumRepository.generateDailyProblems(
-                tier = activeTier,
-                epochDay = todayEpochDay,
-                consecutiveCorrect = currentProgress.consecutiveCorrect,
-                maxLearnedTierLevel = maxOf(currentProgress.highestTierReached, activeTier.level),
-                highSchoolTrack = track
-            )
+            val generated = if (masteryRepository.shouldMixPilotDaily(activeTier)) {
+                masteryRepository.generatePilotDailyProblems(
+                    tier = activeTier,
+                    epochDay = todayEpochDay,
+                    slotCount = CurriculumRepository.DAILY_PROBLEM_COUNT
+                )
+            } else {
+                CurriculumRepository.generateDailyProblems(
+                    tier = activeTier,
+                    epochDay = todayEpochDay,
+                    consecutiveCorrect = currentProgress.consecutiveCorrect,
+                    maxLearnedTierLevel = maxOf(currentProgress.highestTierReached, activeTier.level),
+                    highSchoolTrack = track
+                )
+            }
             if (existingDaily.isEmpty()) {
                 mathProblemRepository.saveDailyProblems(todayEpochDay, generated)
             } else {
@@ -205,14 +224,18 @@ class MathProgressRepository @Inject constructor(
         val trimmedAnswer = userAnswer.trim()
         val currentTrack = preferences.getSnapshot().highSchoolTrack
         if (!isBonus) {
-            val targetLesson = lessonRepository.getCachedLessonForTier(problem.tier, currentTrack)
-            val progressRows = standardLessonProgressDao.getStandardsForModule(targetLesson.id)
-            val progressMap = progressRows.associateBy { it.standardCode }
-            val unread = StandardChecklistTracker.unreadHowToStandardCodes(
-                problem = problem,
-                track = currentTrack,
-                standardProgressMap = progressMap
-            )
+            val unread = if (problem.masteryMeta != null) {
+                masteryRepository.unreadHowToStandardCodes(problem)
+            } else {
+                val targetLesson = lessonRepository.getCachedLessonForTier(problem.tier, currentTrack)
+                val progressRows = standardLessonProgressDao.getStandardsForModule(targetLesson.id)
+                val progressMap = progressRows.associateBy { it.standardCode }
+                StandardChecklistTracker.unreadHowToStandardCodes(
+                    problem = problem,
+                    track = currentTrack,
+                    standardProgressMap = progressMap
+                )
+            }
             if (unread.isNotEmpty()) {
                 return SubmissionOutcome(
                     isCorrect = false,
@@ -351,13 +374,24 @@ class MathProgressRepository @Inject constructor(
             }
         }
 
+        var misconception: String? = null
+        var suggestedPrerequisite: String? = null
+        val masteryMeta = problem.masteryMeta
+        if (masteryMeta != null && !isBonus) {
+            val masteryResult = masteryRepository.recordAnswer(masteryMeta, isCorrect, trimmedAnswer)
+            misconception = masteryResult.misconceptionExplanation
+            suggestedPrerequisite = masteryResult.suggestedPrerequisiteCode
+        }
+
         return SubmissionOutcome(
             isCorrect = isCorrect,
             promotedToTier = promotedTier,
             completedDailySet = submissionResult.completedDailySet,
             streakIncremented = submissionResult.streakIncremented,
             currentStreak = submissionResult.updatedStreak.currentStreak,
-            updatedStandardCodes = matchedStandards.map { it.code }
+            updatedStandardCodes = matchedStandards.map { it.code } + listOfNotNull(masteryMeta?.standardCode),
+            misconceptionExplanation = misconception,
+            suggestedPrerequisiteCode = suggestedPrerequisite
         )
     }
 
@@ -368,13 +402,21 @@ class MathProgressRepository @Inject constructor(
         maxLearnedTierLevel: Int = tier.level
     ) {
         val track = preferences.getSnapshot().highSchoolTrack
-        val regenerated = CurriculumRepository.generateDailyProblems(
-            tier = tier,
-            epochDay = epochDay,
-            consecutiveCorrect = consecutiveCorrect,
-            maxLearnedTierLevel = maxLearnedTierLevel,
-            highSchoolTrack = track
-        )
+        val regenerated = if (masteryRepository.shouldMixPilotDaily(tier)) {
+            masteryRepository.generatePilotDailyProblems(
+                tier = tier,
+                epochDay = epochDay,
+                slotCount = CurriculumRepository.DAILY_PROBLEM_COUNT
+            )
+        } else {
+            CurriculumRepository.generateDailyProblems(
+                tier = tier,
+                epochDay = epochDay,
+                consecutiveCorrect = consecutiveCorrect,
+                maxLearnedTierLevel = maxLearnedTierLevel,
+                highSchoolTrack = track
+            )
+        }
         mathProblemRepository.replaceIncompleteDailyProblems(epochDay, regenerated)
     }
 
@@ -685,6 +727,9 @@ class MathProgressRepository @Inject constructor(
             updatedAtMillis = nowMillis
         )
         standardLessonProgressDao.upsertStandardProgress(row)
+        if (masteryRepository.isPilotStandard(standardCode)) {
+            masteryRepository.markLessonOpened(standardCode)
+        }
     }
 
     private suspend fun maybeCompleteModuleIfStandardsMastered(

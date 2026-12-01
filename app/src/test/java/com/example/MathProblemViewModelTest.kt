@@ -60,18 +60,7 @@ class MathProblemViewModelTest {
             streakDao = db.streakDao(),
             dailySessionDao = db.dailySessionDao()
         )
-        progressRepository = MathProgressRepository(
-            mathProblemRepository = mathProblemRepository,
-            userProgressDao = db.userProgressDao(),
-            streakDao = db.streakDao(),
-            sessionDao = db.dailySessionDao(),
-            attemptDao = db.problemAttemptDao(),
-            tierDao = db.tierProgressDao(),
-            lessonProgressDao = db.lessonProgressDao(),
-            standardLessonProgressDao = db.standardLessonProgressDao(),
-            lessonRepository = LessonRepository(db.lessonDao()),
-            preferences = UserPreferencesRepository(context)
-        )
+        progressRepository = MathProgressRepository(db, UserPreferencesRepository(context))
     }
 
     @After
