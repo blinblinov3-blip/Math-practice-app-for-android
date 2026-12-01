@@ -59,6 +59,7 @@ import com.example.domain.model.MathTier
 import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.PilotStandardsSection
+import com.example.domain.mastery.MasterySequence
 import com.example.ui.components.PilotTierAdvanceCard
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalAxiomColors
@@ -496,6 +497,9 @@ fun CurriculumScreen(
                             }
 
                             val catalogForTier = uiState.allPilotStandards.filter { it.grade == if (tier.level == 1) 6 else if (tier.level == 2) 7 else -1 }
+                            val recommendedLater = remember(catalogForTier, uiState.masteryProgressByCode) {
+                                MasterySequence.recommendedLater(catalogForTier, uiState.masteryProgressByCode)
+                            }
                             if (catalogForTier.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 catalogForTier
@@ -508,7 +512,8 @@ fun CurriculumScreen(
                                         standards = standards,
                                         progressByCode = uiState.masteryProgressByCode,
                                         onOpenStandard = if (isTierLocked) { _ -> } else onOpenPilotStandard,
-                                        onOpenSubSkill = if (isTierLocked) { _ -> } else onOpenSubSkill
+                                        onOpenSubSkill = if (isTierLocked) { _ -> } else onOpenSubSkill,
+                                        recommendedLaterCodes = if (isTierLocked) emptySet() else recommendedLater
                                     )
                                 }
                                 if (isActive) {

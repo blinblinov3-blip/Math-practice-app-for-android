@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.domain.mastery.MasteryCurriculum
+import com.example.domain.mastery.MasterySequence
 import com.example.domain.mastery.MasteryStage
 import com.example.domain.mastery.MasteryStandard
 import com.example.domain.mastery.PilotTierAdvanceStatus
@@ -120,6 +121,7 @@ fun PilotStandardsSection(
     progressByCode: Map<String, StandardMasteryProgress>,
     onOpenStandard: (String) -> Unit,
     onOpenSubSkill: (String) -> Unit = {},
+    recommendedLaterCodes: Set<String> = emptySet(),
     modifier: Modifier = Modifier
 ) {
     if (standards.isEmpty()) return
@@ -152,15 +154,30 @@ fun PilotStandardsSection(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (standard.code in recommendedLaterCodes) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Recommended later",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(MaterialTheme.colorScheme.secondaryContainer)
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                .testTag("recommended_later_${standard.code}")
+                        )
+                    }
                 }
                 MasteryStageBadge(stage)
             }
             standard.subSkills.forEach { skill ->
                 val opened = progressByCode[standard.code]?.subSkillProgress?.get(skill.id)?.lessonOpened == true
+                val waitingOn = MasterySequence.buildsOn(skill, progressByCode)
+                val label = if (opened) "  ✓ ${skill.title}" else "  • ${skill.title}"
                 Text(
-                    text = if (opened) "  ✓ ${skill.title}" else "  • ${skill.title}",
+                    text = if (waitingOn.isEmpty()) label else "$label · builds on ${waitingOn.joinToString(", ")}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = if (waitingOn.isEmpty()) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(8.dp))

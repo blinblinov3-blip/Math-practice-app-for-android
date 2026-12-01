@@ -86,4 +86,44 @@ class SubSkillLessonScreenTest {
         composeTestRule.waitForIdle()
         assertEquals(true, opened)
     }
+
+    @Test
+    fun lockedSubSkillLessonShowsBuildsOnLinks() {
+        val standard = catalog.standardsByCode.getValue("6.RP.A.3")
+        val skill = standard.subSkills.first { it.id == "6.RP.A.3d.convert-units" }
+        var opened: String? = null
+        composeTestRule.setContent {
+            AxiomTheme {
+                SubSkillLessonScreen(
+                    standard = standard,
+                    subSkill = skill,
+                    onBack = {},
+                    onLessonOpened = {},
+                    allProgress = emptyMap(),
+                    onOpenStandard = { opened = it }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("builds_on_note").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("builds_on_link_6.NS.A.1").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("builds_on_link_6.NS.B.3").performClick()
+        composeTestRule.waitForIdle()
+        assertEquals("6.NS.B.3", opened)
+    }
+
+    @Test
+    fun openSubSkillLessonHasNoBuildsOnNoteAndNoOffTopicGraph() {
+        val standard = catalog.standardsByCode.getValue("6.SP.A.1")
+        val skill = standard.subSkills.first()
+        composeTestRule.setContent {
+            AxiomTheme {
+                SubSkillLessonScreen(standard = standard, subSkill = skill, onBack = {}, onLessonOpened = {})
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("lesson_explanation").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("builds_on_note").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("lesson_visual_canvas").assertDoesNotExist()
+    }
 }

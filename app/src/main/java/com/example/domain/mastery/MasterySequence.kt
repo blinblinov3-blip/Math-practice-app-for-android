@@ -78,6 +78,26 @@ object MasterySequence {
         return picked.ifEmpty { fresh.take(1) }.sortedBy { if (it.teachingOrder > 0) it.teachingOrder else Int.MAX_VALUE }
     }
 
+    /**
+     * Standards that come later in the sequence: not begun, not yet practiced, and not in the
+     * current active pool. The Lessons tab labels these "Recommended later" (they stay openable).
+     */
+    fun recommendedLater(
+        standards: List<MasteryStandard>,
+        progress: Map<String, StandardMasteryProgress>
+    ): Set<String> {
+        val active = activeStandards(standards, progress).map { it.code }.toSet()
+        return standards.filter {
+            it.code !in active &&
+                !hasBegunPractice(it.code, progress) &&
+                !stageOf(it.code, progress).isAtLeast(MasteryStage.PRACTICED)
+        }.map { it.code }.toSet()
+    }
+
+    /** Standards a locked sub-skill still waits on (empty when the sub-skill is open). */
+    fun buildsOn(skill: MasterySubSkill, progress: Map<String, StandardMasteryProgress>): List<String> =
+        skill.requiresStandards.filterNot { isReady(it, progress) }
+
     /** Problems found in the catalog's sequencing data (empty means it is consistent). */
     fun validate(curriculum: MasteryCurriculum): List<String> {
         val problems = mutableListOf<String>()

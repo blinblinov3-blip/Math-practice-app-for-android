@@ -345,7 +345,11 @@ private fun AxiomAppRoot(
                                     standard = standard,
                                     subSkill = skill,
                                     onBack = { navController.popBackStack() },
-                                    onLessonOpened = viewModel::markSubSkillLessonOpened
+                                    onLessonOpened = viewModel::markSubSkillLessonOpened,
+                                    allProgress = uiState.masteryProgressByCode,
+                                    onOpenStandard = { code ->
+                                        navController.navigate(LessonRoutes.standard(code))
+                                    }
                                 )
                             } else {
                                 NonPilotStandardLessonScreen(

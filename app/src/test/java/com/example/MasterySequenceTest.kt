@@ -284,4 +284,28 @@ class MasterySequenceTest {
             db.close()
         }
     }
+
+    @Test
+    fun laterStandardsAreRecommendedLaterAndLockedSkillsNameWhatTheyBuildOn() {
+        val grade6 = catalog.standardsForGrade(6)
+        val fresh = MasterySequence.recommendedLater(grade6, emptyMap())
+        val active = MasterySequence.activeStandards(grade6, emptyMap()).map { it.code }
+        assertTrue(active.none { it in fresh })
+        assertTrue("6.SP.B.5" in fresh)
+        assertEquals(grade6.size - active.size, fresh.size)
+
+        // Once a later standard has been practiced it is no longer "later".
+        val progress = progressOf(stage("6.SP.B.5", MasteryStage.PRACTICED))
+        assertFalse("6.SP.B.5" in MasterySequence.recommendedLater(grade6, progress))
+
+        val convert = catalog.standardsByCode.getValue("6.RP.A.3").subSkills.first { it.id == "6.RP.A.3d.convert-units" }
+        assertEquals(listOf("6.NS.B.3", "6.NS.A.1"), MasterySequence.buildsOn(convert, emptyMap()))
+        assertEquals(listOf("6.NS.A.1"), MasterySequence.buildsOn(convert, progressOf(stage("6.NS.B.3", MasteryStage.PRACTICED))))
+        assertTrue(
+            MasterySequence.buildsOn(
+                convert,
+                progressOf(stage("6.NS.B.3", MasteryStage.PRACTICED), stage("6.NS.A.1", MasteryStage.MASTERED))
+            ).isEmpty()
+        )
+    }
 }

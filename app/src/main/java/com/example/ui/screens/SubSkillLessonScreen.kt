@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.mastery.MasteryDifficulty
+import com.example.domain.mastery.MasterySequence
 import com.example.domain.mastery.MasteryStandard
 import com.example.domain.mastery.MasterySubSkill
 import com.example.domain.mastery.RpMasteryGenerators
@@ -221,10 +222,13 @@ fun SubSkillLessonScreen(
     subSkill: MasterySubSkill,
     onBack: () -> Unit,
     onLessonOpened: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    allProgress: Map<String, StandardMasteryProgress> = emptyMap(),
+    onOpenStandard: (String) -> Unit = {}
 ) {
     val lesson = subSkill.lesson
     LaunchedEffect(subSkill.id) { onLessonOpened(subSkill.id) }
+    val buildsOn = MasterySequence.buildsOn(subSkill, allProgress)
 
     LessonScaffold(
         title = subSkill.title,
@@ -239,6 +243,26 @@ fun SubSkillLessonScreen(
             modifier = Modifier.testTag("standard_code_label")
         )
         Spacer(modifier = Modifier.height(12.dp))
+
+        if (buildsOn.isNotEmpty()) {
+            EditorialCard(modifier = Modifier.testTag("builds_on_note")) {
+                SectionLabel("Builds on…")
+                Text(
+                    text = "You can read this lesson now. Practice for it opens once you have practiced these first:",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                buildsOn.forEach { code ->
+                    TextButton(
+                        onClick = { onOpenStandard(code) },
+                        modifier = Modifier.testTag("builds_on_link_$code")
+                    ) {
+                        Text("$code lesson →", style = MaterialTheme.typography.labelLarge)
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+        }
 
         EditorialCard(modifier = Modifier.testTag("lesson_explanation")) {
             SectionLabel("What's going on")
@@ -273,28 +297,31 @@ fun SubSkillLessonScreen(
             }
         }
 
-        val visualType = runCatching {
-            LessonVisualType.valueOf(lesson.visualTypeName ?: "LINEAR_SLOPE")
-        }.getOrDefault(LessonVisualType.LINEAR_SLOPE)
-        var param1 by remember(subSkill.id) { mutableFloatStateOf(1.5f) }
-        var param2 by remember(subSkill.id) { mutableFloatStateOf(0f) }
-        Spacer(modifier = Modifier.height(12.dp))
-        InteractiveGraphCanvas(
-            visualType = visualType,
-            param1 = param1,
-            param2 = param2,
-            modifier = Modifier.testTag("lesson_visual_canvas")
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        EditorialCard {
-            SectionLabel("Explore the graph")
-            Text(
-                text = "The slope is the unit rate. For a proportional relationship, the line should go through the origin, so the y-intercept stays at 0.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+        // Only lessons that declare a visual get the interactive graph (a slope graph is off-topic elsewhere).
+        if (lesson.visualTypeName != null) {
+            val visualType = runCatching {
+                LessonVisualType.valueOf(lesson.visualTypeName ?: "LINEAR_SLOPE")
+            }.getOrDefault(LessonVisualType.LINEAR_SLOPE)
+            var param1 by remember(subSkill.id) { mutableFloatStateOf(1.5f) }
+            var param2 by remember(subSkill.id) { mutableFloatStateOf(0f) }
+            Spacer(modifier = Modifier.height(12.dp))
+            InteractiveGraphCanvas(
+                visualType = visualType,
+                param1 = param1,
+                param2 = param2,
+                modifier = Modifier.testTag("lesson_visual_canvas")
             )
-            LessonSliderRow("Unit rate (slope)", param1, 0.2f, 3f) { param1 = it }
-            LessonSliderRow("Y-intercept (0 for a proportion)", param2, -2f, 2f) { param2 = it }
+            Spacer(modifier = Modifier.height(8.dp))
+            EditorialCard {
+                SectionLabel("Explore the graph")
+                Text(
+                    text = "The slope is the unit rate. For a proportional relationship, the line should go through the origin, so the y-intercept stays at 0.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                LessonSliderRow("Unit rate (slope)", param1, 0.2f, 3f) { param1 = it }
+                LessonSliderRow("Y-intercept (0 for a proportion)", param2, -2f, 2f) { param2 = it }
+            }
         }
 
         Spacer(modifier = Modifier.height(12.dp))
