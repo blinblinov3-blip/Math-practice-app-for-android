@@ -157,4 +157,46 @@ class MasteryMigrationTest {
         }
         sqliteDb.close()
     }
+
+    @Test
+    fun migration16To17AddsSubSkillLessonOpenedColumn() {
+        val sqliteDb = android.database.sqlite.SQLiteDatabase.create(null)
+        sqliteDb.execSQL(
+            """
+            CREATE TABLE `mastery_sub_skill_progress` (
+                `subSkillId` TEXT NOT NULL,
+                `standardCode` TEXT NOT NULL,
+                `attemptCount` INTEGER NOT NULL,
+                `correctCount` INTEGER NOT NULL,
+                `consecutiveCorrect` INTEGER NOT NULL,
+                `lastCorrectAtMillis` INTEGER,
+                `lastMissMisconception` TEXT,
+                `mixedCheckPassed` INTEGER NOT NULL,
+                `updatedAtMillis` INTEGER NOT NULL,
+                PRIMARY KEY(`subSkillId`)
+            )
+            """.trimIndent()
+        )
+        sqliteDb.execSQL(
+            "INSERT INTO mastery_sub_skill_progress VALUES ('6.RP.A.1.ratio-language', '6.RP.A.1', 2, 1, 0, NULL, NULL, 0, 10)"
+        )
+        sqliteDb.execSQL(
+            "ALTER TABLE `mastery_sub_skill_progress` ADD COLUMN `lessonOpenedAtMillis` INTEGER"
+        )
+        sqliteDb.rawQuery("PRAGMA table_info(mastery_sub_skill_progress)", null).use { cursor ->
+            val columns = buildList {
+                while (cursor.moveToNext()) add(cursor.getString(cursor.getColumnIndexOrThrow("name")))
+            }
+            assertTrue(columns.contains("lessonOpenedAtMillis"))
+        }
+        sqliteDb.rawQuery(
+            "SELECT lessonOpenedAtMillis, attemptCount FROM mastery_sub_skill_progress WHERE subSkillId = '6.RP.A.1.ratio-language'",
+            null
+        ).use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertTrue(cursor.isNull(0))
+            assertEquals(2, cursor.getInt(1))
+        }
+        sqliteDb.close()
+    }
 }

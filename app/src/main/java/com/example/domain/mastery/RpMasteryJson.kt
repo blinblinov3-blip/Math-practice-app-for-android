@@ -65,6 +65,12 @@ object RpMasteryJson {
 
     private fun parseSubSkill(standardCode: String, obj: JSONObject): MasterySubSkill {
         val lessonObj = obj.getJSONObject("lesson")
+        val chunks = stringList(lessonObj.optJSONArray("explanationChunks"))
+        val explanation = if (lessonObj.has("explanation") && lessonObj.opt("explanation") is String) {
+            lessonObj.getString("explanation")
+        } else {
+            chunks.joinToString(" ")
+        }
         return MasterySubSkill(
             id = obj.getString("id"),
             standardCode = standardCode,
@@ -73,11 +79,30 @@ object RpMasteryJson {
             sortOrder = obj.optInt("sortOrder", 0),
             officialWording = obj.optString("officialWording").takeIf { it.isNotBlank() },
             lesson = SubSkillLesson(
-                explanation = lessonObj.getString("explanation"),
-                workedExample = lessonObj.getString("workedExample"),
-                realWorldApplication = lessonObj.getString("realWorldApplication")
+                explanation = explanation,
+                explanationChunks = chunks,
+                whyItMatters = lessonObj.optString("whyItMatters"),
+                watchOut = stringList(lessonObj.optJSONArray("watchOut")),
+                recap = lessonObj.optString("recap"),
+                workedExample = parseWorkedExample(lessonObj),
+                realWorldApplication = lessonObj.optString("realWorldApplication"),
+                visualTypeName = lessonObj.optString("visualType").takeIf { it.isNotBlank() }
             )
         )
+    }
+
+    private fun parseWorkedExample(lessonObj: JSONObject): LessonWorkedExample {
+        val raw = lessonObj.opt("workedExample")
+        return if (raw is JSONObject) {
+            LessonWorkedExample(
+                problem = raw.optString("problem"),
+                steps = stringList(raw.optJSONArray("steps")),
+                conclusion = raw.optString("conclusion")
+            )
+        } else {
+            val text = raw as? String ?: ""
+            LessonWorkedExample(problem = text, steps = emptyList(), conclusion = "")
+        }
     }
 
     private fun stringList(array: JSONArray?): List<String> {

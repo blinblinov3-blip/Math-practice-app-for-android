@@ -129,12 +129,12 @@ fun TodayScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Axiom",
+                        text = "Math Mastery",
                         style = MaterialTheme.typography.displaySmall,
                         color = MaterialTheme.colorScheme.onBackground
                     )
                     Text(
-                        text = "Daily Mathematics Studio",
+                        text = "Your daily practice",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

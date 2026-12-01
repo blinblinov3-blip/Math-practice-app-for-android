@@ -61,7 +61,11 @@ class RpMasteryGeneratorTest {
             assertTrue(standard.subSkills.size in 2..5)
             standard.subSkills.forEach { skill ->
                 assertTrue(skill.lesson.explanation.isNotBlank())
-                assertTrue(skill.lesson.workedExample.isNotBlank())
+                assertTrue(skill.lesson.workedExample.problem.isNotBlank())
+                assertTrue(skill.lesson.whyItMatters.isNotBlank())
+                assertTrue(skill.lesson.watchOut.isNotEmpty())
+                assertTrue(skill.lesson.recap.isNotBlank())
+                assertTrue(skill.lesson.chunks.isNotEmpty())
                 assertTrue(skill.lesson.realWorldApplication.isNotBlank())
             }
         }
@@ -113,5 +117,19 @@ class RpMasteryGeneratorTest {
         assertTrue(guided.hint.isNotBlank())
         assertFalse(check.masteryMeta!!.hintsAllowed)
         assertEquals("", check.hint)
+    }
+
+    @Test
+    fun generatePracticeSetProducesThreeDifficultySets() {
+        val standard = catalog.standards.first()
+        val skill = standard.subSkills.first()
+        MasteryDifficulty.entries.forEach { difficulty ->
+            val set = RpMasteryGenerators.generatePracticeSet(
+                standard, skill, difficulty, Random(42L), size = 4, idPrefix = "set-test"
+            )
+            assertTrue("Expected 3-5 items for $difficulty, got ${set.size}", set.size in 3..5)
+            assertTrue(set.all { it.masteryMeta?.difficulty == difficulty })
+            assertTrue(set.all { it.masteryMeta?.subSkillId == skill.id })
+        }
     }
 }

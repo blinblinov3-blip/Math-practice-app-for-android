@@ -66,11 +66,28 @@ data class MasteryProblemMeta(
     }
 }
 
+data class LessonWorkedExample(
+    val problem: String,
+    val steps: List<String>,
+    val conclusion: String
+)
+
 data class SubSkillLesson(
     val explanation: String,
-    val workedExample: String,
-    val realWorldApplication: String
-)
+    val explanationChunks: List<String> = emptyList(),
+    val whyItMatters: String = "",
+    val watchOut: List<String> = emptyList(),
+    val recap: String = "",
+    val workedExample: LessonWorkedExample,
+    val realWorldApplication: String,
+    val visualTypeName: String? = "LINEAR_SLOPE"
+) {
+    val chunks: List<String>
+        get() = explanationChunks.ifEmpty { listOf(explanation).filter { it.isNotBlank() } }
+
+    val workedExampleText: String
+        get() = workedExample.problem
+}
 
 data class MasterySubSkill(
     val id: String,
@@ -139,8 +156,11 @@ data class SubSkillProgress(
     val lastCorrectAtMillis: Long? = null,
     val lastMissMisconception: String? = null,
     val mixedCheckPassed: Boolean = false,
+    val lessonOpenedAtMillis: Long? = null,
     val updatedAtMillis: Long = 0L
-)
+) {
+    val lessonOpened: Boolean get() = lessonOpenedAtMillis != null
+}
 
 data class StandardMasteryProgress(
     val standardCode: String,

@@ -104,7 +104,7 @@ class MasteryRepository(
                     sortOrder = skill.sortOrder,
                     officialWording = skill.officialWording,
                     explanation = skill.lesson.explanation,
-                    workedExample = skill.lesson.workedExample,
+                    workedExample = skill.lesson.workedExampleText,
                     realWorldApplication = skill.lesson.realWorldApplication
                 )
             }
@@ -150,6 +150,31 @@ class MasteryRepository(
         val next = MasteryEngine.applyLessonOpened(progressFor(standardCode), now)
         persist(next)
         return next
+    }
+
+    /**
+     * Marks a sub-skill lesson as opened/read. This is the only allowed mastery
+     * side effect of opening a dedicated lesson page: the sub-skill is flagged,
+     * the parent standard is flagged, and NOT_STARTED is promoted to LEARNED.
+     * Lesson practice must never call [recordAnswer].
+     */
+    suspend fun markSubSkillLessonOpened(subSkillId: String): StandardMasteryProgress? {
+        ensureSeeded()
+        val skill = curriculum.subSkillsById[subSkillId] ?: return null
+        val now = clock.nowMillis()
+        var progress = progressFor(skill.standardCode)
+        val existing = progress.subSkillProgress[subSkillId]
+            ?: SubSkillProgress(subSkillId = subSkillId, standardCode = skill.standardCode)
+        val updatedSkill = existing.copy(
+            lessonOpenedAtMillis = existing.lessonOpenedAtMillis ?: now,
+            updatedAtMillis = now
+        )
+        progress = progress.copy(
+            subSkillProgress = progress.subSkillProgress + (subSkillId to updatedSkill)
+        )
+        progress = MasteryEngine.applyLessonOpened(progress, now)
+        persist(progress)
+        return progress
     }
 
     suspend fun unreadHowToStandardCodes(problem: MathProblem): List<String> {

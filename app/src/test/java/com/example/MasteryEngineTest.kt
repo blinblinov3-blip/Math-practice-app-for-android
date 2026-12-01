@@ -17,21 +17,20 @@ class MasteryEngineTest {
     private fun fresh(code: String = "6.RP.A.1") = StandardMasteryProgress(standardCode = code)
 
     @Test
-    fun learnedRequiresLessonOpenedAndGuidedCorrect() {
+    fun learnedIsGrantedWhenLessonIsOpened() {
         val now = 1_000L
         val openedOnly = MasteryEngine.applyLessonOpened(fresh(), now)
         assertTrue(openedOnly.lessonOpened)
-        assertEquals(MasteryStage.NOT_STARTED, openedOnly.stage)
+        assertEquals(MasteryStage.LEARNED, openedOnly.stage)
+        assertEquals(now, openedOnly.learnedAtMillis)
 
         val guidedWithoutLesson = MasteryEngine.applyGuidedResult(fresh(), isCorrect = true, nowMillis = now)
         assertEquals(MasteryStage.NOT_STARTED, guidedWithoutLesson.stage)
 
-        val missedGuided = MasteryEngine.applyGuidedResult(openedOnly, isCorrect = false, nowMillis = now)
-        assertEquals(MasteryStage.NOT_STARTED, missedGuided.stage)
-
-        val learned = MasteryEngine.applyGuidedResult(openedOnly, isCorrect = true, nowMillis = now)
-        assertEquals(MasteryStage.LEARNED, learned.stage)
-        assertEquals(now, learned.learnedAtMillis)
+        val reopened = MasteryEngine.applyLessonOpened(openedOnly, now + 5)
+        assertEquals(MasteryStage.LEARNED, reopened.stage)
+        assertEquals(now, reopened.learnedAtMillis)
+        assertEquals(now, reopened.lessonOpenedAtMillis)
     }
 
     @Test

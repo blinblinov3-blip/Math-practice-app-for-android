@@ -58,7 +58,7 @@ object NotificationHelper {
         )
 
         val title = if (isTest) {
-            "Axiom Reminder Preview"
+            "Math Mastery Reminder Preview"
         } else {
             context.getString(R.string.notification_title)
         }

@@ -44,6 +44,53 @@ object RpMasteryGenerators {
         return builder(standard, subSkill, difficulty, kind, rng, id)
     }
 
+    /**
+     * Builds an ungraded lesson practice set of 3–5 problems at one difficulty.
+     * Callers must not persist these through [com.example.data.repository.MasteryRepository.recordAnswer].
+     */
+    fun generatePracticeSet(
+        standard: MasteryStandard,
+        subSkill: MasterySubSkill,
+        difficulty: MasteryDifficulty,
+        rng: Random,
+        size: Int = 4,
+        idPrefix: String = "lesson-practice"
+    ): List<MathProblem> {
+        val count = size.coerceIn(3, 5)
+        val seen = mutableSetOf<String>()
+        val out = mutableListOf<MathProblem>()
+        var index = 0
+        var attempts = 0
+        while (out.size < count && attempts < count * 16) {
+            attempts++
+            val problem = generate(
+                standard = standard,
+                subSkill = subSkill,
+                difficulty = difficulty,
+                kind = MasteryItemKind.PRACTICE,
+                rng = Random(rng.nextLong()),
+                id = "$idPrefix-${difficulty.name.lowercase()}-$index"
+            )
+            index++
+            if (seen.add(problem.prompt)) {
+                out += problem
+            }
+        }
+        while (out.size < 3) {
+            val problem = generate(
+                standard = standard,
+                subSkill = subSkill,
+                difficulty = difficulty,
+                kind = MasteryItemKind.PRACTICE,
+                rng = Random(rng.nextLong()),
+                id = "$idPrefix-${difficulty.name.lowercase()}-$index"
+            )
+            index++
+            out += problem
+        }
+        return out
+    }
+
     private fun ratioLanguage(
         standard: MasteryStandard,
         subSkill: MasterySubSkill,

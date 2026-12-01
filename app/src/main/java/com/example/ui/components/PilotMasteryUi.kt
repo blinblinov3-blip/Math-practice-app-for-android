@@ -119,6 +119,7 @@ fun PilotStandardsSection(
     standards: List<MasteryStandard>,
     progressByCode: Map<String, StandardMasteryProgress>,
     onOpenStandard: (String) -> Unit,
+    onOpenSubSkill: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (standards.isEmpty()) return
@@ -153,6 +154,20 @@ fun PilotStandardsSection(
                     )
                 }
                 MasteryStageBadge(stage)
+            }
+            standard.subSkills.forEach { skill ->
+                val opened = progressByCode[standard.code]?.subSkillProgress?.get(skill.id)?.lessonOpened == true
+                Text(
+                    text = if (opened) "  ✓ ${skill.title}" else "  • ${skill.title}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onOpenSubSkill(skill.id) }
+                        .padding(start = 20.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)
+                        .testTag("pilot_subskill_row_${skill.id}")
+                )
             }
         }
     }
@@ -250,7 +265,7 @@ fun PilotStandardLessonDialog(
                             Text(skill.lesson.explanation, style = MaterialTheme.typography.bodySmall)
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("Worked example", style = MaterialTheme.typography.labelSmall)
-                            Text(skill.lesson.workedExample, style = MaterialTheme.typography.bodySmall)
+                            Text(skill.lesson.workedExample.problem, style = MaterialTheme.typography.bodySmall)
                             Spacer(modifier = Modifier.height(8.dp))
                             Text("Real-world application", style = MaterialTheme.typography.labelSmall)
                             Text(skill.lesson.realWorldApplication, style = MaterialTheme.typography.bodySmall)

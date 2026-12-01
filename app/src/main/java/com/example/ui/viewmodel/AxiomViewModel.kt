@@ -510,6 +510,12 @@ class AxiomViewModel @Inject constructor(
         selectPilotStandard(code)
     }
 
+    fun markSubSkillLessonOpened(subSkillId: String) {
+        viewModelScope.launch {
+            repository.masteryRepository.markSubSkillLessonOpened(subSkillId)
+        }
+    }
+
     fun markStandardHowToOpened(standardCode: String) {
         val state = uiState.value
         viewModelScope.launch {

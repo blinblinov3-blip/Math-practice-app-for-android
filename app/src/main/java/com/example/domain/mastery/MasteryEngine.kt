@@ -6,11 +6,17 @@ object MasteryEngine {
         progress: StandardMasteryProgress,
         nowMillis: Long
     ): StandardMasteryProgress {
-        if (progress.lessonOpenedAtMillis != null) {
-            return progress.copy(updatedAtMillis = nowMillis)
+        val openedAt = progress.lessonOpenedAtMillis ?: nowMillis
+        if (progress.stage.isAtLeast(MasteryStage.LEARNED)) {
+            return progress.copy(
+                lessonOpenedAtMillis = openedAt,
+                updatedAtMillis = nowMillis
+            )
         }
         return progress.copy(
-            lessonOpenedAtMillis = nowMillis,
+            lessonOpenedAtMillis = openedAt,
+            stage = MasteryStage.LEARNED,
+            learnedAtMillis = progress.learnedAtMillis ?: nowMillis,
             updatedAtMillis = nowMillis
         )
     }

@@ -12,14 +12,12 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import com.example.data.local.ProblemAttemptEntity
 import com.example.data.local.StandardLessonProgressEntity
-import com.example.domain.curriculum.FoundationalLessonsCatalog
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.model.HighSchoolTrack
 import com.example.domain.model.MathTier
 import com.example.ui.screens.CurriculumScreen
 import com.example.ui.theme.AxiomTheme
 import com.example.ui.viewmodel.AxiomUiState
-import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,11 +69,6 @@ class StandardsCurriculumUiTest {
             )
         )
 
-        var openedFoundationId: String? = null
-        val foundations = FoundationalLessonsCatalog.modules.mapIndexed { idx, item ->
-            if (idx == 0) item.copy(isReviewed = true) else item
-        }
-
         composeTestRule.setContent {
             AxiomTheme {
                 CurriculumScreen(
@@ -84,42 +77,22 @@ class StandardsCurriculumUiTest {
                         currentTier = MathTier.GRADE_6_CCSSM,
                         highSchoolTrack = selectedTrack,
                         recentAttempts = attempts,
-                        standardProgressByModule = stdProgressMap,
-                        cachedFoundations = foundations
+                        standardProgressByModule = stdProgressMap
                     ),
                     onSelectTier = {},
                     onOpenTierLesson = {},
-                    onSelectHighSchoolTrack = { selectedTrack = it },
-                    onOpenFoundation = { openedFoundationId = it }
+                    onSelectHighSchoolTrack = { selectedTrack = it }
                 )
             }
         }
 
         composeTestRule.waitForIdle()
 
-        // Merged Lessons header and Foundational Principles & Theories appear at the top
         composeTestRule.onNodeWithTag("lessons_header")
             .assertIsDisplayed()
             .assertTextContains("Lessons")
-        composeTestRule.onNodeWithTag("foundations_section")
-            .performScrollTo()
+        composeTestRule.onNodeWithText("Pick a grade, then a skill. Each skill has its own lesson and practice.")
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("foundations_reviewed_summary")
-            .performScrollTo()
-            .assertTextContains("1/5 Reviewed")
-        foundations.forEach { foundation ->
-            composeTestRule.onNodeWithTag("foundation_card_${foundation.id}")
-                .performScrollTo()
-                .assertIsDisplayed()
-        }
-        composeTestRule.onNodeWithTag("foundation_status_${foundations[0].id}")
-            .performScrollTo()
-            .assertTextContains("Reviewed · Offline")
-        composeTestRule.onNodeWithTag("open_foundation_${foundations[0].id}")
-            .performScrollTo()
-            .performClick()
-        composeTestRule.waitForIdle()
-        assertEquals(foundations[0].id, openedFoundationId)
 
         // Tier 1 displays CCSSM 6.RP-SP badge and 0/5 Topics Covered while 6.RP is at partial 1/3 mastery
         composeTestRule.onNodeWithTag("standard_badge_tier_1")

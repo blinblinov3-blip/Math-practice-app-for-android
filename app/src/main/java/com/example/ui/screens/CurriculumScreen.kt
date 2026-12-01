@@ -73,12 +73,12 @@ fun CurriculumScreen(
     onSelectHighSchoolTrack: (HighSchoolTrack) -> Unit = {},
     onOpenFoundation: (String) -> Unit = {},
     onOpenPilotStandard: (String) -> Unit = {},
+    onOpenSubSkill: (String) -> Unit = {},
+    onOpenStandard: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
     val track = uiState.highSchoolTrack
-    val foundations = uiState.cachedFoundations.ifEmpty { FoundationalLessonsCatalog.modules }
-    val reviewedFoundationCount = foundations.count { it.isReviewed }
     var expandedChecklistTiers by remember { mutableStateOf(setOf(uiState.currentTier.level)) }
 
     Box(
@@ -99,7 +99,7 @@ fun CurriculumScreen(
                 modifier = Modifier.testTag("lessons_header")
             )
             Text(
-                text = "Essential Principles & Theories → Grade 6–University (NCTM · AMTE SPTM)",
+                text = "Pick a grade, then a skill. Each skill has its own lesson and practice.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -138,16 +138,8 @@ fun CurriculumScreen(
 
             Spacer(modifier = Modifier.height(18.dp))
 
-            FoundationsSection(
-                foundations = foundations,
-                reviewedCount = reviewedFoundationCount,
-                onOpenFoundation = onOpenFoundation
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
             Text(
-                text = "GRADE-LEVEL MODULES · CCSSM, IB, A-LEVEL & ABET",
+                text = "YOUR GRADE LEVELS",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -401,7 +393,10 @@ fun CurriculumScreen(
                                 ) {
                                     coverage.topics.forEach { item ->
                                         Row(
-                                            modifier = Modifier.fillMaxWidth(),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { onOpenStandard(item.topic.code) }
+                                                .testTag("standard_row_${item.topic.code}"),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Icon(
@@ -459,13 +454,16 @@ fun CurriculumScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 OutlinedButton(
-                                    onClick = { onOpenTierLesson(tier) },
+                                    onClick = {
+                                        expandedChecklistTiers = expandedChecklistTiers + tier.level
+                                        onOpenTierLesson(tier)
+                                    },
                                     modifier = Modifier
                                         .weight(1f)
                                         .height(48.dp)
                                         .testTag("lesson_tier_${tier.level}")
                                 ) {
-                                    Text("Open Lesson")
+                                    Text("View skills")
                                 }
                                 Button(
                                     onClick = { onSelectTier(tier) },
@@ -485,10 +483,11 @@ fun CurriculumScreen(
                             if (pilotForTier.isNotEmpty()) {
                                 Spacer(modifier = Modifier.height(12.dp))
                                 PilotStandardsSection(
-                                    title = "Ratios & Proportional Relationships · mastery pilot",
+                                    title = "Ratios & proportional relationships",
                                     standards = pilotForTier,
                                     progressByCode = uiState.masteryProgressByCode,
-                                    onOpenStandard = onOpenPilotStandard
+                                    onOpenStandard = onOpenPilotStandard,
+                                    onOpenSubSkill = onOpenSubSkill
                                 )
                                 if (isActive) {
                                     uiState.pilotTierAdvance?.let { status ->

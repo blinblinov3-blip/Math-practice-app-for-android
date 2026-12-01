@@ -121,6 +121,7 @@ data class MasterySubSkillProgressEntity(
     val lastCorrectAtMillis: Long? = null,
     val lastMissMisconception: String? = null,
     val mixedCheckPassed: Boolean = false,
+    val lessonOpenedAtMillis: Long? = null,
     val updatedAtMillis: Long = 0L
 ) {
     fun toDomain(): SubSkillProgress = SubSkillProgress(
@@ -132,6 +133,7 @@ data class MasterySubSkillProgressEntity(
         lastCorrectAtMillis = lastCorrectAtMillis,
         lastMissMisconception = lastMissMisconception,
         mixedCheckPassed = mixedCheckPassed,
+        lessonOpenedAtMillis = lessonOpenedAtMillis,
         updatedAtMillis = updatedAtMillis
     )
 
@@ -146,6 +148,7 @@ data class MasterySubSkillProgressEntity(
                 lastCorrectAtMillis = progress.lastCorrectAtMillis,
                 lastMissMisconception = progress.lastMissMisconception,
                 mixedCheckPassed = progress.mixedCheckPassed,
+                lessonOpenedAtMillis = progress.lessonOpenedAtMillis,
                 updatedAtMillis = progress.updatedAtMillis
             )
     }

@@ -2,14 +2,8 @@ package com.example
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -51,11 +45,13 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.screens.CurriculumScreen
-import com.example.ui.screens.FoundationalLessonScreen
-import com.example.ui.components.PilotStandardLessonDialog
-import com.example.ui.screens.InteractiveLessonScreen
+import com.example.ui.screens.LessonRoutes
+import com.example.ui.screens.NonPilotStandardLessonScreen
+import com.example.ui.screens.StandardLessonHubScreen
+import com.example.ui.screens.SubSkillLessonScreen
+import com.example.ui.screens.findNonPilotMiniLesson
+import com.example.ui.screens.findNonPilotTitle
 import com.example.ui.screens.PracticeScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.SettingsBottomSheet
@@ -130,6 +126,8 @@ private fun AxiomAppRoot(
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
+    val currentRoute = currentDestination?.route
+    val hideChrome = LessonRoutes.isDetailRoute(currentRoute)
     var showSettings by remember { mutableStateOf(false) }
 
     val destinations = remember {
@@ -148,12 +146,17 @@ private fun AxiomAppRoot(
             contentWindowInsets = WindowInsets.safeDrawing,
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                if (!useNavigationRail) {
+                if (!useNavigationRail && !hideChrome) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
                         destinations.forEach { dest ->
-                            val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                            val selected = if (dest.route == TopDestination.Lessons.route) {
+                                currentDestination?.hierarchy?.any { it.route == dest.route } == true ||
+                                    currentRoute?.startsWith("lessons/") == true
+                            } else {
+                                currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                            }
                             NavigationBarItem(
                                 selected = selected,
                                 onClick = {
@@ -184,12 +187,17 @@ private fun AxiomAppRoot(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (useNavigationRail) {
+                if (useNavigationRail && !hideChrome) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
                         destinations.forEach { dest ->
-                            val selected = currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                            val selected = if (dest.route == TopDestination.Lessons.route) {
+                                currentDestination?.hierarchy?.any { it.route == dest.route } == true ||
+                                    currentRoute?.startsWith("lessons/") == true
+                            } else {
+                                currentDestination?.hierarchy?.any { it.route == dest.route } == true
+                            }
                             NavigationRailItem(
                                 selected = selected,
                                 onClick = {
@@ -229,13 +237,16 @@ private fun AxiomAppRoot(
                                 onToggleHint = mathProblemViewModel::toggleHint,
                                 onSubmitAnswer = mathProblemViewModel::submitAnswer,
                                 onNextProblem = mathProblemViewModel::advanceToNextProblem,
-                                onOpenLesson = viewModel::openLesson,
+                                onOpenLesson = { navController.navigate(TopDestination.Lessons.route) },
                                 onStartBonus = mathProblemViewModel::startBonusProblem,
                                 onExitBonus = mathProblemViewModel::exitBonusMode,
                                 onDismissPromotion = mathProblemViewModel::dismissPromotionBanner,
                                 onOpenSettings = { showSettings = true },
                                 onReadLessonFirst = { codes ->
-                                    viewModel.openLessonForStandards(codes)
+                                    val code = codes.firstOrNull()
+                                    if (code != null) {
+                                        navController.navigate(LessonRoutes.standard(code))
+                                    }
                                 },
                                 onOpenPracticeMode = {
                                     viewModel.selectPracticeTier(uiState.currentTier)
@@ -272,9 +283,9 @@ private fun AxiomAppRoot(
                                         restoreState = true
                                     }
                                 },
-                                onOpenLesson = viewModel::openLesson,
+                                onOpenLesson = { navController.navigate(TopDestination.Lessons.route) },
                                 onDismissPromotion = viewModel::dismissPromotionBanner,
-                                onOpenPilotStandard = viewModel::openPilotLesson,
+                                onOpenPilotStandard = { code -> navController.navigate(LessonRoutes.standard(code)) },
                                 onSelectPilotStandard = viewModel::selectPilotStandard,
                                 onPilotDraftChange = viewModel::updatePilotPracticeDraft,
                                 onSelectPilotChoice = viewModel::selectPilotPracticeChoice,
@@ -286,7 +297,7 @@ private fun AxiomAppRoot(
                             CurriculumScreen(
                                 uiState = uiState,
                                 onSelectTier = { tier ->
-                                    viewModel.selectActiveTier(tier, openLessonAfter = true)
+                                    viewModel.selectActiveTier(tier, openLessonAfter = false)
                                     mathProblemViewModel.clearTransientAttemptState()
                                     navController.navigate(TopDestination.Today.route) {
                                         popUpTo(navController.graph.findStartDestination().id) {
@@ -296,13 +307,63 @@ private fun AxiomAppRoot(
                                         restoreState = true
                                     }
                                 },
-                                onOpenTierLesson = { tier ->
-                                    viewModel.openLesson(tier)
+                                onOpenTierLesson = { },
+                                onOpenPilotStandard = { code ->
+                                    navController.navigate(LessonRoutes.standard(code))
                                 },
-                                onOpenPilotStandard = viewModel::openPilotLesson,
-                                onSelectHighSchoolTrack = viewModel::setHighSchoolTrack,
-                                onOpenFoundation = viewModel::openFoundation
+                                onOpenSubSkill = { id ->
+                                    navController.navigate(LessonRoutes.subSkill(id))
+                                },
+                                onOpenStandard = { code ->
+                                    navController.navigate(LessonRoutes.standard(code))
+                                },
+                                onSelectHighSchoolTrack = viewModel::setHighSchoolTrack
                             )
+                        }
+                        composable(LessonRoutes.STANDARD) { entry ->
+                            val code = LessonRoutes.decodeArg(entry.arguments?.getString("standardCode"))
+                            val pilot = uiState.allPilotStandards.firstOrNull { it.code == code }
+                            if (pilot != null) {
+                                StandardLessonHubScreen(
+                                    standard = pilot,
+                                    progress = uiState.masteryProgressByCode[pilot.code],
+                                    onBack = { navController.popBackStack() },
+                                    onOpenSubSkill = { id ->
+                                        navController.navigate(LessonRoutes.subSkill(id))
+                                    }
+                                )
+                            } else {
+                                NonPilotStandardLessonScreen(
+                                    standardCode = code,
+                                    miniLesson = findNonPilotMiniLesson(code, uiState.highSchoolTrack),
+                                    titleFallback = findNonPilotTitle(code, uiState.highSchoolTrack),
+                                    onBack = { navController.popBackStack() },
+                                    onOpened = viewModel::markStandardHowToOpened
+                                )
+                            }
+                        }
+                        composable(LessonRoutes.SUBSKILL) { entry ->
+                            val id = LessonRoutes.decodeArg(entry.arguments?.getString("subSkillId"))
+                            val skill = uiState.allPilotStandards.flatMap { it.subSkills }.firstOrNull { it.id == id }
+                            val standard = skill?.let { s ->
+                                uiState.allPilotStandards.firstOrNull { it.code == s.standardCode }
+                            }
+                            if (skill != null && standard != null) {
+                                SubSkillLessonScreen(
+                                    standard = standard,
+                                    subSkill = skill,
+                                    onBack = { navController.popBackStack() },
+                                    onLessonOpened = viewModel::markSubSkillLessonOpened
+                                )
+                            } else {
+                                NonPilotStandardLessonScreen(
+                                    standardCode = id,
+                                    miniLesson = findNonPilotMiniLesson(id, uiState.highSchoolTrack),
+                                    titleFallback = findNonPilotTitle(id, uiState.highSchoolTrack),
+                                    onBack = { navController.popBackStack() },
+                                    onOpened = viewModel::markStandardHowToOpened
+                                )
+                            }
                         }
                         composable(TopDestination.Progress.route) {
                             ProgressScreen(
@@ -321,95 +382,6 @@ private fun AxiomAppRoot(
                         }
                     }
                 }
-            }
-        }
-
-        // Fullscreen Interactive Lesson overlay
-        AnimatedVisibility(
-            visible = uiState.showLessonModal,
-            enter = fadeIn() + slideInVertically { it / 8 },
-            exit = fadeOut() + slideOutVertically { it / 8 }
-        ) {
-            BackHandler(enabled = uiState.showLessonModal) {
-                viewModel.closeLesson(markCompleted = false)
-            }
-            val activeStandardProgress = uiState.standardProgressByModule[uiState.activeLesson.id].orEmpty()
-            val completedStandardCodes = remember(activeStandardProgress) {
-                activeStandardProgress.filterValues { it.isCompleted }.keys
-            }
-            val lessonCoverage = remember(
-                uiState.activeLesson.tier,
-                uiState.highSchoolTrack,
-                uiState.recentAttempts,
-                uiState.tierProgressMap,
-                activeStandardProgress
-            ) {
-                StandardChecklistTracker.computeTierCoverage(
-                    tier = uiState.activeLesson.tier,
-                    track = uiState.highSchoolTrack,
-                    attempts = uiState.recentAttempts,
-                    tierProgress = uiState.tierProgressMap[uiState.activeLesson.tier.level],
-                    completedStandardCodes = completedStandardCodes,
-                    standardProgressMap = activeStandardProgress,
-                    requireThreeStepMastery = true
-                )
-            }
-            if (uiState.showPilotLesson) {
-                val pilotStandard = uiState.allPilotStandards.firstOrNull {
-                    it.code == uiState.activePilotStandardCode
-                }
-                if (pilotStandard != null) {
-                    PilotStandardLessonDialog(
-                        standard = pilotStandard,
-                        progress = uiState.masteryProgressByCode[pilotStandard.code],
-                        sourceAttribution = uiState.masterySourceAttribution,
-                        onDismiss = viewModel::closePilotLesson,
-                        onOpened = viewModel::openPilotLesson,
-                        onTryGuided = {
-                            viewModel.startPilotGuided(pilotStandard.code)
-                        }
-                    )
-                }
-            }
-            InteractiveLessonScreen(
-                lesson = uiState.activeLesson,
-                isPreProblemBriefing = uiState.lessonNeedsAttention,
-                onCompleteLesson = { viewModel.closeLesson(markCompleted = true) },
-                onDismiss = { viewModel.closeLesson(markCompleted = false) },
-                highSchoolTrack = uiState.highSchoolTrack,
-                coverage = lessonCoverage,
-                savedProgress = uiState.lessonProgressMap[uiState.activeLesson.id],
-                standardProgress = activeStandardProgress,
-                initiallyExpandedStandardCodes = uiState.lessonFocusStandardCodes,
-                onStandardHowToOpened = viewModel::markStandardHowToOpened,
-                onSaveProgress = { p1, p2, checkIdx, passed ->
-                    viewModel.saveLessonInteraction(
-                        lesson = uiState.activeLesson,
-                        param1 = p1,
-                        param2 = p2,
-                        selectedCheckIndex = checkIdx,
-                        checkpointPassed = passed
-                    )
-                }
-            )
-        }
-
-        // Fullscreen Foundational Theory Lesson overlay
-        AnimatedVisibility(
-            visible = uiState.showFoundationModal && uiState.activeFoundation != null,
-            enter = fadeIn() + slideInVertically { it / 8 },
-            exit = fadeOut() + slideOutVertically { it / 8 }
-        ) {
-            val foundation = uiState.activeFoundation
-            if (foundation != null) {
-                BackHandler(enabled = uiState.showFoundationModal) {
-                    viewModel.closeFoundation(markReviewed = false)
-                }
-                FoundationalLessonScreen(
-                    foundation = foundation,
-                    onCompleteReview = { viewModel.closeFoundation(markReviewed = true) },
-                    onDismiss = { viewModel.closeFoundation(markReviewed = false) }
-                )
             }
         }
 
