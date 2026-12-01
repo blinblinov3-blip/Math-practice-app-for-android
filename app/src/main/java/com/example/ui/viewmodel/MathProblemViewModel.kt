@@ -313,15 +313,6 @@ class MathProblemViewModel @Inject constructor(
                     isBonus = false
                 )
             }.onSuccess { outcome ->
-                if (outcome.unreadHowToStandardCodes.isNotEmpty()) {
-                    attemptState.update {
-                        it.copy(
-                            isSubmitting = false,
-                            errorMessage = "Read the how-to lesson first"
-                        )
-                    }
-                    return@onSuccess
-                }
                 attemptState.update {
                     it.copy(
                         isSubmitting = false,

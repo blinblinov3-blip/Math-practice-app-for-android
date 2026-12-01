@@ -1050,12 +1050,11 @@ class AppDatabaseTest {
     }
 
     @Test
-    fun dailySubmissionRequiresHowToLessonBeforeAnswering() = runTest {
+    fun dailySubmissionDoesNotRequireHowToLesson() = runTest {
         val day = 20600L
         repository.ensureInitialized(day)
 
         val track = HighSchoolTrack.CCSSM_TRADITIONAL
-        val lesson = LessonCatalog.lessonForTier(MathTier.GRADE_6_CCSSM, track)
         val problem = CurriculumRepository.generateProblemVariant(
             tier = MathTier.GRADE_6_CCSSM,
             variantIndex = 0,
@@ -1064,28 +1063,6 @@ class AppDatabaseTest {
         )
         val required = StandardChecklistTracker.matchingStandardsForProblem(problem, track)
         assertTrue(required.isNotEmpty())
-
-        val blocked = repository.submitProblemAnswer(
-            epochDay = day,
-            problemIndex = 0,
-            problem = problem,
-            userAnswer = problem.correctAnswer,
-            isBonus = false
-        )
-        assertEquals(required.map { it.code }, blocked.unreadHowToStandardCodes)
-        assertFalse(blocked.isCorrect)
-        assertTrue(db.problemAttemptDao().observeDailyAttemptsForDay(day).first().isEmpty())
-
-        required.forEach { topic ->
-            repository.markStandardHowToOpened(
-                lesson = lesson,
-                track = track,
-                standardCode = topic.code,
-                nowMillis = 1L
-            )
-            val row = db.standardLessonProgressDao().getStandardProgress(lesson.id, topic.code)!!
-            assertEquals(1L, row.howToOpenedAtMillis)
-        }
 
         val allowed = repository.submitProblemAnswer(
             epochDay = day,

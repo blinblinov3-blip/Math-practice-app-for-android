@@ -242,12 +242,15 @@ private fun AxiomAppRoot(
                                 onExitBonus = mathProblemViewModel::exitBonusMode,
                                 onDismissPromotion = mathProblemViewModel::dismissPromotionBanner,
                                 onOpenSettings = { showSettings = true },
-                                onReadLessonFirst = { codes ->
-                                    val code = codes.firstOrNull()
-                                    if (code != null) {
-                                        navController.navigate(LessonRoutes.standard(code))
+                                onOpenLessonLink = { link ->
+                                    val route = if (!link.subSkillId.isNullOrBlank()) {
+                                        LessonRoutes.subSkill(link.subSkillId!!)
+                                    } else {
+                                        LessonRoutes.standard(link.standardCode)
                                     }
+                                    navController.navigate(route)
                                 },
+                                onToggleDailyBrief = viewModel::setDailyBriefExpanded,
                                 onOpenPracticeMode = {
                                     viewModel.selectPracticeTier(uiState.currentTier)
                                     navController.navigate(TopDestination.Practice.route) {

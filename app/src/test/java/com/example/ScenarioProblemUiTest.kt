@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import org.junit.Assert.assertEquals
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -147,33 +148,114 @@ class ScenarioProblemUiTest {
     }
 
     @Test
-    fun dailyProblemShowsReadLessonFirstGateUntilHowToIsOpened() {
+    fun dailyProblemIsAnswerableAndShowsLearnLinksAndBrief() {
         val tier = MathTier.GRADE_6_CCSSM
+        val track = HighSchoolTrack.CCSSM_TRADITIONAL
         val problem = CurriculumRepository.generateProblemVariant(
             tier = tier,
             variantIndex = 0,
             seed = 20481L,
-            highSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
+            highSchoolTrack = track
         )
-        val required = StandardChecklistTracker.matchingStandardsForProblem(
-            problem,
-            HighSchoolTrack.CCSSM_TRADITIONAL
-        )
-        assertTrue(required.isNotEmpty())
+        val catalog = com.example.domain.mastery.RpMasteryJson.loadFromClasspath()
         val slots = listOf(DailyProblemState(index = 0, problem = problem))
         val lesson = LessonCatalog.lessonForTier(tier)
+        var openedKey: String? = null
 
         composeTestRule.setContent {
             AxiomTheme {
                 TodayScreen(
                     uiState = AxiomUiState(
                         isLoading = false,
+                        todayEpochDay = 20481L,
                         currentTier = tier,
+                        highSchoolTrack = track,
                         activeLesson = lesson,
-                        lessonNeedsAttention = false
+                        lessonNeedsAttention = false,
+                        allPilotStandards = catalog.standards
                     ),
                     problemUiState = MathProblemUiState(
                         isLoading = false,
+                        todayEpochDay = 20481L,
+                        currentTier = tier,
+                        highSchoolTrack = track,
+                        dailyProblems = slots,
+                        selectedProblemIndex = 0
+                    ),
+                    onSelectProblem = {},
+                    onDraftChange = {},
+                    onSelectChoice = {},
+                    onToggleHint = {},
+                    onSubmitAnswer = {},
+                    onNextProblem = {},
+                    onOpenLesson = {},
+                    onStartBonus = {},
+                    onExitBonus = {},
+                    onDismissPromotion = {},
+                    onOpenSettings = {},
+                    onOpenLessonLink = { openedKey = it.navigationKey }
+                )
+            }
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("daily_lesson_gate").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("read_lesson_first_button").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("numeric_answer_input").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("daily_brief_card").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("learn_lesson_chips").performScrollTo().assertIsDisplayed()
+        val expected = com.example.domain.curriculum.DailyLessonSupport.linksForProblem(
+            problem, catalog, track
+        )
+        assertTrue(expected.isNotEmpty())
+        expected.forEach { link ->
+            composeTestRule.onNodeWithTag("learn_link_${link.navigationKey}")
+                .performScrollTo()
+                .assertIsDisplayed()
+            composeTestRule.onNodeWithTag("recommended_review_${link.navigationKey}")
+                .assertIsDisplayed()
+        }
+        composeTestRule.onNodeWithTag("learn_link_${expected.first().navigationKey}")
+            .performScrollTo()
+            .performClick()
+        composeTestRule.waitForIdle()
+        assertEquals(expected.first().navigationKey, openedKey)
+    }
+
+    @Test
+    fun dailyProblemStaysAnswerableAfterLessonIsOpened() {
+        val tier = MathTier.GRADE_6_CCSSM
+        val track = HighSchoolTrack.CCSSM_TRADITIONAL
+        val catalog = com.example.domain.mastery.RpMasteryJson.loadFromClasspath()
+        val problem = CurriculumRepository.generateProblemVariant(
+            tier = tier,
+            variantIndex = 0,
+            seed = 20481L,
+            highSchoolTrack = track
+        )
+        val links = com.example.domain.curriculum.DailyLessonSupport.linksForProblem(problem, catalog, track)
+        val openedProgress = links.associate { link ->
+            link.standardCode to com.example.domain.mastery.StandardMasteryProgress(
+                standardCode = link.standardCode,
+                stage = com.example.domain.mastery.MasteryStage.LEARNED,
+                lessonOpenedAtMillis = 1L,
+                learnedAtMillis = 1L
+            )
+        }
+        val slots = listOf(DailyProblemState(index = 0, problem = problem))
+        composeTestRule.setContent {
+            AxiomTheme {
+                TodayScreen(
+                    uiState = AxiomUiState(
+                        isLoading = false,
+                        todayEpochDay = 20481L,
+                        currentTier = tier,
+                        highSchoolTrack = track,
+                        masteryProgressByCode = openedProgress,
+                        allPilotStandards = catalog.standards
+                    ),
+                    problemUiState = MathProblemUiState(
+                        isLoading = false,
+                        todayEpochDay = 20481L,
                         currentTier = tier,
                         dailyProblems = slots,
                         selectedProblemIndex = 0
@@ -193,8 +275,10 @@ class ScenarioProblemUiTest {
             }
         }
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("daily_lesson_gate").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("read_lesson_first_button").performScrollTo().assertIsDisplayed()
-        composeTestRule.onNodeWithTag("numeric_answer_input").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("numeric_answer_input").performScrollTo().assertIsDisplayed()
+        composeTestRule.onNodeWithTag("daily_lesson_gate").assertDoesNotExist()
+        links.forEach { link ->
+            composeTestRule.onNodeWithTag("recommended_review_${link.navigationKey}").assertDoesNotExist()
+        }
     }
 }

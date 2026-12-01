@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,6 +30,8 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WorkspacePremium
@@ -50,9 +54,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.domain.curriculum.DailyBrief
+import com.example.domain.curriculum.DailyLessonSupport
 import com.example.domain.curriculum.LessonCatalog
+import com.example.domain.curriculum.RequiredLessonLink
 import com.example.domain.model.MathTier
-import com.example.domain.model.StandardChecklistTracker
 import com.example.ui.components.AdaptiveMasteryBar
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.ProblemAnswerSection
@@ -65,6 +71,7 @@ import com.example.ui.theme.LocalAxiomColors
 import com.example.ui.viewmodel.AxiomUiState
 import com.example.ui.viewmodel.MathProblemUiState
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TodayScreen(
     uiState: AxiomUiState,
@@ -81,7 +88,8 @@ fun TodayScreen(
     onDismissPromotion: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenPracticeMode: () -> Unit = {},
-    onReadLessonFirst: (List<String>) -> Unit = {},
+    onOpenLessonLink: (RequiredLessonLink) -> Unit = {},
+    onToggleDailyBrief: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val axiomColors = LocalAxiomColors.current
@@ -90,26 +98,39 @@ fun TodayScreen(
     val isSubmitted = problemUiState.isCurrentSubmitted
     val isCorrect = problemUiState.isCurrentCorrect
     val submittedAnswer = problemUiState.currentSubmittedAnswer
-    val unreadHowToCodes = remember(
-        bonusProblem,
-        activeProblem,
-        isSubmitted,
+    val curriculum = remember(uiState.allPilotStandards) {
+        DailyLessonSupport.curriculumFrom(uiState.allPilotStandards)
+    }
+    val howToOpenedCodes = remember(uiState.standardProgressByModule) {
+        uiState.standardProgressByModule.values.flatMap { rows ->
+            rows.values.mapNotNull { row ->
+                row.standardCode.takeIf { row.howToOpenedAtMillis != null }
+            }
+        }.toSet()
+    }
+    val dailyBrief = remember(
+        problemUiState.todayEpochDay,
+        problemUiState.dailyProblems,
         uiState.highSchoolTrack,
-        uiState.standardProgressByModule
+        uiState.allPilotStandards
+    ) {
+        DailyLessonSupport.buildDailyBrief(
+            epochDay = problemUiState.todayEpochDay,
+            problems = problemUiState.dailyProblems.map { it.problem },
+            curriculum = curriculum,
+            track = uiState.highSchoolTrack
+        )
+    }
+    val briefExpanded = uiState.dailyBriefCollapsedEpochDay != problemUiState.todayEpochDay
+    val activeLessonLinks = remember(
+        activeProblem,
+        uiState.highSchoolTrack,
+        uiState.allPilotStandards
     ) {
         val problem = if (bonusProblem != null) null else activeProblem
-        if (problem == null || isSubmitted) {
-            emptyList()
-        } else {
-            val lessonId = LessonCatalog.lessonForTier(problem.tier, uiState.highSchoolTrack).id
-            StandardChecklistTracker.unreadHowToStandardCodes(
-                problem = problem,
-                track = uiState.highSchoolTrack,
-                standardProgressMap = uiState.standardProgressByModule[lessonId].orEmpty()
-            )
-        }
+        if (problem == null) emptyList()
+        else DailyLessonSupport.linksForProblem(problem, curriculum, uiState.highSchoolTrack)
     }
-    val isLessonGated = unreadHowToCodes.isNotEmpty()
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -280,6 +301,18 @@ fun TodayScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            if (bonusProblem == null && dailyBrief.sections.isNotEmpty()) {
+                DailyBriefCard(
+                    brief = dailyBrief,
+                    expanded = briefExpanded,
+                    masteryProgress = uiState.masteryProgressByCode,
+                    howToOpenedCodes = howToOpenedCodes,
+                    onToggle = { onToggleDailyBrief(!briefExpanded) },
+                    onOpenLessonLink = onOpenLessonLink
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
             // Daily Problem Stepper Row (1..4 Core, 5..6 Scenario) or Bonus Header
             if (bonusProblem == null) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -419,6 +452,16 @@ fun TodayScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
 
+                    if (activeLessonLinks.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        LearnLessonChips(
+                            links = activeLessonLinks,
+                            masteryProgress = uiState.masteryProgressByCode,
+                            howToOpenedCodes = howToOpenedCodes,
+                            onOpenLessonLink = onOpenLessonLink
+                        )
+                    }
+
                     if (!activeProblem.isScenarioExtraction) {
                         Spacer(modifier = Modifier.height(14.dp))
 
@@ -510,53 +553,16 @@ fun TodayScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                     }
 
-                    if (isLessonGated) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
-                                .border(
-                                    1.dp,
-                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
-                                    RoundedCornerShape(12.dp)
-                                )
-                                .padding(14.dp)
-                                .testTag("daily_lesson_gate"),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = "Read the how-to lesson for ${unreadHowToCodes.joinToString(", ")} before answering this problem.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Button(
-                                onClick = { onReadLessonFirst(unreadHowToCodes) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("read_lesson_first_button")
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.MenuBook,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text("Read lesson first")
-                            }
-                        }
-                    } else {
-                        ProblemAnswerSection(
-                            problem = activeProblem,
-                            draftInput = problemUiState.draftInput,
-                            onDraftChange = onDraftChange,
-                            selectedChoice = problemUiState.selectedChoice,
-                            onSelectChoice = onSelectChoice,
-                            isSubmitted = isSubmitted,
-                            submittedAnswer = submittedAnswer,
-                            onSubmit = onSubmitAnswer
-                        )
-                    }
+                    ProblemAnswerSection(
+                        problem = activeProblem,
+                        draftInput = problemUiState.draftInput,
+                        onDraftChange = onDraftChange,
+                        selectedChoice = problemUiState.selectedChoice,
+                        onSelectChoice = onSelectChoice,
+                        isSubmitted = isSubmitted,
+                        submittedAnswer = submittedAnswer,
+                        onSubmit = onSubmitAnswer
+                    )
 
                     // Solution Steps & Next Action after submission
                     AnimatedVisibility(visible = isSubmitted) {
@@ -760,6 +766,151 @@ fun TodayScreen(
             }
 
             Spacer(modifier = Modifier.height(24.dp))
+        }
+    }
+}
+
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LearnLessonChips(
+    links: List<RequiredLessonLink>,
+    masteryProgress: Map<String, com.example.domain.mastery.StandardMasteryProgress>,
+    howToOpenedCodes: Set<String>,
+    onOpenLessonLink: (RequiredLessonLink) -> Unit
+) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.testTag("learn_lesson_chips")
+    ) {
+        links.forEach { link ->
+            val read = DailyLessonSupport.isLessonRead(link, masteryProgress, howToOpenedCodes)
+            Column {
+                androidx.compose.material3.AssistChip(
+                    onClick = { onOpenLessonLink(link) },
+                    label = { Text(link.chipLabel) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    modifier = Modifier.testTag("learn_link_${link.navigationKey}")
+                )
+                if (!read) {
+                    Text(
+                        text = "Recommended: review",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(start = 4.dp, top = 2.dp)
+                            .testTag("recommended_review_${link.navigationKey}")
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DailyBriefCard(
+    brief: DailyBrief,
+    expanded: Boolean,
+    masteryProgress: Map<String, com.example.domain.mastery.StandardMasteryProgress>,
+    howToOpenedCodes: Set<String>,
+    onToggle: () -> Unit,
+    onOpenLessonLink: (RequiredLessonLink) -> Unit
+) {
+    val axiomColors = LocalAxiomColors.current
+    EditorialCard(modifier = Modifier.testTag("daily_brief_card")) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .testTag("daily_brief_toggle"),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Daily Brief",
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Text(
+                    text = "A quick recap of today's skills. Recommended, not required.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                contentDescription = if (expanded) "Collapse daily brief" else "Expand daily brief"
+            )
+        }
+        AnimatedVisibility(visible = expanded) {
+            Column(modifier = Modifier.padding(top = 12.dp)) {
+                brief.sections.forEach { section ->
+                    val key = section.link.navigationKey
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 12.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, axiomColors.hairline, RoundedCornerShape(12.dp))
+                            .padding(12.dp)
+                            .testTag("daily_brief_section_${key}")
+                    ) {
+                        Text(
+                            text = "${section.link.title} (${section.link.codeLabel})",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(section.refresher, style = MaterialTheme.typography.bodyMedium)
+                        if (section.keyRule.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = section.keyRule,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontFamily = JetBrainsMonoFontFamily
+                                )
+                            )
+                        }
+                        if (section.workedExample.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Example: ${section.workedExample}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        if (section.watchOut.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(section.watchOut, style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(
+                            onClick = { onOpenLessonLink(section.link) },
+                            modifier = Modifier.testTag("daily_brief_full_lesson_${key}")
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.MenuBook,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Full lesson")
+                        }
+                        if (!DailyLessonSupport.isLessonRead(section.link, masteryProgress, howToOpenedCodes)) {
+                            Text(
+                                text = "Recommended: review",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

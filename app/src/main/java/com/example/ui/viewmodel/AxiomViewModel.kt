@@ -127,7 +127,8 @@ data class AxiomUiState(
     val pilotPracticeChoice: String? = null,
     val pilotPracticeSubmitted: Boolean = false,
     val pilotPracticeCorrect: Boolean = false,
-    val pilotPracticeExplanation: String? = null
+    val pilotPracticeExplanation: String? = null,
+    val dailyBriefCollapsedEpochDay: Long = -1L
 )
 
 
@@ -369,7 +370,8 @@ class AxiomViewModel @Inject constructor(
             pilotPracticeChoice = local.pilotPracticeChoice,
             pilotPracticeSubmitted = local.pilotPracticeSubmitted,
             pilotPracticeCorrect = local.pilotPracticeCorrect,
-            pilotPracticeExplanation = local.pilotPracticeExplanation
+            pilotPracticeExplanation = local.pilotPracticeExplanation,
+            dailyBriefCollapsedEpochDay = prefs.dailyBriefCollapsedEpochDay
         )
     }.stateIn(
         scope = viewModelScope,
@@ -508,6 +510,13 @@ class AxiomViewModel @Inject constructor(
     fun advancePilotPractice() {
         val code = ephemeral.value.activePilotStandardCode ?: return
         selectPilotStandard(code)
+    }
+
+    fun setDailyBriefExpanded(expanded: Boolean) {
+        viewModelScope.launch {
+            val day = todayEpochDay
+            repository.setDailyBriefCollapsedEpochDay(if (expanded) -1L else day)
+        }
     }
 
     fun markSubSkillLessonOpened(subSkillId: String) {
@@ -653,9 +662,6 @@ class AxiomViewModel @Inject constructor(
                 userAnswer = rawAnswer,
                 isBonus = false
             )
-            if (outcome.unreadHowToStandardCodes.isNotEmpty()) {
-                return@launch
-            }
             ephemeral.update {
                 it.copy(
                     promotedBannerTier = outcome.promotedToTier ?: it.promotedBannerTier,

@@ -31,7 +31,8 @@ data class UserPreferencesState(
     val bestStreak: Int = 0,
     val lastCompletedEpochDay: Long = -1L,
     val lastLessonKey: String = "",
-    val highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
+    val highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL,
+    val dailyBriefCollapsedEpochDay: Long = -1L
 )
 
 @Singleton
@@ -51,6 +52,7 @@ class UserPreferencesRepository @Inject constructor(
         val LAST_COMPLETED_EPOCH_DAY = longPreferencesKey("last_completed_epoch_day")
         val LAST_LESSON_KEY = stringPreferencesKey("last_lesson_key")
         val HIGH_SCHOOL_TRACK = stringPreferencesKey("high_school_track")
+        val DAILY_BRIEF_COLLAPSED_EPOCH_DAY = longPreferencesKey("daily_brief_collapsed_epoch_day")
     }
 
     val preferencesFlow: Flow<UserPreferencesState> = context.dataStore.data.map { prefs ->
@@ -70,7 +72,8 @@ class UserPreferencesRepository @Inject constructor(
             bestStreak = prefs[Keys.BEST_STREAK] ?: 0,
             lastCompletedEpochDay = prefs[Keys.LAST_COMPLETED_EPOCH_DAY] ?: -1L,
             lastLessonKey = prefs[Keys.LAST_LESSON_KEY] ?: "",
-            highSchoolTrack = highSchoolTrack
+            highSchoolTrack = highSchoolTrack,
+            dailyBriefCollapsedEpochDay = prefs[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] ?: -1L
         )
     }
 
@@ -115,6 +118,10 @@ class UserPreferencesRepository @Inject constructor(
         context.dataStore.edit { it[Keys.LAST_LESSON_KEY] = lessonKey }
     }
 
+    suspend fun setDailyBriefCollapsedEpochDay(epochDay: Long) {
+        context.dataStore.edit { it[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] = epochDay }
+    }
+
     suspend fun resetProgress() {
         context.dataStore.edit {
             it[Keys.CURRENT_TIER_LEVEL] = 1
@@ -123,6 +130,7 @@ class UserPreferencesRepository @Inject constructor(
             it[Keys.BEST_STREAK] = 0
             it[Keys.LAST_COMPLETED_EPOCH_DAY] = -1L
             it[Keys.LAST_LESSON_KEY] = ""
+            it[Keys.DAILY_BRIEF_COLLAPSED_EPOCH_DAY] = -1L
         }
     }
 }

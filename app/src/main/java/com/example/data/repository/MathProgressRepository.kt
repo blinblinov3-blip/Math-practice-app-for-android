@@ -223,28 +223,6 @@ class MathProgressRepository @Inject constructor(
         val now = System.currentTimeMillis()
         val trimmedAnswer = userAnswer.trim()
         val currentTrack = preferences.getSnapshot().highSchoolTrack
-        if (!isBonus) {
-            val unread = if (problem.masteryMeta != null) {
-                masteryRepository.unreadHowToStandardCodes(problem)
-            } else {
-                val targetLesson = lessonRepository.getCachedLessonForTier(problem.tier, currentTrack)
-                val progressRows = standardLessonProgressDao.getStandardsForModule(targetLesson.id)
-                val progressMap = progressRows.associateBy { it.standardCode }
-                StandardChecklistTracker.unreadHowToStandardCodes(
-                    problem = problem,
-                    track = currentTrack,
-                    standardProgressMap = progressMap
-                )
-            }
-            if (unread.isNotEmpty()) {
-                return SubmissionOutcome(
-                    isCorrect = false,
-                    promotedToTier = null,
-                    completedDailySet = false,
-                    unreadHowToStandardCodes = unread
-                )
-            }
-        }
 
         val submissionResult = mathProblemRepository.submitProblemAttempt(
             problem = problem,
@@ -701,6 +679,10 @@ class MathProgressRepository @Inject constructor(
             forceRefresh = forceRefresh,
             nowMillis = now
         )
+    }
+
+    suspend fun setDailyBriefCollapsedEpochDay(epochDay: Long) {
+        preferences.setDailyBriefCollapsedEpochDay(epochDay)
     }
 
     suspend fun markFoundationReviewed(foundationId: String) {
