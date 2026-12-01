@@ -245,19 +245,18 @@ object RpMasteryGenerators {
         } else {
             "$ounces ounces of juice cost \$$dollars. What is the cost in dollars per ounce?"
         }
-        val correctVal = if (wantPerDollar) ounces.toDouble() / dollars else dollars.toDouble() / ounces
-        val otherVal = if (wantPerDollar) dollars.toDouble() / ounces else ounces.toDouble() / dollars
-        val correct = trimNumber(correctVal)
+        val correct = if (wantPerDollar) exact(ounces, dollars) else exact(dollars, ounces)
+        val other = if (wantPerDollar) exact(dollars, ounces) else exact(ounces, dollars)
         return numericProblem(
             id, standard, subSkill, difficulty, kind, prompt, if (wantPerDollar) "$ounces/$dollars" else "$dollars/$ounces", correct,
-            aliases = listOf(trimNumber(correctVal, 4)),
+            aliases = listOf(if (wantPerDollar) fractionString(ounces, dollars) else fractionString(dollars, ounces)),
             hint = "Match the dividend to the quantity named first in the requested rate.",
             steps = listOf(
                 if (wantPerDollar) "Ounces per dollar is $ounces ÷ $dollars." else "Dollars per ounce is $dollars ÷ $ounces.",
                 "The value is $correct."
             ),
             tagged = listOf(
-                TaggedChoice(trimNumber(otherVal), "unit_rate_inverted", "That is the reciprocal unit rate. The requested order gives $correct."),
+                TaggedChoice(other, "unit_rate_inverted", "That is the reciprocal unit rate. The requested order gives $correct."),
                 TaggedChoice((ounces + dollars).toString(), "additive_not_multiplicative", "Adding the measurements does not produce a unit rate.")
             )
         )
@@ -301,7 +300,8 @@ object RpMasteryGenerators {
         id: String
     ): MathProblem {
         val lawns = listOf(2, 3, 4, 5).random(rng)
-        val hours = listOf(3, 4, 6, 7).random(rng)
+        // lawns × lawns == hours would make the "inverted rate" distractor equal the answer.
+        val hours = listOf(3, 4, 6, 7).filter { it != lawns * lawns }.random(rng)
         val factor = when (difficulty) {
             MasteryDifficulty.BASIC -> 3
             MasteryDifficulty.MEDIUM -> 5
@@ -316,7 +316,7 @@ object RpMasteryGenerators {
             steps = listOf("$laterHours ÷ $hours = $factor, so the time is $factor times as long.", "Multiply $lawns lawns by $factor to get ${lawns * factor} lawns."),
             tagged = listOf(
                 TaggedChoice((lawns + factor).toString(), "additive_not_multiplicative", "The times are in a multiplicative relationship, not an additive one."),
-                TaggedChoice((laterHours / lawns).toString(), "unit_rate_inverted", "That mixes the later time with the original lawn count instead of scaling the rate."),
+                TaggedChoice(exact(laterHours, lawns), "unit_rate_inverted", "That mixes the later time with the original lawn count instead of scaling the rate."),
                 TaggedChoice(lawns.toString(), "forgot_to_scale", "That is the original number of lawns, not the scaled amount.")
             )
         )
@@ -333,7 +333,11 @@ object RpMasteryGenerators {
         val percent = listOf(10, 20, 25, 30, 40, 50, 70).random(rng)
         val findWhole = difficulty != MasteryDifficulty.BASIC
         if (!findWhole) {
-            val whole = listOf(20, 40, 50, 80, 100, 200).random(rng)
+            // Skip wholes where a distractor would coincide with the answer (e.g. 40% of 40, 50% of 100).
+            val whole = listOf(20, 40, 50, 80, 100, 200).filter { w ->
+                val ans = w * percent / 100
+                w != percent && w - percent != ans
+            }.random(rng)
             val part = whole * percent / 100
             val prompt = "$percent% of $whole is what number? (Remember that $percent% means $percent/100.)"
             return numericProblem(
@@ -945,6 +949,17 @@ object RpMasteryGenerators {
             y = t
         }
         return x.coerceAtLeast(1)
+    }
+
+    /** Exact value: a terminating decimal when possible, otherwise a reduced fraction (never 2.6667). */
+    private fun exact(num: Int, den: Int): String {
+        val g = gcd(num, den)
+        var d = den / g
+        val n = num / g
+        var r = d
+        while (r % 2 == 0) r /= 2
+        while (r % 5 == 0) r /= 5
+        return if (r == 1) trimNumber(n.toDouble() / d) else "$n/$d"
     }
 
     private fun fractionString(num: Int, den: Int): String {

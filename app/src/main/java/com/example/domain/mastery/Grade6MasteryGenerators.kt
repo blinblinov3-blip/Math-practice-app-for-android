@@ -102,12 +102,9 @@ object Grade6MasteryGenerators {
 
     private fun interpretQuotient(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val (a, b, c) = when (d) {
-            MasteryDifficulty.BASIC -> Triple(1, 2, 8)
-            MasteryDifficulty.MEDIUM -> Triple(2, 3, 6)
-            MasteryDifficulty.HARD -> Triple(3, 4, 8)
-        }.let { (n, den, divDen) ->
-            val nAdj = if (rng.nextBoolean() && d != MasteryDifficulty.BASIC) n + 1 else n
-            Triple(nAdj, den, divDen)
+            MasteryDifficulty.BASIC -> listOf(Triple(1, 2, 8), Triple(1, 2, 6), Triple(1, 3, 6), Triple(1, 4, 8)).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(Triple(2, 3, 6), Triple(2, 5, 10), Triple(3, 4, 8)).random(rng)
+            MasteryDifficulty.HARD -> listOf(Triple(3, 4, 8), Triple(5, 6, 12), Triple(4, 5, 10)).random(rng)
         }
         val howMany = a * c / b
         val prompt = "What does ($a/$b) ÷ (1/$c) mean, and what is the quotient?"
@@ -116,9 +113,9 @@ object Grade6MasteryGenerators {
             id, s, sk, d, k, prompt, "$a/$b ÷ 1/$c = $howMany", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("How many $a/$b pieces fit into 1/$c; the quotient is ${c} / ${a * c / b}", "flipped-order", "The first fraction is the amount you start with, not the size of each piece."),
+                TaggedChoice("How many $a/$b pieces fit into 1/$c; the quotient is 1/$howMany", "flipped-order", "The first fraction is the amount you start with, not the size of each piece."),
                 TaggedChoice("Add the fractions to get ${(a + 1)}/${b + c}", "added-fractions", "Division is not adding numerators and denominators."),
-                TaggedChoice("The quotient is always smaller, so it is 1/${howMany}", "smaller-always", "Dividing by a unit fraction less than 1 makes a larger quotient.")
+                TaggedChoice("The quotient is always smaller than $a/$b, so it is $a/${b * c}", "smaller-always", "Dividing by a unit fraction less than 1 makes a larger quotient.")
             ),
             "($a/$b) ÷ (1/$c) asks how many 1/$c pieces fit into $a/$b.",
             listOf("Write $a/$b as ${a * c / gcd(a * c, b)}/$c.", "Count the 1/$c pieces: $howMany.", "The quotient is $howMany."),
@@ -373,12 +370,21 @@ object Grade6MasteryGenerators {
     }
 
     private fun meaningOfZero(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val contexts = listOf(
-            Triple("A thermometer uses 0 for the freezing point of water.", "The temperature at which water freezes", "There is no weather"),
-            Triple("A bank account shows 0.", "No money owed and no money saved", "The account does not exist"),
-            Triple("A hiking map uses 0 for sea level.", "The height of the sea’s surface", "The mountain does not exist")
-        )
-        val (setup, correct, trap) = contexts[d.ordinal % contexts.size]
+        val contexts = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                Triple("A thermometer uses 0 for the freezing point of water.", "The temperature at which water freezes", "There is no weather"),
+                Triple("An elevator panel uses 0 for the ground floor.", "The ground floor, where floors are counted from", "The building has no floors")
+            )
+            MasteryDifficulty.MEDIUM -> listOf(
+                Triple("A bank account shows 0.", "No money owed and no money saved", "The account does not exist"),
+                Triple("A scuba diver’s depth gauge uses 0 for the water’s surface.", "The surface of the water", "The diver is not in the water")
+            )
+            MasteryDifficulty.HARD -> listOf(
+                Triple("A hiking map uses 0 for sea level.", "The height of the sea’s surface", "The mountain does not exist"),
+                Triple("An atom with a charge of 0 has equal numbers of positive and negative charges.", "Positive and negative charges balance out", "The atom has no particles")
+            )
+        }
+        val (setup, correct, trap) = contexts.random(rng)
         val prompt = "$setup What does 0 mean in this situation?"
         return choices(
             id, s, sk, d, k, prompt, "0 is the reference point", correct,
@@ -389,11 +395,10 @@ object Grade6MasteryGenerators {
                 TaggedChoice("A missing measurement", "missing", "0 is a meaningful measurement: the reference point.")
             ),
             "Always say what 0 stands for before interpreting signed numbers.",
-            listOf("Identify the situation.", "Name the reference point that was called 0.", "The meaning of 0 is: $correct."),
+            listOf("Identify the situation.", "Name the reference point that was called 0.", "The meaning of 0 is: ${correct.replaceFirstChar { it.lowercase() }}."),
             rng
         )
     }
-
     private fun oppositesNumberLine(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val n = when (d) {
             MasteryDifficulty.BASIC -> 3
@@ -436,36 +441,46 @@ object Grade6MasteryGenerators {
     }
 
     private fun plotRationals(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val x = -1
-        val yNum = when (d) {
-            MasteryDifficulty.BASIC -> 1
-            MasteryDifficulty.MEDIUM -> 3
-            MasteryDifficulty.HARD -> 5
+        fun units(v: String) = if (v == "1") "1 unit" else "$v units"
+        // BASIC: x negative integer, y positive half; MEDIUM: x positive, y negative half; HARD: both negative, x a half too.
+        val xNum: Int
+        val xDen: Int
+        val yNum: Int
+        when (d) {
+            MasteryDifficulty.BASIC -> { xNum = -rng.nextInt(1, 5); xDen = 1; yNum = listOf(1, 3, 5).random(rng) }
+            MasteryDifficulty.MEDIUM -> { xNum = rng.nextInt(1, 5); xDen = 1; yNum = -listOf(1, 3, 5, 7).random(rng) }
+            MasteryDifficulty.HARD -> { xNum = -listOf(1, 3, 5).random(rng); xDen = 2; yNum = -listOf(3, 5, 7).random(rng) }
         }
-        val yDen = 2
-        val prompt = "How do you plot the point ($x, $yNum/$yDen) starting from the origin?"
-        val correct = "Move ${-x} unit left and ${yNum.toDouble() / yDen} units up"
+        val xText = if (xDen == 1) "$xNum" else "$xNum/$xDen"
+        val yText = "$yNum/2"
+        val xMag = trimDec(abs(xNum).toDouble() / xDen)
+        val yMag = trimDec(abs(yNum) / 2.0)
+        val xDir = if (xNum < 0) "left" else "right"
+        val yDir = if (yNum < 0) "down" else "up"
+        val flipX = if (xNum < 0) "right" else "left"
+        val flipY = if (yNum < 0) "up" else "down"
+        val prompt = "How do you plot the point ($xText, $yText) starting from the origin?"
+        val correct = "Move ${units(xMag)} $xDir and ${units(yMag)} $yDir"
         return choices(
-            id, s, sk, d, k, prompt, "($x, $yNum/$yDen)", correct,
+            id, s, sk, d, k, prompt, "($xText, $yText)", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("Move ${-x} unit right and ${yNum.toDouble() / yDen} units up", "x-sign", "A negative x-coordinate is to the left of the origin."),
-                TaggedChoice("Move ${-x} unit left and ${yNum.toDouble() / yDen} units down", "y-sign", "A positive y-coordinate is up, not down."),
-                TaggedChoice("Move $yNum units left and $x units up", "swapped", "Plot x first, then y, using the given signs.")
+                TaggedChoice("Move ${units(xMag)} $flipX and ${units(yMag)} $yDir", "x-sign", "The sign of x tells left (negative) or right (positive)."),
+                TaggedChoice("Move ${units(xMag)} $xDir and ${units(yMag)} $flipY", "y-sign", "The sign of y tells down (negative) or up (positive)."),
+                TaggedChoice("Move ${units(yMag)} $xDir and ${units(xMag)} $yDir", "swapped", "Plot x first, then y.")
             ),
-            "From the origin, move x first (left if negative) and then y (up if positive).",
-            listOf("x = $x means ${-x} unit left.", "y = $yNum/$yDen = ${yNum.toDouble() / yDen} means that many units up.", "Plot the point there."),
+            "From the origin, move x first (left if negative, right if positive) and then y (down if negative, up if positive).",
+            listOf("x = $xText means ${units(xMag)} $xDir.", "y = $yText = ${if (yNum < 0) "−" else ""}$yMag means ${units(yMag)} $yDir.", "Plot the point there."),
             rng
         )
     }
-
     private fun inequalityPosition(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val larger = when (d) {
-            MasteryDifficulty.BASIC -> -1
-            MasteryDifficulty.MEDIUM -> -3
-            MasteryDifficulty.HARD -> -2
+            MasteryDifficulty.BASIC -> -rng.nextInt(0, 4)
+            MasteryDifficulty.MEDIUM -> -rng.nextInt(1, 6)
+            MasteryDifficulty.HARD -> -rng.nextInt(5, 12)
         }
-        val smaller = larger - (2 + d.ordinal)
+        val smaller = larger - (2 + d.ordinal + rng.nextInt(0, 4))
         val prompt = "Interpret $larger > $smaller as a statement about a number line oriented from left to right."
         val correct = "$larger is to the right of $smaller"
         return choices(
@@ -484,11 +499,11 @@ object Grade6MasteryGenerators {
 
     private fun orderRealWorld(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val warm = when (d) {
-            MasteryDifficulty.BASIC -> -3
-            MasteryDifficulty.MEDIUM -> -1
-            MasteryDifficulty.HARD -> 0
+            MasteryDifficulty.BASIC -> rng.nextInt(1, 6)
+            MasteryDifficulty.MEDIUM -> -rng.nextInt(1, 5)
+            MasteryDifficulty.HARD -> -rng.nextInt(4, 9)
         }
-        val cold = warm - (3 + d.ordinal)
+        val cold = warm - (3 + d.ordinal + rng.nextInt(0, 4))
         val prompt = "It is $warm°C in the morning and $cold°C at night. Which inequality is true, and which time is warmer?"
         val correct = "$warm°C > $cold°C; morning is warmer"
         return choices(
@@ -533,7 +548,8 @@ object Grade6MasteryGenerators {
             MasteryDifficulty.MEDIUM -> 30
             MasteryDifficulty.HARD -> 45
         }
-        val largeDebt = smallDebt + 10 + d.ordinal * 5
+            .plus(rng.nextInt(0, 4) * 5)
+        val largeDebt = smallDebt + 5 + d.ordinal * 5 + rng.nextInt(0, 3) * 5
         val prompt = "Which is a greater debt: −$smallDebt dollars or −$largeDebt dollars? Use both order and absolute value."
         val correct = "−$largeDebt dollars is the greater debt, because |−$largeDebt| = $largeDebt"
         return choices(
@@ -626,11 +642,11 @@ object Grade6MasteryGenerators {
 
     private fun writeExpressions(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val a = when (d) {
-            MasteryDifficulty.BASIC -> 4
-            MasteryDifficulty.MEDIUM -> 7
-            MasteryDifficulty.HARD -> 12
+            MasteryDifficulty.BASIC -> rng.nextInt(2, 6)
+            MasteryDifficulty.MEDIUM -> rng.nextInt(6, 10)
+            MasteryDifficulty.HARD -> rng.nextInt(10, 16)
         }
-        val b = a + 3
+        val b = a + rng.nextInt(1, 6)
         val prompt = "Write an expression for \"$b more than the product of $a and n.\""
         val correct = "${a}n + $b"
         return choices(
@@ -638,8 +654,8 @@ object Grade6MasteryGenerators {
             listOf(
                 TaggedChoice(correct),
                 TaggedChoice("${a}n − $b", "minus", "'More than' means addition, not subtraction."),
-                TaggedChoice("$a + $b n", "wrong-product", "The product of $a and n is ${a}n, and then you add $b."),
-                TaggedChoice("$b n + $a", "swapped", "The product uses $a, and $b is the amount added.")
+                TaggedChoice("$a + ${b}n", "wrong-product", "The product of $a and n is ${a}n, and then you add $b."),
+                TaggedChoice("${b}n + $a", "swapped", "The product uses $a, and $b is the amount added.")
             ),
             "The product of $a and n is ${a}n. Then add $b.",
             listOf("Product of $a and n: ${a}n.", "Add $b more.", "The expression is ${a}n + $b."),
@@ -648,9 +664,9 @@ object Grade6MasteryGenerators {
     }
 
     private fun expressionParts(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val coef = 2 + d.ordinal
-        val a = 8
-        val b = 7
+        val coef = 2 + d.ordinal + rng.nextInt(0, 3)
+        val a = rng.nextInt(5, 10)
+        val b = listOf(2, 3, 4, 11, 12).random(rng)
         val prompt = "In $coef($a + $b), which description is correct?"
         val correct = "It is a product of two factors; ($a + $b) is also a sum of two terms"
         return choices(
@@ -668,17 +684,30 @@ object Grade6MasteryGenerators {
     }
 
     private fun evaluateExpressions(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val sValNum = 1
-        val sValDen = rng.nextInt(2, 7)
-        val prompt = "A cube has side length s = $sValNum/$sValDen. Use A = 6s^2 to find the surface area."
-        val areaNum = 6 * sValNum * sValNum
-        val areaDen = sValDen * sValDen
-        val g = gcd(areaNum, areaDen)
-        val ans = if (areaDen / g == 1) "${areaNum / g}" else "${areaNum / g}/${areaDen / g}"
+        // BASIC: whole side; MEDIUM: unit-fraction side; HARD: non-unit fraction side (A = 6s^2) or V = s^3.
+        val (num, den) = when (d) {
+            MasteryDifficulty.BASIC -> rng.nextInt(2, 10) to 1
+            MasteryDifficulty.MEDIUM -> 1 to rng.nextInt(2, 7)
+            MasteryDifficulty.HARD -> listOf(2 to 3, 3 to 4, 2 to 5, 3 to 5, 4 to 5, 5 to 6).random(rng)
+        }
+        val useVolume = d == MasteryDifficulty.HARD && rng.nextBoolean()
+        val sText = if (den == 1) "$num" else "$num/$den"
+        val ansNum = if (useVolume) num * num * num else 6 * num * num
+        val ansDen = if (useVolume) den * den * den else den * den
+        val ans = fracText(ansNum, ansDen)
+        val formulaName = if (useVolume) "V = s^3 to find the volume" else "A = 6s^2 to find the surface area"
+        val prompt = "A cube has side length s = $sText units. Use $formulaName."
+        val square = fracText(num * num, den * den)
+        val steps = if (useVolume) {
+            listOf("V = ($sText)^3 = ($sText) × ($sText) × ($sText).", "Multiply the numerators and the denominators.", "V = $ans cubic units.")
+        } else {
+            listOf("A = 6 × ($sText)^2.", "Evaluate the exponent first: ($sText)^2 = $square.", "6 × $square = $ans square units.")
+        }
         return numeric(
-            id, s, sk, d, k, prompt, "A=6($sValNum/$sValDen)^2=$ans", ans, listOf(ans, "1.5"),
+            id, s, sk, d, k, prompt, if (useVolume) "V=($sText)^3=$ans" else "A=6($sText)^2=$ans", ans,
+            listOfNotNull(ans, decimalAlias(ansNum, ansDen)),
             "Substitute, evaluate the exponent, then multiply.",
-            listOf("A = 6($sValNum/$sValDen)^2.", "($sValNum/$sValDen)^2 = $sValNum/$areaDen.", "6 × that value is $ans.")
+            steps
         )
     }
 
@@ -702,25 +731,30 @@ object Grade6MasteryGenerators {
     }
 
     private fun combineLikeTerms(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val count = 3 + d.ordinal
-        val prompt = "Write " + (List(count) { "y" }.joinToString(" + ")) + " as a single term."
-        val correct = "${count}y"
+        val count = when (d) {
+            MasteryDifficulty.BASIC -> rng.nextInt(3, 5)
+            MasteryDifficulty.MEDIUM -> rng.nextInt(4, 7)
+            MasteryDifficulty.HARD -> rng.nextInt(5, 8)
+        }
+        val v = listOf("y", "m", "k", "w").random(rng)
+        val prompt = "Write " + (List(count) { v }.joinToString(" + ")) + " as a single term."
+        val correct = "$count$v"
         return choices(
             id, s, sk, d, k, prompt, correct, correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("$count + y", "added-to-letter", "The terms are all y, so you add the coefficients to get ${count}y."),
-                TaggedChoice("y^$count", "exponent", "Repeated addition of y is a coefficient, not an exponent."),
-                TaggedChoice("${count}y^$count", "both", "There are $count copies of y, not y raised to $count.")
+                TaggedChoice("$count + $v", "added-to-letter", "The terms are all $v, so you add the coefficients to get $count$v."),
+                TaggedChoice("$v^$count", "exponent", "Repeated addition of $v is a coefficient, not an exponent."),
+                TaggedChoice("$count$v^$count", "both", "There are $count copies of $v, not $v raised to $count.")
             ),
             "Like terms add by combining coefficients.",
-            listOf("There are $count terms of y.", "The coefficients add to $count.", "The equivalent expression is ${count}y."),
+            listOf("There are $count terms of $v.", "The coefficients add to $count.", "The equivalent expression is $count$v."),
             rng
         )
     }
 
     private fun identifyEquivalent(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val a = 2 + d.ordinal
+        val a = 2 + d.ordinal + rng.nextInt(0, 4)
         val prompt = "Are $a(x + 1) and ${a}x + $a equivalent? Explain."
         val correct = "Yes; the distributive property shows they name the same number for every x"
         return choices(
@@ -738,27 +772,72 @@ object Grade6MasteryGenerators {
     }
 
     private fun testSubstitution(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "Are 3x and x + 3 equivalent? Test x = 0 and x = 2."
-        val correct = "No; they disagree at x = 0 (and also at x = 2)"
-        return choices(
-            id, s, sk, d, k, prompt, "3x vs x+3", correct,
-            listOf(
-                TaggedChoice(correct),
-                TaggedChoice("Yes; they both equal 3 when x = 1, so they are equivalent", "one-hit", "Agreement at one value is not enough. They already disagree at x = 0."),
-                TaggedChoice("Yes; both expressions use x and 3", "looks-like", "The operations are different, and substitution shows they are not equivalent."),
-                TaggedChoice("You cannot tell from only two values", "cant-tell", "A single disagreement is already a counterexample.")
-            ),
-            "A counterexample proves two expressions are not equivalent.",
-            listOf("At x = 0, 3x = 0 and x + 3 = 3.", "The values disagree, so the expressions are not equivalent.", "x = 2 also disagrees (6 versus 5)."),
-            rng
-        )
+        val a = rng.nextInt(2, 6)
+        return when (d) {
+            MasteryDifficulty.BASIC -> {
+                val prompt = "Are ${a}x and x + $a equivalent? Test x = 0 and x = 2."
+                val correct = "No; at x = 0 they give 0 and $a"
+                choices(
+                    id, s, sk, d, k, prompt, "${a}x vs x+$a", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Yes; both expressions use x and $a", "looks-like", "The operations are different, and substitution shows they are not equivalent."),
+                        TaggedChoice("Yes; they agree for every value of x", "assumed-agree", "Try x = 0: ${a}x = 0 but x + $a = $a."),
+                        TaggedChoice("You cannot tell from only two values", "cant-tell", "A single disagreement is already a counterexample.")
+                    ),
+                    "Substitute each test value into both expressions and compare.",
+                    listOf("At x = 0: ${a}x = 0 and x + $a = $a.", "They disagree, so the expressions are not equivalent.", "At x = 2: ${2 * a} versus ${2 + a}."),
+                    rng
+                )
+            }
+            MasteryDifficulty.MEDIUM -> {
+                val b = rng.nextInt(2, 6)
+                val equivalent = rng.nextBoolean()
+                val right = if (equivalent) "${a}x + ${a * b}" else "${a}x + $b"
+                val prompt = "Are $a(x + $b) and $right equivalent? Test x = 1."
+                val left1 = a * (1 + b)
+                val right1 = if (equivalent) a + a * b else a + b
+                val correct = if (equivalent) "Yes; both give $left1 at x = 1, and distributing shows they always match"
+                else "No; at x = 1 they give $left1 and $right1"
+                val other = if (equivalent) "No; at x = 1 they give $left1 and ${a + b}" else "Yes; both give $left1 at x = 1, and distributing shows they always match"
+                choices(
+                    id, s, sk, d, k, prompt, "$a(x+$b) vs $right", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice(other, if (equivalent) "partial-distribute" else "assumed-agree", "Multiply $a by both x and $b: $a(x + $b) = ${a}x + ${a * b}."),
+                        TaggedChoice("They can never be compared because one has parentheses", "looks", "Different written forms can still be compared by substituting."),
+                        TaggedChoice("Only if x is positive", "domain", "Equivalence is about every value of x, not only positive ones.")
+                    ),
+                    "Substitute the same value into both, and use the distributive property to check.",
+                    listOf("At x = 1, $a(1 + $b) = $left1.", "At x = 1, the other expression is $right1.", if (equivalent) "Distributing gives ${a}x + ${a * b}, so they are equivalent." else "The values differ, so they are not equivalent."),
+                    rng
+                )
+            }
+            MasteryDifficulty.HARD -> {
+                // x·x and a·x agree at x = 0 and x = a, but not at x = 1.
+                val prompt = "x · x and ${a}x both give the same value at x = 0 and at x = $a. Are they equivalent?"
+                val correct = "No; at x = 1 they give 1 and $a"
+                choices(
+                    id, s, sk, d, k, prompt, "x·x vs ${a}x", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Yes; they agreed at two values, so they always agree", "two-hits", "Agreeing at a few values is not enough. One counterexample (x = 1) shows they are not equivalent."),
+                        TaggedChoice("Yes; x · x is the same as ${a}x", "square-as-double", "x · x means x squared, not $a times x."),
+                        TaggedChoice("You cannot tell without testing every number", "cant-tell", "You only need one counterexample to show they are not equivalent.")
+                    ),
+                    "Matching at some values is not proof. Look for one value where they differ.",
+                    listOf("At x = 0 both are 0; at x = $a both are ${a * a}.", "At x = 1: x · x = 1 but ${a}x = $a.", "One counterexample shows they are not equivalent."),
+                    rng
+                )
+            }
+        }
     }
 
     private fun substitutionTruth(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val p = 3 + d.ordinal
-        val x = 5
+        val p = 3 + d.ordinal + rng.nextInt(0, 4)
+        val x = rng.nextInt(4, 9 + d.ordinal * 3)
         val q = x + p
-        val decoy = x + 3
+        val decoy = x + rng.nextInt(2, 5)
         val prompt = "Which of the numbers 2, $x, or $decoy make x + $p = $q true?"
         val correct = "Only $x"
         return choices(
@@ -777,11 +856,12 @@ object Grade6MasteryGenerators {
 
     private fun solutionFromSet(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val c = when (d) {
-            MasteryDifficulty.BASIC -> 5
-            MasteryDifficulty.MEDIUM -> 6
-            MasteryDifficulty.HARD -> 8
+            MasteryDifficulty.BASIC -> rng.nextInt(4, 7)
+            MasteryDifficulty.MEDIUM -> rng.nextInt(6, 10)
+            MasteryDifficulty.HARD -> rng.nextInt(9, 14)
         }
-        val set = listOf(1, 3, c, c + 2)
+        val low = rng.nextInt(1, 3)
+        val set = listOf(low, low + rng.nextInt(1, 3), c, c + rng.nextInt(1, 4))
         val solutions = set.filter { it < c }
         val prompt = "From the set {${set.joinToString(", ")}}, which values satisfy x < $c?"
         val correct = solutions.joinToString(" and ")
@@ -800,25 +880,70 @@ object Grade6MasteryGenerators {
     }
 
     private fun variableUnknown(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "In “let n be the number of sandwiches you buy,” what can n represent?"
-        val correct = "A whole-number count of sandwiches in the allowed set"
-        return choices(
-            id, s, sk, d, k, prompt, "n = count", correct,
-            listOf(
-                TaggedChoice(correct),
-                TaggedChoice("The price of one sandwich only", "price", "The sentence defines n as a count, not a price."),
-                TaggedChoice("Any real length in meters", "length", "n stands for a number of sandwiches, a count."),
-                TaggedChoice("A different quantity in each sentence of the problem", "switching", "The same letter should keep the same meaning in one problem.")
-            ),
-            "A variable stands for an unknown, or any number in a stated set, with a steady meaning.",
-            listOf("Read what the sentence lets n stand for.", "n is a count of sandwiches.", "It can be any whole number in the allowed set."),
-            rng
-        )
+        return when (d) {
+            MasteryDifficulty.BASIC -> {
+                val (letter, thing) = listOf("n" to "sandwiches you buy", "t" to "tickets sold", "b" to "books on a shelf", "p" to "players on a team").random(rng)
+                val noun = thing.substringBefore(" ")
+                val prompt = "In “let $letter be the number of $thing,” what can $letter represent?"
+                val correct = "A whole-number count of $noun"
+                choices(
+                    id, s, sk, d, k, prompt, "$letter = count", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Only the number 1", "single-value", "A variable can stand for any number in the allowed set, not one fixed number."),
+                        TaggedChoice("Any length in meters", "length", "$letter stands for a count of $noun."),
+                        TaggedChoice("A different quantity in each sentence of the problem", "switching", "The same letter keeps the same meaning in one problem.")
+                    ),
+                    "A variable stands for an unknown, or any number in a stated set, with a steady meaning.",
+                    listOf("Read what the sentence lets $letter stand for.", "$letter is a count of $noun.", "It can be any whole number that makes sense."),
+                    rng
+                )
+            }
+            MasteryDifficulty.MEDIUM -> {
+                val (letter, thing, unit) = listOf(
+                    Triple("r", "length of ribbon you cut", "feet"),
+                    Triple("w", "weight of a bag of apples", "pounds"),
+                    Triple("h", "time you spend reading", "hours")
+                ).random(rng)
+                val prompt = "In “let $letter be the $thing, in $unit,” which values make sense for $letter?"
+                val correct = "Any number of $unit greater than 0, including fractions and decimals"
+                choices(
+                    id, s, sk, d, k, prompt, "$letter > 0", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Only whole numbers of $unit", "count-only", "A measurement like this can be a fraction or decimal, such as 2.5 $unit."),
+                        TaggedChoice("Any number, including negative numbers", "negatives", "A $thing cannot be negative."),
+                        TaggedChoice("Only one specific number", "single-value", "The sentence allows many possible values.")
+                    ),
+                    "Think about the quantity: is it a count, or a measurement that can be split into parts?",
+                    listOf("$letter measures a $thing.", "Measurements can be fractions or decimals.", "It must be greater than 0 to make sense."),
+                    rng
+                )
+            }
+            MasteryDifficulty.HARD -> {
+                val (item, price, fee) = listOf(Triple("pen", 3, 2), Triple("notebook", 4, 5), Triple("ticket", 8, 6)).random(rng)
+                val qty = rng.nextInt(3, 7)
+                val prompt = "The total cost in dollars is ${qty}p + $fee, where p is the price of one $item. What does ${qty}p represent?"
+                val correct = "The cost of $qty ${item}s, in dollars"
+                choices(
+                    id, s, sk, d, k, prompt, "${qty}p + $fee", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("The price of one $item", "coefficient-ignored", "p alone is the price of one $item; ${qty}p is $qty of them."),
+                        TaggedChoice("The number of ${item}s bought", "variable-as-count", "p is a price, so ${qty}p is a cost, not a count."),
+                        TaggedChoice("The total cost", "part-as-whole", "The total cost is the whole expression ${qty}p + $fee.")
+                    ),
+                    "Read what the variable stands for, then what the coefficient does to it.",
+                    listOf("p is the price of one $item.", "${qty}p means $qty times that price.", "So ${qty}p is the cost of $qty ${item}s; the + $fee is a separate fee."),
+                    rng
+                )
+            }
+        }
     }
 
     private fun writeExpressionStory(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val price = 6 + d.ordinal * 2
-        val coupon = 3
+        val price = 5 + d.ordinal * 3 + rng.nextInt(0, 4)
+        val coupon = rng.nextInt(2, 5)
         val prompt = "A fruit box costs \$$price, and you have a \$$coupon coupon. Write an expression for the cost of b boxes after using one coupon."
         val correct = "${price}b − $coupon"
         return choices(
@@ -875,32 +1000,43 @@ object Grade6MasteryGenerators {
     }
 
     private fun writeInequality(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
+        data class Ctx(val story: String, val v: String, val greater: Boolean)
         val c = when (d) {
-            MasteryDifficulty.BASIC -> 48
-            MasteryDifficulty.MEDIUM -> 12
-            MasteryDifficulty.HARD -> 20
+            MasteryDifficulty.BASIC -> listOf(42, 48, 54).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(12, 15, 18).random(rng)
+            MasteryDifficulty.HARD -> listOf(20, 23, 50).random(rng)
         }
-        val (context, ineq) = if (d == MasteryDifficulty.HARD) {
-            "A bag must weigh less than $c kg. Write an inequality for the weight w." to "w < $c"
-        } else {
-            "A ride requires you to be taller than $c inches. Write an inequality for a person’s height h." to "h > $c"
-        }
-        val wrong = if (ineq.contains(">")) "h < $c" else "w > $c"
-        val include = if (ineq.contains(">")) "h ≥ $c" else "w ≤ $c"
+        val ctx = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                Ctx("A ride requires you to be taller than $c inches. Write an inequality for a person’s height h.", "h", true),
+                Ctx("A fish must be longer than $c centimeters to keep. Write an inequality for its length L.", "L", true)
+            )
+            MasteryDifficulty.MEDIUM -> listOf(
+                Ctx("A team needs more than $c points to win. Write an inequality for the points p that win.", "p", true),
+                Ctx("A kids’ menu is for children younger than $c years. Write an inequality for an age a that qualifies.", "a", false)
+            )
+            MasteryDifficulty.HARD -> listOf(
+                Ctx("A bag must weigh less than $c kg. Write an inequality for the weight w.", "w", false),
+                Ctx("A road’s speed must stay below $c miles per hour. Write an inequality for a legal speed s.", "s", false)
+            )
+        }.random(rng)
+        val v = ctx.v
+        val ineq = if (ctx.greater) "$v > $c" else "$v < $c"
+        val wrong = if (ctx.greater) "$v < $c" else "$v > $c"
+        val include = if (ctx.greater) "$v ≥ $c" else "$v ≤ $c"
         return choices(
-            id, s, sk, d, k, context, ineq, ineq,
+            id, s, sk, d, k, ctx.story, ineq, ineq,
             listOf(
                 TaggedChoice(ineq),
                 TaggedChoice(wrong, "flipped", "Match 'more than' with > and 'less than' with <."),
-                TaggedChoice(include, "inclusive", "The standard forms here are strict: x > c or x < c. 'Taller than' or 'less than' does not include the boundary."),
-                TaggedChoice("h = $c", "equation", "A constraint like this is an inequality, not a single value.")
+                TaggedChoice(include, "inclusive", "The story says strictly more or less than $c, so $c itself is not included."),
+                TaggedChoice("$v = $c", "equation", "A constraint like this is an inequality, not a single value.")
             ),
             "Translate the constraint into x > c or x < c.",
-            listOf("Identify whether the story is 'more than' or 'less than.'", "Write the matching inequality.", "The boundary value itself is not included."),
+            listOf("Identify whether the story is 'more than' or 'less than.'", "Write the matching inequality: $ineq.", "The boundary value $c itself is not included."),
             rng
         )
     }
-
     private fun graphInequality(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val c = 1 + d.ordinal + rng.nextInt(0, 3)
         val less = rng.nextBoolean()
@@ -926,27 +1062,46 @@ object Grade6MasteryGenerators {
     }
 
     private fun independentDependent(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "A bike travels at a constant speed, and you record distance after different times. Which variable is independent, and which is dependent?"
-        val correct = "Time is independent; distance is dependent"
+        // (independent, dependent, situation)
+        val (indep, dep, prompt) = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                Triple("Time", "distance", "A bike travels at a constant speed, and you record the distance after different times."),
+                Triple("Weeks", "plant height", "A plant grows steadily, and you measure its height each week."),
+                Triple("Weeks", "money saved", "You save the same amount each week and track how much you have saved.")
+            ).random(rng).let { (i, dp, p) -> Triple(i, dp, "$p Which variable is independent, and which is dependent?") }
+            MasteryDifficulty.MEDIUM -> listOf(
+                Triple("The number of tickets", "the total cost", "Each movie ticket costs the same amount. You find the total cost for different numbers of tickets."),
+                Triple("Hours worked", "pay earned", "A worker earns the same hourly wage. You find the pay for different numbers of hours worked."),
+                Triple("The number of guests", "the pizzas needed", "You order 1 pizza for every 3 guests and plan for different numbers of guests.")
+            ).random(rng).let { (i, dp, p) -> Triple(i, dp, "$p Which variable is independent, and which is dependent?") }
+            MasteryDifficulty.HARD -> listOf(
+                Triple("Miles driven", "the fare", "A taxi fare depends on the miles driven: f = 2.5m + 3."),
+                Triple("The number of notebooks", "the cost", "The cost c of n notebooks is c = 4n."),
+                Triple("Minutes of practice", "the score", "A coach says a player’s score goes up with the minutes of practice: s = 2m + 40.")
+            ).random(rng).let { (i, dp, p) -> Triple(i, dp, "$p Which variable is independent, and which is dependent?") }
+        }
+        val depCap = dep.replaceFirstChar { it.uppercase() }
+        val indepLow = indep.replaceFirstChar { it.lowercase() }
+        val correct = "$indep is independent; $dep is dependent"
         return choices(
-            id, s, sk, d, k, prompt, "d depends on t", correct,
+            id, s, sk, d, k, prompt, "$dep depends on $indepLow", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("Distance is independent; time is dependent", "swapped", "Distance changes in response to the time that has passed."),
-                TaggedChoice("Both are independent", "both-in", "In this relationship, distance depends on time."),
-                TaggedChoice("Neither is a variable, because speed is constant", "no-vars", "Time and distance still change together even when speed is constant.")
+                TaggedChoice("$depCap is independent; $indepLow is dependent", "swapped", "$depCap changes in response to $indepLow, so $dep is the dependent variable."),
+                TaggedChoice("Both are independent", "both-in", "In this relationship, $dep depends on $indepLow."),
+                TaggedChoice("Neither is a variable, because the rate stays the same", "no-vars", "Both quantities still change together even when the rate is constant.")
             ),
-            "The independent variable is the input; the dependent variable responds to it.",
-            listOf("You record distance after chosen times.", "Time is the input, so it is independent.", "Distance depends on time."),
+            "The independent variable is the input you choose; the dependent variable responds to it.",
+            listOf("Ask: which quantity do you choose or change?", "$indep is the input, so it is independent.", "$depCap depends on it, so it is dependent."),
             rng
         )
     }
 
     private fun writeEquationTwoVars(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val rate = when (d) {
-            MasteryDifficulty.BASIC -> 12
-            MasteryDifficulty.MEDIUM -> 20
-            MasteryDifficulty.HARD -> 65
+            MasteryDifficulty.BASIC -> listOf(10, 12, 15).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(18, 20, 24, 30).random(rng)
+            MasteryDifficulty.HARD -> listOf(45, 55, 65, 75).random(rng)
         }
         val prompt = "A printer makes $rate pages per minute. Write an equation for the number of pages p after m minutes."
         val correct = "p = ${rate}m"
@@ -966,11 +1121,11 @@ object Grade6MasteryGenerators {
 
     private fun tableGraphRelate(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val rate = when (d) {
-            MasteryDifficulty.BASIC -> 20
-            MasteryDifficulty.MEDIUM -> 35
-            MasteryDifficulty.HARD -> 65
+            MasteryDifficulty.BASIC -> listOf(10, 20, 30).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(25, 35, 45).random(rng)
+            MasteryDifficulty.HARD -> listOf(55, 65, 75).random(rng)
         }
-        val t = 2 + d.ordinal
+        val t = 2 + d.ordinal + rng.nextInt(0, 3)
         val dist = rate * t
         val prompt = "The equation is d = ${rate}t. What is the distance when t = $t, and which ordered pair belongs on the graph?"
         val correct = "d = $dist; the point ($t, $dist)"
@@ -1031,28 +1186,36 @@ object Grade6MasteryGenerators {
     }
 
     private fun packUnitFractionCubes(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val length = 2
-        val width = 1
-        val heightNum = 1
-        val heightDen = 2
-        val small = 2
-        val countL = length * small
-        val countW = width * small
-        val countH = heightNum
-        val count = countL * countW * countH
-        val volume = length * width * heightNum / heightDen
-        val prompt = "A box is $length by $width by $heightNum/$heightDen units. How many 1/$small-unit cubes fill it, and what is the volume?"
+        // Edge counts (in small cubes) and the small cube's unit fraction side 1/u.
+        val u = if (d == MasteryDifficulty.HARD) listOf(3, 4).random(rng) else 2
+        val edges = when (d) {
+            MasteryDifficulty.BASIC -> listOf(rng.nextInt(1, 4) * u, rng.nextInt(1, 3) * u, u)            // whole-unit edges
+            MasteryDifficulty.MEDIUM -> listOf(rng.nextInt(1, 4) * u, rng.nextInt(1, 3) * u, 1)            // one edge is 1/2
+            MasteryDifficulty.HARD -> listOf(rng.nextInt(1, 3) * u, rng.nextInt(1, u) + u, rng.nextInt(1, u)) // mixed fractional edges
+        }
+        val (cl, cw, ch) = Triple(edges[0], edges[1], edges[2])
+        fun dim(c: Int) = fracText(c, u)
+        val count = cl * cw * ch
+        val cubeVol = u * u * u
+        val volume = fracText(count, cubeVol)
+        val prompt = "A box is ${dim(cl)} by ${dim(cw)} by ${dim(ch)} units. How many 1/$u-unit cubes fill it, and what is the volume in cubic units?"
         val correct = "$count cubes; volume $volume"
+        val layer = cl * cw
+        val wrongCount = (cl / u).coerceAtLeast(1) * (cw / u).coerceAtLeast(1) * ((ch / u).coerceAtLeast(1))
         return choices(
             id, s, sk, d, k, prompt, "$count cubes, V=$volume", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("$count cubes; volume $count", "forgot-small-volume", "Each small cube has volume 1/8, so the volume is $count × 1/8 = $volume."),
-                TaggedChoice("${count / 2} cubes; volume $volume", "undercount", "Count how many 1/2-unit cubes fit along each edge, then multiply."),
-                TaggedChoice("$count cubes; volume ${length * width}", "ignored-height", "Include the height $heightNum/$heightDen when you compute the volume.")
+                TaggedChoice("$count cubes; volume $count", "forgot-small-volume", "Each small cube has volume 1/$cubeVol, so the volume is $count × 1/$cubeVol = $volume."),
+                TaggedChoice("$layer cubes; volume ${fracText(layer, cubeVol)}", "one-layer", "That is only one layer. Multiply by the $ch layers that stack up the height."),
+                TaggedChoice("$wrongCount cubes; volume $wrongCount", "whole-unit-cubes", "Count 1/$u-unit cubes, not whole-unit cubes: $u of them fit along each unit of length.")
             ),
-            "Count the unit-fraction cubes, then multiply by the small cube’s volume; it matches lwh.",
-            listOf("$countL cubes fit along the length, $countW along the width, and $countH along the height.", "That is $count small cubes of volume 1/8 each.", "$count × 1/8 = $volume, which matches $length × $width × $heightNum/$heightDen."),
+            "Count the unit-fraction cubes along each edge, multiply, then multiply by one small cube’s volume. It matches l × w × h.",
+            listOf(
+                "$cl cubes fit along the length, $cw along the width, and $ch along the height.",
+                "That is $cl × $cw × $ch = $count small cubes, each with volume 1/$cubeVol.",
+                "$count × 1/$cubeVol = $volume, which matches ${dim(cl)} × ${dim(cw)} × ${dim(ch)}."
+            ),
             rng
         )
     }
@@ -1080,20 +1243,22 @@ object Grade6MasteryGenerators {
     }
 
     private fun plotPolygon(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val x = 3 + d.ordinal
-        val y = 4 + d.ordinal
-        val prompt = "A triangle has vertices (1, 1), (${1 + x}, 1), and (1, ${1 + y}). What kind of triangle is it, and what are the leg lengths?"
+        val x = 2 + d.ordinal + rng.nextInt(0, 4)
+        val y = (2 + d.ordinal + rng.nextInt(0, 4)).let { if (it == x) it + 1 else it }
+        val x0 = if (d == MasteryDifficulty.HARD) -rng.nextInt(1, 4) else rng.nextInt(0, 3)
+        val y0 = if (d == MasteryDifficulty.BASIC) rng.nextInt(0, 3) else -rng.nextInt(0, 4)
+        val prompt = "A triangle has vertices ($x0, $y0), (${x0 + x}, $y0), and ($x0, ${y0 + y}). What kind of triangle is it, and what are the leg lengths?"
         val correct = "A right triangle with legs $x and $y"
         return choices(
             id, s, sk, d, k, prompt, "legs $x and $y", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("A right triangle with legs ${x + 1} and ${y + 1}", "include-origin", "The horizontal leg runs from x = 1 to x = ${1 + x}, a length of $x."),
+                TaggedChoice("A right triangle with legs ${x + 1} and ${y + 1}", "include-origin", "The horizontal leg runs from x = $x0 to x = ${x0 + x}, a length of $x."),
                 TaggedChoice("An equilateral triangle with side $x", "equilateral", "Two sides are horizontal and vertical and have different lengths $x and $y."),
                 TaggedChoice("A right triangle with hypotenuse $x and $y", "legs-hyp", "$x and $y are the perpendicular legs, not the hypotenuse.")
             ),
             "Plot the vertices and use shared coordinates to read horizontal and vertical side lengths.",
-            listOf("The side from (1, 1) to (${1 + x}, 1) is horizontal with length $x.", "The side from (1, 1) to (1, ${1 + y}) is vertical with length $y.", "Those legs meet at a right angle."),
+            listOf("The side from ($x0, $y0) to (${x0 + x}, $y0) is horizontal with length $x.", "The side from ($x0, $y0) to ($x0, ${y0 + y}) is vertical with length $y.", "Those legs meet at a right angle."),
             rng
         )
     }
@@ -1112,32 +1277,32 @@ object Grade6MasteryGenerators {
     }
 
     private fun identifyNets(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = when (d) {
-            MasteryDifficulty.BASIC -> "How many squares are in a net for a cube?"
-            MasteryDifficulty.MEDIUM -> "How many rectangles and triangles are in a net for a triangular prism?"
-            MasteryDifficulty.HARD -> "How many triangular faces are in a net for a triangular pyramid (tetrahedron)?"
-        }
-        val correct = when (d) {
-            MasteryDifficulty.BASIC -> "6 squares"
-            MasteryDifficulty.MEDIUM -> "3 rectangles and 2 triangles"
-            MasteryDifficulty.HARD -> "4 triangles"
-        }
-        val distractors = when (d) {
-            MasteryDifficulty.BASIC -> listOf("4 squares", "8 squares", "5 squares")
-            MasteryDifficulty.MEDIUM -> listOf("2 rectangles and 3 triangles", "3 rectangles and 3 triangles", "6 rectangles")
-            MasteryDifficulty.HARD -> listOf("3 triangles", "5 triangles", "4 rectangles")
-        }
+        data class Solid(val name: String, val ask: String, val correct: String, val wrong: List<String>)
+        val solid = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                Solid("cube", "How many squares are in a net for a cube?", "6 squares", listOf("4 squares", "8 squares", "5 squares")),
+                Solid("rectangular prism", "How many rectangles are in a net for a rectangular prism?", "6 rectangles", listOf("4 rectangles", "8 rectangles", "5 rectangles"))
+            )
+            MasteryDifficulty.MEDIUM -> listOf(
+                Solid("triangular prism", "How many rectangles and triangles are in a net for a triangular prism?", "3 rectangles and 2 triangles", listOf("2 rectangles and 3 triangles", "3 rectangles and 3 triangles", "6 rectangles")),
+                Solid("square pyramid", "What faces are in a net for a square pyramid?", "1 square and 4 triangles", listOf("2 squares and 4 triangles", "1 square and 3 triangles", "5 squares"))
+            )
+            MasteryDifficulty.HARD -> listOf(
+                Solid("triangular pyramid", "How many triangular faces are in a net for a triangular pyramid (tetrahedron)?", "4 triangles", listOf("3 triangles", "5 triangles", "6 triangles")),
+                Solid("pentagonal prism", "What faces are in a net for a pentagonal prism?", "2 pentagons and 5 rectangles", listOf("1 pentagon and 5 rectangles", "2 pentagons and 4 rectangles", "5 pentagons and 2 rectangles")),
+                Solid("hexagonal pyramid", "What faces are in a net for a hexagonal pyramid?", "1 hexagon and 6 triangles", listOf("2 hexagons and 6 triangles", "1 hexagon and 5 triangles", "6 hexagons"))
+            )
+        }.random(rng)
         return choices(
-            id, s, sk, d, k, prompt, "net faces", correct,
-            listOf(TaggedChoice(correct)) + distractors.mapIndexed { i, t ->
-                TaggedChoice(t, "wrong-count-$i", "Count every face of the solid. The net must include all of them, once each.")
+            id, s, sk, d, k, solid.ask, "net faces", solid.correct,
+            listOf(TaggedChoice(solid.correct)) + solid.wrong.mapIndexed { i, w ->
+                TaggedChoice(w, "wrong-count-$i", "Count every face of the ${solid.name}. The net must include all of them, once each.")
             },
             "A net shows all the faces, flattened, in a foldable arrangement.",
-            listOf("Name the solid and list its faces.", "A net includes each face once.", "The correct face count is $correct."),
+            listOf("Name the solid and list its faces.", "A net includes each face once.", "A ${solid.name} has ${solid.correct}."),
             rng
         )
     }
-
     private fun surfaceAreaFromNet(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val side = 3 + d.ordinal + rng.nextInt(0, 6)
         val area = 6 * side * side
@@ -1150,24 +1315,29 @@ object Grade6MasteryGenerators {
     }
 
     private fun statisticalVsNot(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = when (d) {
-            MasteryDifficulty.BASIC -> "Is “How old are the students in my school?” a statistical question? Why?"
-            MasteryDifficulty.MEDIUM -> "Is “How old am I?” a statistical question? Why?"
-            MasteryDifficulty.HARD -> "Is “What temperatures occur in this room over a month?” a statistical question? Why?"
-        }
-        val correct = when (d) {
-            MasteryDifficulty.BASIC, MasteryDifficulty.HARD ->
-                "Yes, because you anticipate variability in the data"
-            MasteryDifficulty.MEDIUM ->
-                "No, because it has a single definite answer and no anticipated variability"
-        }
-        val opposite = if (correct.startsWith("Yes")) {
-            "No, because the question uses a number"
-        } else {
-            "Yes, because any question with a number is statistical"
-        }
+        val yes = "Yes, because you anticipate variability in the data"
+        val no = "No, because it has a single definite answer and no anticipated variability"
+        val (question, isStat) = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                "How old are the students in my school?" to true,
+                "How many letters are in my first name?" to false,
+                "What are the favorite colors of students in my class?" to true
+            )
+            MasteryDifficulty.MEDIUM -> listOf(
+                "How old am I?" to false,
+                "How many hours do sixth graders sleep on school nights?" to true,
+                "How many days are in March?" to false
+            )
+            MasteryDifficulty.HARD -> listOf(
+                "What temperatures occur in this room over a month?" to true,
+                "What was the high temperature in our town yesterday?" to false,
+                "How much did the dogs at the shelter weigh this week?" to true
+            )
+        }.random(rng)
+        val correct = if (isStat) yes else no
+        val opposite = if (isStat) "No, because the question uses a number" else "Yes, because any question with a number is statistical"
         return choices(
-            id, s, sk, d, k, prompt, "variability?", correct,
+            id, s, sk, d, k, "Is “$question” a statistical question? Why?", "variability?", correct,
             listOf(
                 TaggedChoice(correct),
                 TaggedChoice(opposite, "number-equals-stat", "A statistical question is about anticipated variability, not merely about numbers."),
@@ -1175,134 +1345,260 @@ object Grade6MasteryGenerators {
                 TaggedChoice("It depends only on how many people you ask", "sample-size", "The key is whether the question anticipates variability, not only the sample size.")
             ),
             "A statistical question anticipates variability in the data.",
-            listOf("Ask whether you expect a range of answers.", "If you do, the question is statistical.", correct),
+            listOf("Ask whether you expect a range of answers.", if (isStat) "You do, so the question is statistical." else "There is one definite answer, so it is not statistical.", correct + "."),
             rng
         )
     }
-
     private fun anticipateVariability(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "For “How many books did students in this class read last month?”, what variability would you anticipate?"
-        val correct = "Different students will have different book counts"
-        return choices(
-            id, s, sk, d, k, prompt, "variable counts", correct,
-            listOf(
-                TaggedChoice(correct),
-                TaggedChoice("Every student will have read the same number of books", "no-variability", "A statistical question anticipates that the counts will vary."),
-                TaggedChoice("There will be no data to collect", "no-data", "You would collect a count from each student."),
-                TaggedChoice("The only possible answer is 0", "zero-only", "Some students may have read 0 books, but others may have read more.")
-            ),
-            "Name the kind of variability you expect in the answers.",
-            listOf("The question is about many students, not one fact.", "Reading habits differ.", "You anticipate a collection of different counts."),
-            rng
-        )
+        return when (d) {
+            MasteryDifficulty.BASIC, MasteryDifficulty.MEDIUM -> {
+                val bank = if (d == MasteryDifficulty.BASIC) listOf(
+                    Triple("How many books did students in this class read last month?", "book counts", "students"),
+                    Triple("How tall are the sixth graders at our school?", "heights", "students"),
+                    Triple("How many pets do families on our street have?", "pet counts", "families")
+                ) else listOf(
+                    Triple("How long does it take students in our class to get to school?", "travel times", "students"),
+                    Triple("How many hours of sleep did students get last night?", "amounts of sleep", "students"),
+                    Triple("How much does a backpack weigh for students in our grade?", "backpack weights", "students")
+                )
+                val (q, what, who) = bank.random(rng)
+                val prompt = "For “$q”, what variability would you anticipate?"
+                val correct = "Different $who will give different $what"
+                choices(
+                    id, s, sk, d, k, prompt, "variability", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Every one of the $who will give the same answer", "no-variability", "A statistical question expects the answers to vary."),
+                        TaggedChoice("There will be no data to collect", "no-data", "You would collect one answer from each of the $who."),
+                        TaggedChoice("Only one answer is possible, so it is not statistical", "single-answer", "Many different answers are possible, which is what makes it statistical.")
+                    ),
+                    "Name the kind of variability you expect in the answers.",
+                    listOf("The question is asked of many $who, not about one fact.", "Their $what will differ.", "You anticipate a collection of different values."),
+                    rng
+                )
+            }
+            MasteryDifficulty.HARD -> {
+                val (stat, notStat) = listOf(
+                    "How many minutes do students in my class spend on homework each night?" to "How many minutes did I spend on homework last night?",
+                    "What are the heights of the trees in the park?" to "How tall is the tallest tree in the park?",
+                    "How many text messages do students in our grade send in a day?" to "How many students are in our grade?"
+                ).random(rng)
+                val prompt = "Which question is a statistical question that anticipates variability?"
+                choices(
+                    id, s, sk, d, k, prompt, "anticipates variability", stat,
+                    listOf(
+                        TaggedChoice(stat),
+                        TaggedChoice(notStat, "single-answer", "This has one definite answer, so it does not anticipate variability."),
+                        TaggedChoice("What is 25 × 4?", "number-equals-stat", "A question with a number in it is not automatically statistical; this has one answer."),
+                        TaggedChoice("What day of the week is today?", "fact", "This is a single fact, with no variability in the answers.")
+                    ),
+                    "A statistical question expects a range of different answers.",
+                    listOf("Ask whether you expect different answers from different people or objects.", "Only one choice collects many varying values.", "That one is the statistical question."),
+                    rng
+                )
+            }
+        }
     }
 
     private fun centerSpreadShape(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "A set of quiz scores is bunched between 80 and 90, with a typical score near 85, and a small tail of lower scores. Which description of center, spread, and shape is best?"
-        val correct = "Center near 85, tight spread around 80–90, slightly left-skewed"
+        val (context, unit) = listOf("quiz scores" to "points", "jump distances" to "inches", "reaction times" to "hundredths of a second").random(rng)
+        val center = when (d) {
+            MasteryDifficulty.BASIC -> listOf(40, 50, 60).random(rng)
+            MasteryDifficulty.MEDIUM -> listOf(65, 75, 85).random(rng)
+            MasteryDifficulty.HARD -> listOf(52, 68, 74).random(rng)
+        }
+        val r = if (d == MasteryDifficulty.BASIC) 5 else rng.nextInt(3, 7)
+        val lo = center - r
+        val hi = center + r
+        // BASIC: symmetric; MEDIUM/HARD: tail to one side.
+        val tail = when (d) {
+            MasteryDifficulty.BASIC -> 0
+            else -> if (rng.nextBoolean()) -1 else 1
+        }
+        val tailText = when (tail) { -1 -> ", with a small tail of lower values"; 1 -> ", with a small tail of higher values"; else -> ", and it falls off evenly on both sides" }
+        val shape = when (tail) { -1 -> "skewed left"; 1 -> "skewed right"; else -> "roughly symmetric" }
+        val wrongShape = when (tail) { -1 -> "skewed right"; 1 -> "skewed left"; else -> "skewed right" }
+        val prompt = "A set of $context ($unit) is bunched between $lo and $hi, with a typical value near $center$tailText. Which description of center, spread, and shape is best?"
+        val correct = "Center near $center, most values from $lo to $hi, $shape"
         return choices(
             id, s, sk, d, k, prompt, "center/spread/shape", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("Center near 80, wide spread from 0 to 100, symmetric", "mismatch", "The scores are bunched from 80 to 90 with a typical value near 85 and a left tail."),
-                TaggedChoice("No center can be described, because the scores vary", "vary-no-center", "A distribution can have both a center and a spread."),
-                TaggedChoice("The shape is uniform from 80 to 90 with no tail", "no-tail", "The problem mentions a small tail of lower scores.")
+                TaggedChoice("Center near $center, most values from $lo to $hi, $wrongShape", "tail-direction", "The shape is named for the side the tail is on${if (tail == 0) "; here there is no tail" else ""}."),
+                TaggedChoice("Center near $lo, most values from 0 to ${hi * 2}, $shape", "center-at-edge", "The typical value is near $center, and most values sit between $lo and $hi."),
+                TaggedChoice("No center can be described, because the values vary", "vary-no-center", "A distribution can have both a center and a spread.")
             ),
             "Describe a typical center, the spread, and the overall shape.",
-            listOf("The typical score is near 85.", "Most values sit between 80 and 90.", "A tail of lower scores makes the shape slightly left-skewed."),
+            listOf("The typical value is near $center.", "Most values sit between $lo and $hi.", "The shape is $shape."),
             rng
         )
     }
 
     private fun describeDistribution(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "Daily high temperatures (°C) are 18, 19, 19, 20, 20, 21, 29. Which description in context is best?"
-        val correct = "Typical highs are about 20°C, closely grouped, with one unusually warm day of 29°C"
+        val base = rng.nextInt(15, 24)
+        val cluster = when (d) {
+            MasteryDifficulty.BASIC -> listOf(base - 1, base, base, base + 1, base + 1, base + 2)
+            MasteryDifficulty.MEDIUM -> listOf(base - 2, base - 1, base - 1, base, base, base + 1)
+            MasteryDifficulty.HARD -> listOf(base - 2, base - 1, base, base, base, base + 1, base + 1, base + 2)
+        }
+        val jump = rng.nextInt(8, 13)
+        val outlier = when (d) {
+            MasteryDifficulty.BASIC -> null
+            MasteryDifficulty.MEDIUM -> base + jump
+            MasteryDifficulty.HARD -> base - jump
+        }
+        val values = (cluster + listOfNotNull(outlier)).sorted()
+        val prompt = "Daily high temperatures (°C) were ${values.joinToString(", ")}. Which description in context is best?"
+        val correct = when {
+            outlier == null -> "Typical highs are about $base°C and closely grouped, with no unusual days"
+            outlier > base -> "Typical highs are about $base°C, closely grouped, with one unusually warm day of $outlier°C"
+            else -> "Typical highs are about $base°C, closely grouped, with one unusually cold day of $outlier°C"
+        }
+        val extreme = outlier ?: values.last()
         return choices(
             id, s, sk, d, k, prompt, "temps in context", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("Every day was 29°C", "outlier-as-all", "29°C is a striking high; most days are near 20°C."),
-                TaggedChoice("The temperatures have no pattern", "no-pattern", "There is a tight cluster near 20°C plus one high deviation."),
-                TaggedChoice("The center is 18°C and the days are spread uniformly from 18 to 29", "uniform", "Six of the seven values sit from 18 to 21, not uniformly out to 29.")
+                TaggedChoice("Every day was about $extreme°C", "extreme-as-typical", "Most days are near $base°C; $extreme°C is ${if (outlier == null) "just the edge of the group" else "a single unusual day"}."),
+                TaggedChoice("The temperatures have no pattern", "no-pattern", "There is a tight cluster near $base°C${if (outlier == null) "" else " plus one unusual day"}."),
+                TaggedChoice("The temperatures are spread evenly from ${values.first()} to ${values.last()}°C", "uniform", "Most values bunch near $base°C instead of spreading evenly.")
             ),
-            "Describe center, spread, and striking deviations in the language of the situation.",
-            listOf("Most highs are near 19–21°C.", "The center is about 20°C.", "29°C is an unusually warm day."),
+            "Describe the center, the spread, and any striking deviations in the language of the situation.",
+            listOfNotNull("Most highs are near ${cluster.first()}–${cluster.last()}°C.", "The center is about $base°C.", outlier?.let { "$it°C is far from the rest, so call it out." }),
             rng
         )
     }
 
     private fun measureOfCenter(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val median = 12 + d.ordinal * 3
-        val prompt = "The median of a class’s travel times is $median minutes. What does that number summarize?"
+        val median = 12 + d.ordinal * 3 + rng.nextInt(0, 5)
+        val useMean = d == MasteryDifficulty.HARD && rng.nextBoolean()
+        val measure = if (useMean) "mean" else "median"
+        val prompt = "The $measure of a class’s travel times is $median minutes. What does that number summarize?"
         val correct = "It is a one-number summary of all the travel times"
         return choices(
-            id, s, sk, d, k, prompt, "median=$median", correct,
+            id, s, sk, d, k, prompt, "$measure=$median", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("It is the amount of variation in the travel times", "variation", "A median is a measure of center, not of variation."),
+                TaggedChoice("It is the amount of variation in the travel times", "variation", "A $measure is a measure of center, not of variation."),
                 TaggedChoice("It is each student’s travel time", "all-values", "A measure of center is one number, not the full list."),
-                TaggedChoice("It is the number of students in the class", "count", "The median is a typical time, in minutes, not a head count.")
+                TaggedChoice("It is the number of students in the class", "count", "The $measure is a typical time, in minutes, not a head count.")
             ),
             "A measure of center summarizes all of the values with a single number.",
-            listOf("The median is a measure of center.", "It is one number that summarizes the data set.", "It does not, by itself, describe the spread."),
+            listOf("The $measure is a measure of center.", "It is one number that summarizes the data set.", "It does not, by itself, describe the spread."),
             rng
         )
     }
 
     private fun measureOfVariation(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "Two teams have the same mean score, but Team A has MAD 2 and Team B has MAD 9. What does that say?"
-        val correct = "Team B’s scores vary more than Team A’s"
-        return choices(
-            id, s, sk, d, k, prompt, "MAD 2 vs 9", correct,
-            listOf(
-                TaggedChoice(correct),
-                TaggedChoice("Team A has the higher typical score", "mad-as-center", "The means are the same. MAD measures variation, not center."),
-                TaggedChoice("The teams have the same variability", "ignore-mad", "A MAD of 9 is much larger than a MAD of 2."),
-                TaggedChoice("Team B must have a larger mean", "force-mean", "The problem says the means are the same.")
-            ),
-            "A measure of variation is a single number describing how the values vary.",
-            listOf("The centers (means) match.", "MAD 9 is larger than MAD 2.", "Team B’s scores are more spread out."),
-            rng
-        )
+        val small = rng.nextInt(1, 4)
+        val big = small + rng.nextInt(4, 9)
+        val aIsBig = rng.nextBoolean()
+        val (madA, madB) = if (aIsBig) big to small else small to big
+        val more = if (aIsBig) "Team A" else "Team B"
+        val less = if (aIsBig) "Team B" else "Team A"
+        return when (d) {
+            MasteryDifficulty.BASIC -> choices(
+                id, s, sk, d, k, "Two teams have the same mean score, but Team A has MAD $madA and Team B has MAD $madB. What does that say?", "MAD $madA vs $madB",
+                "$more’s scores vary more than $less’s",
+                listOf(
+                    TaggedChoice("$more’s scores vary more than $less’s"),
+                    TaggedChoice("$more has the higher typical score", "mad-as-center", "The means are the same. MAD measures variation, not center."),
+                    TaggedChoice("The teams have the same variability", "ignore-mad", "A MAD of $big is larger than a MAD of $small."),
+                    TaggedChoice("$less’s scores vary more than $more’s", "reversed", "A larger MAD means more variation, and $more has the larger MAD.")
+                ),
+                "A measure of variation is one number that describes how spread out the values are.",
+                listOf("The means match.", "MAD $big is larger than MAD $small.", "$more’s scores are more spread out."),
+                rng
+            )
+            MasteryDifficulty.MEDIUM -> choices(
+                id, s, sk, d, k, "Two classes have the same median test score. Class A has IQR ${madA * 2} and Class B has IQR ${madB * 2}. Which statement is true?", "IQR",
+                "The middle half of ${more.replace("Team", "Class")}’s scores is more spread out",
+                listOf(
+                    TaggedChoice("The middle half of ${more.replace("Team", "Class")}’s scores is more spread out"),
+                    TaggedChoice("${more.replace("Team", "Class")} has a higher median score", "iqr-as-center", "The medians are the same. IQR measures spread."),
+                    TaggedChoice("IQR ${big * 2} means ${big * 2} students took the test", "iqr-as-count", "IQR is a distance between quartiles, in points, not a head count."),
+                    TaggedChoice("The middle half of ${less.replace("Team", "Class")}’s scores is more spread out", "reversed", "The larger IQR belongs to ${more.replace("Team", "Class")}.")
+                ),
+                "IQR = Q3 − Q1 measures the spread of the middle half of the data.",
+                listOf("The medians match.", "IQR ${big * 2} is larger than IQR ${small * 2}.", "So the middle half of ${more.replace("Team", "Class")}’s scores is more spread out."),
+                rng
+            )
+            MasteryDifficulty.HARD -> {
+                val meanA = rng.nextInt(60, 75)
+                val meanB = meanA + rng.nextInt(5, 15)
+                val correct = "Team B scores higher on average, and $more’s scores vary more"
+                choices(
+                    id, s, sk, d, k, "Team A: mean $meanA, MAD $madA. Team B: mean $meanB, MAD $madB. Which statement is true?", "mean and MAD",
+                    correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Team B scores higher on average, and $less’s scores vary more", "reversed", "A larger MAD means more variation; $more has the larger MAD."),
+                        TaggedChoice("Team A scores higher on average, because ${if (madA > madB) "its MAD is larger" else "its mean is listed first"}", "mad-as-center", "Compare the means for center: $meanB is greater than $meanA."),
+                        TaggedChoice("The MADs show which team has more players", "mad-as-count", "MAD is the average distance from the mean, not a count.")
+                    ),
+                    "Use the mean to compare centers and the MAD to compare variation.",
+                    listOf("Center: Team B’s mean $meanB is greater than $meanA.", "Variation: MAD $big is greater than MAD $small.", correct + "."),
+                    rng
+                )
+            }
+        }
     }
 
     private fun dotPlots(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
         val target = 4 + rng.nextInt(0, 6)
         val stack = 2 + rng.nextInt(1, 5)
-        val extras = listOf(target - 2, target - 1, target + 3).map { it.coerceAtLeast(1) }
-        val values = (List(stack) { target } + extras + extras.take(1)).sorted()
-        val prompt = "The wait times ${values.joinToString(", ")} minutes will be shown on a dot plot. How many dots should be stacked at $target?"
-        return numeric(
-            id, s, sk, d, k, prompt, "$stack dots at $target", "$stack", listOf("$stack"),
-            "A dot plot stacks a dot for each observation at that value.",
-            listOf("The value $target appears $stack times in the list.", "Place $stack dots in a stack at $target.", "The other values get their own stacks.")
-        )
+        val extras = when (d) {
+            MasteryDifficulty.BASIC -> listOf(target - 2, target - 1, target + 3)
+            MasteryDifficulty.MEDIUM -> listOf(target - 2, target - 1, target - 1, target + 1, target + 3)
+            MasteryDifficulty.HARD -> listOf(target - 3, target - 2, target - 1, target + 1, target + 1, target + 2, target + 4)
+        }
+        val values = (List(stack) { target } + extras).sorted()
+        return when (d) {
+            MasteryDifficulty.HARD -> {
+                val above = values.count { it > target }
+                numeric(
+                    id, s, sk, d, k,
+                    "The wait times ${values.joinToString(", ")} minutes are shown on a dot plot. How many dots are to the right of $target?",
+                    "$above dots right of $target", "$above", listOf("$above"),
+                    "Each observation is one dot. Count the dots at values greater than $target.",
+                    listOf("Values greater than $target: ${values.filter { it > target }.joinToString(", ")}.", "Each is one dot.", "There are $above dots to the right of $target.")
+                )
+            }
+            else -> numeric(
+                id, s, sk, d, k,
+                "The wait times ${values.joinToString(", ")} minutes will be shown on a dot plot. How many dots should be stacked at $target?",
+                "$stack dots at $target", "$stack", listOf("$stack"),
+                "A dot plot stacks one dot for each observation at that value.",
+                listOf("The value $target appears $stack times in the list.", "Place $stack dots in a stack at $target.", "The other values get their own stacks.")
+            )
+        }
     }
 
     private fun histograms(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val count = 5 + d.ordinal * 2
-        val prompt = "Scores from 0 to 100 are grouped in intervals of 10. If $count students scored in the 80s, how is that shown on a histogram?"
-        val correct = "A bar of height $count over the 80s interval"
+        val count = 5 + d.ordinal * 2 + rng.nextInt(0, 4)
+        val decade = listOf(60, 70, 80, 90).filter { it != count }.random(rng)
+        val prompt = "Scores from 0 to 100 are grouped in intervals of 10. If $count students scored in the ${decade}s, how is that shown on a histogram?"
+        val correct = "A bar of height $count over the ${decade}s interval"
         return choices(
             id, s, sk, d, k, prompt, "bar height $count", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("A single dot at 80", "dot-plot", "A histogram uses bar height for the count in an interval, not one dot per interval."),
-                TaggedChoice("A bar of height 80 over the interval $count", "swapped", "The bar’s height is the count $count, not the score 80."),
-                TaggedChoice("$count separate bars in the 80s", "one-per-student", "All $count scores in that interval belong in one bar.")
+                TaggedChoice("A single dot at $decade", "dot-plot", "A histogram uses bar height for the count in an interval, not one dot per interval."),
+                TaggedChoice("A bar of height $decade over the interval $count", "swapped", "The bar’s height is the count $count, not the score $decade."),
+                TaggedChoice("$count separate bars in the ${decade}s", "one-per-student", "All $count scores in that interval belong in one bar.")
             ),
             "A histogram’s bar height shows how many observations fall in the interval.",
-            listOf("The 80s is one numerical interval.", "Its bar height is the count $count.", "Neighboring bars touch because the axis is a number line."),
+            listOf("The ${decade}s is one numerical interval.", "Its bar height is the count $count.", "Neighboring bars touch because the axis is a number line."),
             rng
         )
     }
 
     private fun boxPlots(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val min = 4
-        val q1 = 6
-        val med = 8
-        val q3 = 11 + d.ordinal
-        val max = 15 + d.ordinal
+        val min = rng.nextInt(2, 6)
+        val q1 = min + rng.nextInt(1, 4)
+        val med = q1 + rng.nextInt(1, 4)
+        val q3 = med + rng.nextInt(2, 4) + d.ordinal
+        val max = q3 + rng.nextInt(2, 6) + d.ordinal
         val prompt = "A data set has minimum $min, first quartile $q1, median $med, third quartile $q3, and maximum $max. Which description of its box plot is correct?"
         val correct = "The box goes from $q1 to $q3 with a line at $med, and whiskers to $min and $max"
         return choices(
@@ -1336,54 +1632,162 @@ object Grade6MasteryGenerators {
     }
 
     private fun attributeUnits(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "A data set is 32, 28, 31, 30. The teacher says they are midday temperatures from a shaded thermometer in °C. How should you describe the attribute?"
-        val correct = "Midday temperature in °C, measured with a shaded thermometer"
+        data class Ctx(val values: String, val attr: String, val unit: String, val method: String, val wrongAttr: String)
+        val bank = when (d) {
+            MasteryDifficulty.BASIC -> listOf(
+                Ctx("32, 28, 31, 30", "Midday temperature", "°C", "read from a thermometer", "Air pressure in kilopascals"),
+                Ctx("142, 150, 147, 139", "Student height", "cm", "measured with a tape measure", "Student weight in kilograms")
+            )
+            MasteryDifficulty.MEDIUM -> listOf(
+                Ctx("12.4, 11.9, 13.1, 12.7", "100-meter run time", "seconds", "timed with a stopwatch", "Distance run in meters"),
+                Ctx("4.2, 5.0, 3.8, 4.6", "Backpack mass", "kg", "weighed on a bathroom scale", "Number of books in each backpack")
+            )
+            MasteryDifficulty.HARD -> listOf(
+                Ctx("18, 22, 25, 19", "Plant height after 3 weeks", "cm", "measured from the soil to the top leaf", "Number of leaves on each plant"),
+                Ctx("35, 41, 38, 44", "Daily rainfall", "mm", "collected in a rain gauge", "Number of rainy days")
+            )
+        }
+        val c = bank.random(rng)
+        val prompt = "A data set is ${c.values}. The teacher says each value is a ${c.attr.lowercase()} in ${c.unit}, ${c.method}. How should you describe the attribute?"
+        val correct = "${c.attr} in ${c.unit}, ${c.method}"
         return choices(
             id, s, sk, d, k, prompt, "attribute + units", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("The numbers 32, 28, 31, 30, with no units", "no-units", "A summary should name the attribute, how it was measured, and the units."),
-                TaggedChoice("Air pressure in kilopascals", "wrong-attr", "The teacher said these are midday temperatures in °C."),
-                TaggedChoice("Midday temperature, but the unit cannot be known", "units-unknown", "The unit was given: degrees Celsius.")
+                TaggedChoice("The numbers ${c.values}, with no units", "no-units", "A summary should name the attribute, how it was measured, and the units."),
+                TaggedChoice(c.wrongAttr, "wrong-attr", "The teacher said each value is a ${c.attr.lowercase()} in ${c.unit}."),
+                TaggedChoice("${c.attr}, but the unit cannot be known", "units-unknown", "The unit was given: ${c.unit}.")
             ),
-            "Name the attribute, the measurement method if known, and the units.",
-            listOf("The attribute is midday temperature.", "It was measured with a shaded thermometer.", "The unit is °C."),
+            "Name the attribute, how it was measured, and the units.",
+            listOf("The attribute is ${c.attr.lowercase()}.", "It was ${c.method}.", "The unit is ${c.unit}."),
             rng
         )
     }
 
     private fun centerAndVariability(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "Walking times in minutes are 10, 11, 12, 12, 13, 40. The median is 12 and the IQR is 2. Which summary in context is best?"
-        val correct = "Walks typically took 12 minutes with little spread, except one much longer 40-minute walk"
+        val m = rng.nextInt(10, 20)
+        val cluster = when (d) {
+            MasteryDifficulty.BASIC -> listOf(m - 2, m - 1, m, m, m + 1, m + 2)
+            MasteryDifficulty.MEDIUM -> listOf(m - 2, m - 1, m, m, m + 1)
+            MasteryDifficulty.HARD -> listOf(m - 3, m - 1, m - 1, m, m, m + 1, m + 2)
+        }
+        val outlier = when (d) {
+            MasteryDifficulty.BASIC -> null
+            MasteryDifficulty.MEDIUM -> m + rng.nextInt(20, 30)
+            MasteryDifficulty.HARD -> if (rng.nextBoolean()) m + rng.nextInt(20, 30) else (m - rng.nextInt(7, 9)).coerceAtLeast(1)
+        }
+        val values = (cluster + listOfNotNull(outlier)).sorted()
+        val med = medianText(values)
+        val iqr = iqrText(values)
+        val prompt = "Walking times in minutes are ${values.joinToString(", ")}. The median is $med and the IQR is $iqr. Which summary in context is best?"
+        val correct = when {
+            outlier == null -> "Walks typically took about $med minutes with little spread and no unusual walks"
+            outlier > m -> "Walks typically took about $med minutes with little spread, except one much longer $outlier-minute walk"
+            else -> "Walks typically took about $med minutes with little spread, except one much shorter $outlier-minute walk"
+        }
+        val extreme = outlier ?: values.last()
         return choices(
-            id, s, sk, d, k, prompt, "median 12, IQR 2", correct,
+            id, s, sk, d, k, prompt, "median $med, IQR $iqr", correct,
             listOf(
                 TaggedChoice(correct),
-                TaggedChoice("Every walk took 40 minutes", "outlier-only", "40 minutes is a striking deviation; the typical walk is 12 minutes."),
-                TaggedChoice("The IQR of 2 means two people walked", "iqr-as-count", "IQR is a measure of variability, in minutes, not a head count."),
-                TaggedChoice("There is no overall pattern in the times", "no-pattern", "Most times cluster near 12 minutes, with one striking deviation.")
+                TaggedChoice("Every walk took about $extreme minutes", "outlier-only", "Most walks are near $med minutes; $extreme is not typical."),
+                TaggedChoice("The IQR of $iqr means $iqr people walked", "iqr-as-count", "IQR is a measure of spread, in minutes, not a head count."),
+                TaggedChoice("There is no overall pattern in the times", "no-pattern", "Most times cluster near $med minutes.")
             ),
-            "Give a center, a variability measure, the overall pattern, and striking deviations, in context.",
-            listOf("The median walk is 12 minutes.", "An IQR of 2 minutes shows a tight middle spread.", "40 minutes is a striking longer walk."),
+            "Give a center, a measure of variability, the overall pattern, and any striking deviations, in context.",
+            listOfNotNull("The median walk is $med minutes.", "An IQR of $iqr minutes shows a tight middle spread.", outlier?.let { "$it minutes is a striking deviation." }),
             rng
         )
     }
 
     private fun chooseMeasure(s: MasteryStandard, sk: MasterySubSkill, d: MasteryDifficulty, k: MasteryItemKind, rng: Random, id: String): MathProblem {
-        val prompt = "House prices in a neighborhood are mostly close together, with one extremely expensive house. Which measure of center might you prefer, and why?"
-        val correct = "The median, because the mean would be pulled up by the expensive house"
-        return choices(
-            id, s, sk, d, k, prompt, "median vs mean", correct,
-            listOf(
-                TaggedChoice(correct),
-                TaggedChoice("The mean, because an outlier should always define the typical price", "mean-pulled", "A single expensive house pulls the mean up, so the median often better describes a typical home."),
-                TaggedChoice("Neither measure can be used when values vary", "no-measure", "Variation is expected; you still choose a center that fits the shape and context."),
-                TaggedChoice("The IQR, because it is a measure of center", "iqr-center", "IQR is a measure of variability, not of center.")
-            ),
-            "Let the shape and the context help you choose a measure, and explain the choice.",
-            listOf("The distribution is clustered with one striking high value.", "The mean would be pulled up.", "The median better describes a typical price here."),
-            rng
-        )
+        return when (d) {
+            MasteryDifficulty.BASIC -> {
+                val (thing, outlierText) = listOf(
+                    "House prices in a neighborhood" to "one extremely expensive house",
+                    "Weekly allowances in a class" to "one student who gets far more than everyone else",
+                    "Commute times for a group of workers" to "one worker with a very long commute"
+                ).random(rng)
+                val correct = "The median, because the mean would be pulled toward the extreme value"
+                choices(
+                    id, s, sk, d, k, "$thing are mostly close together, with $outlierText. Which measure of center might you prefer, and why?", "median vs mean", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("The mean, because an extreme value should define the typical value", "mean-pulled", "One extreme value pulls the mean, so the median often better describes a typical value."),
+                        TaggedChoice("Neither measure can be used when values vary", "no-measure", "Variation is expected; you still choose a center that fits the shape."),
+                        TaggedChoice("The IQR, because it is a measure of center", "iqr-center", "IQR measures variability, not center.")
+                    ),
+                    "Let the shape and the context help you choose a measure, and explain the choice.",
+                    listOf("Most values are close together.", "One extreme value would pull the mean.", "The median better describes a typical value here."),
+                    rng
+                )
+            }
+            MasteryDifficulty.MEDIUM -> {
+                val thing = listOf("Test scores in a class", "Heights of players on a team", "Daily temperatures in a week").random(rng)
+                val correct = "The mean, because the data are roughly symmetric with no outliers, so it uses every value fairly"
+                choices(
+                    id, s, sk, d, k, "$thing form a roughly symmetric distribution with no outliers. Which measure of center works well, and why?", "symmetric", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("The median, because the mean can never be used", "median-always", "With symmetric data and no outliers, the mean and median are close, and the mean is a fine choice."),
+                        TaggedChoice("The range, because it shows the typical value", "range-center", "The range is a measure of spread, not center."),
+                        TaggedChoice("The largest value, because it is the most important", "max-center", "A measure of center describes a typical value, not the largest.")
+                    ),
+                    "For symmetric data without outliers, the mean is a good summary of center.",
+                    listOf("The distribution is roughly symmetric.", "There are no outliers to pull the mean.", "The mean works well and uses every value."),
+                    rng
+                )
+            }
+            MasteryDifficulty.HARD -> {
+                val thing = listOf("Hours of video games played per week", "Number of songs on students’ phones", "Minutes spent waiting for a bus").random(rng)
+                val correct = "Median and IQR, because the outlier would distort the mean and MAD"
+                choices(
+                    id, s, sk, d, k, "$thing are mostly clustered, but the data are skewed with one extreme value. Which pair of measures best describes center and spread?", "median & IQR", correct,
+                    listOf(
+                        TaggedChoice(correct),
+                        TaggedChoice("Mean and MAD, because they use every value, including the outlier", "mean-mad-skewed", "Because they use every value, the mean and MAD are pulled by the outlier."),
+                        TaggedChoice("Median and MAD, because any two measures can be mixed", "mixed-pair", "Pair the median with the IQR; the MAD is measured from the mean."),
+                        TaggedChoice("Mean and IQR, because the IQR ignores the outlier", "half-fix", "The mean would still be pulled by the outlier.")
+                    ),
+                    "For skewed data or outliers, use the median with the IQR. For symmetric data, the mean with the MAD.",
+                    listOf("The data are skewed with an extreme value.", "The median and IQR resist extreme values.", "Use the median for center and the IQR for spread."),
+                    rng
+                )
+            }
+        }
+    }
+
+    private fun fracText(num: Int, den: Int): String {
+        val g = gcd(num, den)
+        val n = num / g
+        val dd = den / g
+        return if (dd == 1) "$n" else "$n/$dd"
+    }
+
+    /** Decimal form of num/den when it terminates within 3 places (e.g. 3/2 -> "1.5"), else null. */
+    private fun decimalAlias(num: Int, den: Int): String? {
+        val g = gcd(num, den)
+        var r = den / g
+        while (r % 2 == 0) r /= 2
+        while (r % 5 == 0) r /= 5
+        if (r != 1 || den / g == 1) return null
+        val text = trimDec(num.toDouble() / den)
+        return if (abs(text.toDouble() - num.toDouble() / den) < 1e-9) text else null
+    }
+
+    private fun medianOf(sorted: List<Int>): Double {
+        val n = sorted.size
+        return if (n % 2 == 1) sorted[n / 2].toDouble() else (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
+    }
+
+    private fun medianText(values: List<Int>): String = trimDec(medianOf(values.sorted()))
+
+    private fun iqrText(values: List<Int>): String {
+        val v = values.sorted()
+        val half = v.size / 2
+        val lower = v.take(half)
+        val upper = v.takeLast(half)
+        return trimDec(medianOf(upper) - medianOf(lower))
     }
 
     private fun choices(
@@ -1400,7 +1804,9 @@ object Grade6MasteryGenerators {
         steps: List<String>,
         rng: Random
     ): MathProblem {
-        val unique = tagged.distinctBy { it.answer }
+        val unique = tagged
+            .filter { it.misconceptionId == null || it.answer.trim() != correct.trim() }
+            .distinctBy { it.answer.trim() }
         val shuffled = unique.shuffled(rng)
         return MathProblem(
             id = id,
