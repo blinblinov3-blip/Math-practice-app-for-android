@@ -18,6 +18,9 @@ object RpMasteryGenerators {
         rng: Random,
         id: String
     ): MathProblem {
+        // Standards from an installed (non-built-in) grade pack use that pack's own generators.
+        com.example.domain.packs.GradePacks.registry.packForStandard(standard.code)?.takeIf { !it.builtIn }
+            ?.let { return it.generate(standard, subSkill, difficulty, kind, rng, id) }
         // A standard's mixed check on its anchor sub-skill is an understanding (conceptual) item,
         // so MASTERED always requires at least one "why / is this allowed" question.
         if (kind == MasteryItemKind.MIXED_CHECK && ConceptualGenerators.isAnchor(standard, subSkill)) {
@@ -35,6 +38,8 @@ object RpMasteryGenerators {
         rng: Random,
         id: String
     ): MathProblem {
+        com.example.domain.packs.GradePacks.registry.packForStandard(standard.code)?.takeIf { !it.builtIn }
+            ?.let { return it.generateRaw(standard, subSkill, difficulty, kind, rng, id) }
         val builder = when (subSkill.id) {
             "6.RP.A.1.ratio-language" -> ::ratioLanguage
             "6.RP.A.1.part-to-part-whole" -> ::partToPartWhole

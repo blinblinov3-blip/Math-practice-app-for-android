@@ -302,7 +302,7 @@ object CurriculumRepository {
 
     /** Exact grading: every mathematically equal form is accepted, see [com.example.domain.math.AnswerGrader]. */
     fun isAnswerCorrect(problem: MathProblem, rawInput: String): Boolean =
-        com.example.domain.math.AnswerGrader.isCorrect(problem, rawInput)
+        com.example.domain.math.engine.MathEngines.checker.isCorrect(problem, rawInput)
 
     private fun present(problem: MathProblem): MathProblem = PreSubmitCopy.sanitized(problem)
     private fun present(problems: List<MathProblem>): List<MathProblem> = problems.map(::present)

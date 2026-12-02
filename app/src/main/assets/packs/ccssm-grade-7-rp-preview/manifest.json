@@ -1,0 +1,19 @@
+{
+  "id": "ccssm-grade-7-rp-preview",
+  "grade": 7,
+  "title": "Grade 7",
+  "subtitle": "Preview: Ratios & Proportional Relationships only",
+  "version": "0.1.0",
+  "schemaVersion": 1,
+  "minAppVersionCode": 11,
+  "order": 7,
+  "status": "preview",
+  "track": "ccssm",
+  "plugin": "builtin.ccssm",
+  "requiresPacks": ["ccssm-grade-6"],
+  "curriculum": {
+    "files": ["curriculum/rp_mastery_pilot.json", "curriculum/grade6_mastery.json"],
+    "grade": 7
+  },
+  "license": "Common Core State Standards © NGA Center/CCSSO (public license). App content © Math Mastery."
+}

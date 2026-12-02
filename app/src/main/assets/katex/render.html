@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="katex.min.css">
+<script src="katex.min.js"></script>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  #m { font-family: sans-serif; line-height: 1.45; word-wrap: break-word; }
+  #m.center { text-align: center; }
+  .katex { font-size: 1.08em; }
+</style>
+</head>
+<body>
+<div id="m" aria-hidden="true"></div>
+<script>
+// Math Mastery offline math renderer. KaTeX (MIT) is bundled in this folder; nothing is fetched.
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function render(json) {
+  var req = JSON.parse(json);
+  var el = document.getElementById('m');
+  el.style.color = req.color; el.style.fontSize = req.px + 'px';
+  el.className = req.center ? 'center' : '';
+  var html = '';
+  try {
+    for (var i = 0; i < req.parts.length; i++) {
+      var p = req.parts[i];
+      html += (p.m !== undefined)
+        ? katex.renderToString(p.m, { displayMode: false, throwOnError: true, trust: false, strict: 'ignore', output: 'html' })
+        : esc(p.t);
+    }
+  } catch (e) { AndroidMath.failed(req.id, String(e)); return; }
+  el.innerHTML = html;
+  requestAnimationFrame(function () { AndroidMath.measured(req.id, Math.ceil(el.getBoundingClientRect().height)); });
+}
+AndroidMath.ready();
+</script>
+</body>
+</html>

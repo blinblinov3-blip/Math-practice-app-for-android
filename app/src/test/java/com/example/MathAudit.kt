@@ -6,7 +6,7 @@ import com.example.domain.math.Rational
 import com.example.domain.mastery.MasteryCurriculum
 import com.example.domain.mastery.MasteryDifficulty
 import com.example.domain.mastery.MasteryItemKind
-import com.example.domain.mastery.RpMasteryGenerators
+import com.example.domain.packs.GradePack
 import com.example.domain.model.HighSchoolTrack
 import com.example.domain.model.MathProblem
 import com.example.domain.model.MathTier
@@ -22,14 +22,19 @@ object MathAudit {
 
     data class Source(val key: String, val problem: MathProblem)
 
-    /** Every problem every generator can make, across grades, levels and seeds. */
-    fun allProblems(catalog: MasteryCurriculum, seeds: LongRange = 1L..40L): Sequence<Source> = sequence {
-        catalog.standards.forEach { s ->
-            s.subSkills.forEach { k ->
-                MasteryDifficulty.entries.forEach { d ->
-                    MasteryItemKind.entries.forEach { kind ->
-                        for (seed in seeds) {
-                            yield(Source("mastery:${k.id}/$d", RpMasteryGenerators.generate(s, k, d, kind, Random(seed * 17 + kind.ordinal), "a$seed")))
+    /** Every problem every generator can make, across every registered grade pack (plus the test sample pack), levels and seeds. */
+    fun allProblems(catalog: MasteryCurriculum, seeds: LongRange = 1L..40L): Sequence<Source> =
+        allProblems(PackTestSupport.packsCovering(catalog), seeds)
+
+    fun allProblems(packs: List<GradePack>, seeds: LongRange = 1L..40L): Sequence<Source> = sequence {
+        packs.forEach { pack ->
+            pack.standards.forEach { s ->
+                s.subSkills.forEach { k ->
+                    MasteryDifficulty.entries.forEach { d ->
+                        MasteryItemKind.entries.forEach { kind ->
+                            for (seed in seeds) {
+                                yield(Source("${pack.id}:${k.id}/$d", pack.generate(s, k, d, kind, Random(seed * 17 + kind.ordinal), "a$seed")))
+                            }
                         }
                     }
                 }

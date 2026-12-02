@@ -31,10 +31,10 @@
           "lesson": {
             "explanationChunks": [
               "When you divide one fraction by another, you are asking how many of the second fraction fit into the first.",
-              "For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Three sixths make 1/2, and 2/3 is four sixths, so four 1/6 pieces fit? Wait — 2/3 is 4/6, so four groups of 1/6 fit into 2/3. The quotient is 4.",
+              "For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Write 2/3 as sixths: 2/3 = 4/6, so four 1/6-size pieces fit into 2/3. The quotient is 4.",
               "You can also think of a story: if you have 2/3 of a pan of brownies and each serving is 1/6 of the pan, you can serve 4 people."
             ],
-            "explanation": "When you divide one fraction by another, you are asking how many of the second fraction fit into the first. For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Three sixths make 1/2, and 2/3 is four sixths, so four 1/6 pieces fit? Wait — 2/3 is 4/6, so four groups of 1/6 fit into 2/3. The quotient is 4. You can also think of a story: if you have 2/3 of a pan of brownies and each serving is 1/6 of the pan, you can serve 4 people.",
+            "explanation": "When you divide one fraction by another, you are asking how many of the second fraction fit into the first. For example, (2/3) ÷ (1/6) asks: how many 1/6-size pieces fit into 2/3? Write 2/3 as sixths: 2/3 = 4/6, so four 1/6-size pieces fit into 2/3. The quotient is 4. You can also think of a story: if you have 2/3 of a pan of brownies and each serving is 1/6 of the pan, you can serve 4 people.",
             "whyItMatters": "Why it matters: Stories and models help you know what the number you get actually means, not just how to compute it.",
             "watchOut": [
               "The quotient is not always smaller than the starting number. Dividing by a fraction less than 1 makes a larger result.",

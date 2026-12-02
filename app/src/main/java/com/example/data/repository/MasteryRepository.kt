@@ -58,10 +58,27 @@ class MasteryRepository(
         clock = clock,
         statsDao = statsDao,
         catalogLoader = {
-            val texts = (listOf(RpMasteryJson.ASSET_PATH) + RpMasteryJson.EXTRA_ASSET_PATHS).map { path ->
-                context.assets.open(path).bufferedReader().use { it.readText() }
+            // Grade packs are discovered from assets/packs; the merged curriculum is the same one the
+            // app built from its two catalog files before packs existed.
+            val registry = com.example.domain.packs.GradePackRegistry.load(
+                read = { path ->
+                    try {
+                        context.assets.open(path).bufferedReader().use { it.readText() }
+                    } catch (e: java.io.IOException) {
+                        null
+                    }
+                },
+                onError = { dir, t -> android.util.Log.w("GradePacks", "Skipped pack $dir: ${t.message}") }
+            )
+            com.example.domain.packs.GradePacks.registry = registry
+            if (registry.packs.isNotEmpty()) {
+                registry.mergedCurriculum()
+            } else {
+                val texts = (listOf(RpMasteryJson.ASSET_PATH) + RpMasteryJson.EXTRA_ASSET_PATHS).map { path ->
+                    context.assets.open(path).bufferedReader().use { it.readText() }
+                }
+                RpMasteryJson.merge(texts.map(RpMasteryJson::parse))
             }
-            RpMasteryJson.merge(texts.map(RpMasteryJson::parse))
         }
     )
 

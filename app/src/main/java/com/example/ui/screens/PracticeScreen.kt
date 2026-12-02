@@ -449,7 +449,7 @@ private fun TierProgressionPracticeSection(
                         .padding(12.dp)
                 ) {
                     if (preSubmitHint.isNotBlank()) {
-                        Text(
+                        com.example.ui.math.MathText(
                             text = preSubmitHint,
                             style = MaterialTheme.typography.bodySmall,
                             color = axiomColors.onStreakContainer
@@ -543,7 +543,7 @@ private fun TierProgressionPracticeSection(
                             color = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(
+                        com.example.ui.math.MathText(
                             text = step,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface

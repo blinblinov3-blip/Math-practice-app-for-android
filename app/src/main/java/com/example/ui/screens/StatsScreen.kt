@@ -45,10 +45,11 @@ fun StatsScreen(
     viewModel: StatsViewModel,
     onBack: () -> Unit,
     onOpenPlacement: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    practiceHistory: (@Composable () -> Unit)? = null
 ) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
-    StatsContent(stats = stats, onBack = onBack, onOpenPlacement = onOpenPlacement, modifier = modifier)
+    StatsContent(stats = stats, onBack = onBack, onOpenPlacement = onOpenPlacement, modifier = modifier, practiceHistory = practiceHistory)
 }
 
 @Composable
@@ -56,7 +57,9 @@ fun StatsContent(
     stats: StatsSnapshot?,
     onBack: () -> Unit,
     onOpenPlacement: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** The older daily-practice (tier) trends, moved here from the Progress tab in 7.4. */
+    practiceHistory: (@Composable () -> Unit)? = null
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -205,6 +208,12 @@ fun StatsContent(
             Spacer(Modifier.height(12.dp))
             OutlinedButton(onClick = onOpenPlacement, modifier = Modifier.fillMaxWidth().testTag("stats_placement")) {
                 Text("Take the Grade 6 placement test")
+            }
+            if (practiceHistory != null) {
+                Spacer(Modifier.height(20.dp))
+                Text("Daily-practice history", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(8.dp))
+                practiceHistory()
             }
             Spacer(Modifier.height(20.dp))
         }

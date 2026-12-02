@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.axiom.math.rtxkqm"
     minSdk = 24
     targetSdk = 36
-    versionCode = 10
-    versionName = "7.3"
+    versionCode = 11
+    versionName = "7.4"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -66,6 +66,13 @@ android {
     buildConfig = true
   }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+  packaging {
+    resources {
+      // Symja and its dependencies ship overlapping schema and license files.
+      pickFirsts += setOf("graphml.xsd", "**/*.xsd", "META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+      excludes += setOf("META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/*.md", "META-INF/AL2.0", "META-INF/LGPL2.1")
+    }
+  }
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
@@ -122,6 +129,9 @@ dependencies {
   // implementation(libs.googleid)
   // implementation(libs.firebase.appcheck.recaptcha)
   // implementation(libs.firebase.appcheck.debug)
+  // Symja (LGPL-3.0) computer-algebra engine for symbolic answer checking. Its static set-up touches most
+  // transitive modules, so none are excluded; R8 removes the code the grader never reaches.
+  implementation("org.matheclipse:matheclipse-core:3.2.0")
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.coroutines.core)
   // implementation(libs.logging.interceptor)

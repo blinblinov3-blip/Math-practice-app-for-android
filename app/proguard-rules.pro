@@ -44,3 +44,20 @@
 # Curriculum JSON is parsed by hand with org.json, so no reflection-based model rules are needed.
 -dontwarn org.json.**
 -dontwarn com.google.errorprone.annotations.**
+
+# --- Symja (matheclipse-core) algebra engine ---
+# Symja creates its built-in functions and rule sets by class name and reflection, so its own
+# packages are kept whole. Libraries it calls directly are left to R8's normal shrinking.
+-keep class org.matheclipse.** { *; }
+-keep class org.apfloat.** { *; }
+-keepattributes Signature,InnerClasses,EnclosingMethod,Exceptions
+# Desktop-only APIs Symja references for plotting, image export, timing and code generation.
+# They are never reached by the answer checker; on Android the engine falls back if they are.
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-dontwarn javax.lang.model.**
+-dontwarn java.lang.management.**
+-dontwarn org.osgi.framework.**
+-dontwarn edu.umd.cs.findbugs.annotations.**
+-dontwarn javax.script.**
+-dontwarn org.apache.logging.log4j.**

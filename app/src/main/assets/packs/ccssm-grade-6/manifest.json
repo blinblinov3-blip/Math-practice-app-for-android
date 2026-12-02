@@ -1,0 +1,272 @@
+{
+  "id": "ccssm-grade-6",
+  "grade": 6,
+  "title": "Grade 6",
+  "subtitle": "All Grade 6 Common Core math",
+  "version": "1.0.0",
+  "schemaVersion": 1,
+  "minAppVersionCode": 11,
+  "order": 6,
+  "status": "available",
+  "track": "ccssm",
+  "plugin": "builtin.ccssm",
+  "gate": {
+    "allMastered": true,
+    "retainedFraction": 0.8
+  },
+  "capabilities": [
+    "katex",
+    "geogebra",
+    "symbolic-answers"
+  ],
+  "curriculum": {
+    "files": [
+      "curriculum/rp_mastery_pilot.json",
+      "curriculum/grade6_mastery.json"
+    ],
+    "grade": 6
+  },
+  "formulas": [
+    {
+      "id": "triangle-area",
+      "name": "Area of a triangle",
+      "latex": "A = \\frac{1}{2}bh",
+      "expression": "1/2*b*h",
+      "variables": {
+        "b": "base",
+        "h": "height"
+      }
+    },
+    {
+      "id": "parallelogram-area",
+      "name": "Area of a parallelogram",
+      "latex": "A = bh",
+      "expression": "b*h",
+      "variables": {
+        "b": "base",
+        "h": "height"
+      }
+    },
+    {
+      "id": "trapezoid-area",
+      "name": "Area of a trapezoid",
+      "latex": "A = \\frac{1}{2}(b_1 + b_2)h",
+      "expression": "1/2*(b1+b2)*h",
+      "variables": {
+        "b1": "base 1",
+        "b2": "base 2",
+        "h": "height"
+      }
+    },
+    {
+      "id": "prism-volume",
+      "name": "Volume of a rectangular prism",
+      "latex": "V = lwh",
+      "expression": "l*w*h",
+      "variables": {
+        "l": "length",
+        "w": "width",
+        "h": "height"
+      }
+    },
+    {
+      "id": "prism-surface-area",
+      "name": "Surface area of a rectangular prism",
+      "latex": "SA = 2(lw + lh + wh)",
+      "expression": "2*(l*w+l*h+w*h)",
+      "variables": {
+        "l": "length",
+        "w": "width",
+        "h": "height"
+      }
+    },
+    {
+      "id": "unit-rate",
+      "name": "Unit rate",
+      "latex": "\\text{unit rate} = \\frac{a}{b}",
+      "expression": "a/b",
+      "variables": {
+        "a": "first quantity",
+        "b": "second quantity"
+      }
+    },
+    {
+      "id": "percent-of",
+      "name": "Percent of a quantity",
+      "latex": "\\text{part} = \\frac{p}{100} \\times \\text{whole}",
+      "expression": "p/100*w",
+      "variables": {
+        "p": "percent",
+        "w": "whole"
+      }
+    },
+    {
+      "id": "mean",
+      "name": "Mean of n values",
+      "latex": "\\bar{x} = \\frac{\\text{sum}}{n}",
+      "expression": "s/n",
+      "variables": {
+        "s": "sum of the values",
+        "n": "number of values"
+      }
+    }
+  ],
+  "applets": [
+    {
+      "id": "g6-triangle-area",
+      "title": "Triangle inside a rectangle",
+      "appName": "geometry",
+      "subSkills": [
+        "6.G.A.1.triangle-area"
+      ],
+      "commands": [
+        "A=(0,0)",
+        "B=(6,0)",
+        "C=(2,4)",
+        "SetFixed(A,true)",
+        "SetFixed(B,true)",
+        "tri=Polygon(A,B,C)",
+        "F=(x(C),0)",
+        "hgt=Segment(C,F)",
+        "SetLineStyle(hgt,1)",
+        "SetColor(hgt,\"red\")",
+        "ShowLabel(hgt,false)",
+        "box=Polygon(A,B,B+(0,y(C)),A+(0,y(C)))",
+        "SetFilling(box,0)",
+        "SetLineStyle(box,2)",
+        "ShowLabel(box,false)",
+        "txt=Text(\"base = \"+Distance(A,B)+\"   height = \"+y(C)+\"   triangle = half the rectangle = \"+(Distance(A,B)*y(C)/2),(0,-1.5))"
+      ],
+      "caption": "Drag the top corner C. The triangle always fills half of the dashed rectangle with the same base and height.",
+      "fallbackText": "A triangle with base 6 and height 4 drawn inside a 6 by 4 rectangle: the triangle covers exactly half of the rectangle, so its area is ½ × 6 × 4 = 12."
+    },
+    {
+      "id": "g6-parallelogram-area",
+      "title": "Parallelogram to rectangle",
+      "appName": "geometry",
+      "subSkills": [
+        "6.G.A.1.special-quads"
+      ],
+      "commands": [
+        "A=(0,0)",
+        "B=(5,0)",
+        "D=(1,3)",
+        "SetFixed(A,true)",
+        "SetFixed(B,true)",
+        "C=B+D-A",
+        "par=Polygon(A,B,C,D)",
+        "F=(x(D),0)",
+        "hgt=Segment(D,F)",
+        "SetLineStyle(hgt,1)",
+        "SetColor(hgt,\"red\")",
+        "ShowLabel(hgt,false)",
+        "txt=Text(\"base = \"+Distance(A,B)+\"   height = \"+y(D)+\"   area = base × height = \"+(Distance(A,B)*y(D)),(0,-1.5))"
+      ],
+      "caption": "Drag D. Slanting the sides does not change the area as long as the base and the height stay the same.",
+      "fallbackText": "A parallelogram with base 5 and height 3. Cutting off the triangle on one side and moving it to the other makes a 5 by 3 rectangle, so the area is 5 × 3 = 15."
+    },
+    {
+      "id": "g6-composite-area",
+      "title": "Split a composite shape",
+      "appName": "geometry",
+      "subSkills": [
+        "6.G.A.1.compose-decompose"
+      ],
+      "commands": [
+        "L=Polygon((0,0),(7,0),(7,3),(3,3),(3,6),(0,6))",
+        "SetFilling(L,0.15)",
+        "k=Slider(0,1,1)",
+        "SetCaption(k,\"split\")",
+        "cut1=If(k==0,Segment((3,0),(3,3)),Segment((0,3),(3,3)))",
+        "SetLineStyle(cut1,1)",
+        "SetColor(cut1,\"red\")",
+        "txt=Text(If(k==0,\"3 × 6 + 4 × 3 = 18 + 12 = 30\",\"7 × 3 + 3 × 3 = 21 + 9 = 30\"),(0,-1.5))"
+      ],
+      "caption": "Move the slider to cut the L-shape a different way. Every way of splitting it gives the same total area.",
+      "fallbackText": "An L-shape that can be split into a 3 by 6 rectangle and a 4 by 3 rectangle (18 + 12 = 30), or into a 7 by 3 and a 3 by 3 rectangle (21 + 9 = 30)."
+    },
+    {
+      "id": "g6-prism-net",
+      "title": "Net of a rectangular prism",
+      "appName": "geometry",
+      "subSkills": [
+        "6.G.A.4.identify-nets",
+        "6.G.A.4.surface-area-from-net"
+      ],
+      "commands": [
+        "l=Slider(1,5,1)",
+        "w=Slider(1,4,1)",
+        "h=Slider(1,3,1)",
+        "SetValue(l,4)",
+        "SetValue(w,2)",
+        "SetValue(h,3)",
+        "bottom=Polygon((0,0),(l,0),(l,w),(0,w))",
+        "front=Polygon((0,0),(l,0),(l,-h),(0,-h))",
+        "back=Polygon((0,w),(l,w),(l,w+h),(0,w+h))",
+        "top=Polygon((0,w+h),(l,w+h),(l,2w+h),(0,2w+h))",
+        "left=Polygon((0,0),(-h,0),(-h,w),(0,w))",
+        "right=Polygon((l,0),(l+h,0),(l+h,w),(l,w))",
+        "txt=Text(\"surface area = 2(\"+l+\"×\"+w+\" + \"+l+\"×\"+h+\" + \"+w+\"×\"+h+\") = \"+(2(l*w+l*h+w*h)),(-h,-h-1.5))"
+      ],
+      "caption": "Change the length, width and height. The six faces come in three matching pairs.",
+      "fallbackText": "The net of a 4 by 2 by 3 box: two 4×2 faces, two 4×3 faces and two 2×3 faces, so the surface area is 2(8 + 12 + 6) = 52."
+    },
+    {
+      "id": "g6-coordinate-plane",
+      "title": "Points in all four quadrants",
+      "appName": "graphing",
+      "subSkills": [
+        "6.NS.C.6.signs-quadrants",
+        "6.NS.C.6.plot-rationals",
+        "6.NS.C.8.graph-all-quadrants"
+      ],
+      "commands": [
+        "P=(3,2)",
+        "Q=(-3,2)",
+        "R=(3,-2)",
+        "SetColor(Q,\"blue\")",
+        "SetColor(R,\"purple\")",
+        "txt=Text(\"P = (\"+x(P)+\", \"+y(P)+\")\",(-6,5))"
+      ],
+      "caption": "Drag P. Q is P reflected across the y-axis (x changes sign); R is P reflected across the x-axis (y changes sign).",
+      "fallbackText": "P = (3, 2) in Quadrant I, its reflection across the y-axis Q = (−3, 2) in Quadrant II, and its reflection across the x-axis R = (3, −2) in Quadrant IV."
+    },
+    {
+      "id": "g6-same-axis-distance",
+      "title": "Distance along a grid line",
+      "appName": "graphing",
+      "subSkills": [
+        "6.NS.C.8.same-axis-distance",
+        "6.G.A.3.side-length-from-coords"
+      ],
+      "commands": [
+        "P=(-3,2)",
+        "Q=(4,2)",
+        "seg=Segment(P,Q)",
+        "txt=Text(\"|\"+x(P)+\"| + |\"+x(Q)+\"| when the points are on opposite sides of the y-axis; distance = \"+abs(x(Q)-x(P)),(-6,4))"
+      ],
+      "caption": "Drag the points along the line y = 2. The distance is the difference of the x-coordinates, ignoring the sign.",
+      "fallbackText": "(−3, 2) and (4, 2) share y = 2, so the distance between them is |4 − (−3)| = 7 units: 3 units to the y-axis plus 4 more."
+    },
+    {
+      "id": "g6-polygon-plane",
+      "title": "Polygon from coordinates",
+      "appName": "graphing",
+      "subSkills": [
+        "6.G.A.3.plot-polygon"
+      ],
+      "commands": [
+        "A=(-2,-1)",
+        "B=(3,-1)",
+        "C=(3,2)",
+        "D=(-2,2)",
+        "poly=Polygon(A,B,C,D)",
+        "SetFilling(poly,0.15)",
+        "txt=Text(\"AB = \"+abs(x(B)-x(A))+\"   BC = \"+abs(y(C)-y(B)),(-5,4))"
+      ],
+      "caption": "Drag a corner. Sides that run along grid lines have lengths you can read from the coordinates.",
+      "fallbackText": "The rectangle A(−2, −1), B(3, −1), C(3, 2), D(−2, 2): AB = 3 − (−2) = 5 and BC = 2 − (−1) = 3."
+    }
+  ],
+  "license": "Common Core State Standards © NGA Center/CCSSO (public license). App content © Math Mastery. GeoGebra applets: free for non-commercial use (geogebra.org/license)."
+}

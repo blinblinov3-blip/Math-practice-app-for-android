@@ -7,6 +7,19 @@ the moment its JSON and generators exist. Run it before committing:
 
     ./gradlew testDebugUnitTest --offline --tests com.example.GeneratorPropertyTest
 
+## Grade packs
+
+All content now lives in **grade packs** (`app/src/main/assets/packs/`). A new grade, or a
+whole new curriculum, is a new pack: a `manifest.json` plus a `content.json` with standards,
+lessons, problem templates, conceptual items, formulas and optional GeoGebra applets – no
+Kotlin needed. See [docs/GRADE_PACKS.md](docs/GRADE_PACKS.md) for the format and the
+step-by-step "Adding a pack" guide. Every pack is checked by `PackValidator` and by the
+grade-agnostic suites (`GeneratorPropertyTest`, `MathAccuracyAuditTest`, `AnswerRevealTest`).
+
+* Standard codes must be unique across all packs (progress is keyed by code + pack id).
+* Write math in student-facing text as `$…$` LaTeX (rendered offline with KaTeX).
+* Keep `docs/THIRD_PARTY.md` up to date when adding a library or asset.
+
 ## Checklist for a new standard / sub-skill
 
 **Lesson (JSON)**

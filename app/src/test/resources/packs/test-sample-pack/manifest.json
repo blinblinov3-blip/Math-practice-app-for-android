@@ -1,0 +1,15 @@
+{
+  "id": "test-sample-pack",
+  "grade": 5,
+  "title": "Sample Grade 5",
+  "subtitle": "Test-only data pack (never shipped)",
+  "version": "0.0.1",
+  "schemaVersion": 1,
+  "minAppVersionCode": 11,
+  "order": 5,
+  "status": "available",
+  "track": "sample",
+  "content": "content.json",
+  "capabilities": ["katex", "geogebra"],
+  "license": "Test fixture"
+}

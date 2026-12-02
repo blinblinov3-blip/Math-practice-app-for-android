@@ -30,7 +30,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MisconceptionEventEntity::class,
         AnswerKindEventEntity::class
     ],
-    version = 19,
+    version = 20,
     exportSchema = false
 )
 @TypeConverters(AxiomTypeConverters::class)
@@ -303,6 +303,19 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * Grade packs: tags every progress row with its pack. Purely additive (two columns with a
+         * default); no row is deleted or rewritten except to fill in the pack id.
+         */
+        val MIGRATION_19_20 = object : Migration(19, 20) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("mastery_standard_progress", "mastery_sub_skill_progress")) {
+                    db.execSQL("ALTER TABLE `$table` ADD COLUMN `packId` TEXT NOT NULL DEFAULT '$DEFAULT_PACK_ID'")
+                    db.execSQL("UPDATE `$table` SET `packId` = 'ccssm-grade-7-rp-preview' WHERE `standardCode` LIKE '7.%'")
+                }
+            }
+        }
+
         val MIGRATION_16_17 = object : Migration(16, 17) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -428,7 +441,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_15_16,
                         MIGRATION_16_17,
                         MIGRATION_17_18,
-                        MIGRATION_18_19
+                        MIGRATION_18_19,
+                        MIGRATION_19_20
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

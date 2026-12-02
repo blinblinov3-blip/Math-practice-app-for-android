@@ -475,10 +475,12 @@ fun ProblemFormulaBox(
             .testTag(testTag),
         contentAlignment = Alignment.Center
     ) {
-        Text(
+        com.example.ui.math.MathText(
             text = text,
             style = MaterialTheme.typography.titleLarge.copy(fontFamily = JetBrainsMonoFontFamily),
-            color = MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface,
+            formula = true,
+            center = true
         )
     }
 }

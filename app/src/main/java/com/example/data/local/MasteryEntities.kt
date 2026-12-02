@@ -1,5 +1,6 @@
 package com.example.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -67,7 +68,9 @@ data class MasteryStandardProgressEntity(
     val reviewIndex: Int = 0,
     val nextReviewEpochDay: Long? = null,
     val suggestedPrerequisiteCode: String? = null,
-    val updatedAtMillis: Long = 0L
+    val updatedAtMillis: Long = 0L,
+    /** The grade pack this standard belongs to (added in DB v20; progress stays keyed by code). */
+    @ColumnInfo(defaultValue = DEFAULT_PACK_ID) val packId: String = DEFAULT_PACK_ID
 ) {
     fun toDomain(subSkills: Map<String, SubSkillProgress> = emptyMap()): StandardMasteryProgress =
         StandardMasteryProgress(
@@ -102,7 +105,8 @@ data class MasteryStandardProgressEntity(
                 reviewIndex = progress.reviewIndex,
                 nextReviewEpochDay = progress.nextReviewEpochDay,
                 suggestedPrerequisiteCode = progress.suggestedPrerequisiteCode,
-                updatedAtMillis = progress.updatedAtMillis
+                updatedAtMillis = progress.updatedAtMillis,
+                packId = packIdFor(progress.standardCode)
             )
     }
 }
@@ -122,7 +126,8 @@ data class MasterySubSkillProgressEntity(
     val lastMissMisconception: String? = null,
     val mixedCheckPassed: Boolean = false,
     val lessonOpenedAtMillis: Long? = null,
-    val updatedAtMillis: Long = 0L
+    val updatedAtMillis: Long = 0L,
+    @ColumnInfo(defaultValue = DEFAULT_PACK_ID) val packId: String = DEFAULT_PACK_ID
 ) {
     fun toDomain(): SubSkillProgress = SubSkillProgress(
         subSkillId = subSkillId,
@@ -149,7 +154,13 @@ data class MasterySubSkillProgressEntity(
                 lastMissMisconception = progress.lastMissMisconception,
                 mixedCheckPassed = progress.mixedCheckPassed,
                 lessonOpenedAtMillis = progress.lessonOpenedAtMillis,
-                updatedAtMillis = progress.updatedAtMillis
+                updatedAtMillis = progress.updatedAtMillis,
+                packId = packIdFor(progress.standardCode)
             )
     }
 }
+
+/** Progress rows written before grade packs existed belong to the built-in Grade 6 pack. */
+const val DEFAULT_PACK_ID = "ccssm-grade-6"
+
+internal fun packIdFor(code: String): String = com.example.domain.packs.GradePacks.registry.packIdFor(code)

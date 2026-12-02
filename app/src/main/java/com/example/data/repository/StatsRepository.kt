@@ -38,7 +38,10 @@ class StatsRepository @Inject constructor(
             units = StatsAggregator.unitStageCounts(masteryRepository.curriculum, progress),
             topMisconceptions = tags,
             grade7 = StatsAggregator.grade7Unlock(masteryRepository.requiredCodesForTier(1), progress),
-            understanding = understandingSplit()
+            understanding = understandingSplit(),
+            byStandard = statsDao.splitByStandard(0L).groupBy { it.standardCode }.mapValues { (_, rows) ->
+                UnderstandingSplit.of(rows.map { Triple(it.conceptual, it.answered, it.correct) })
+            }
         )
     }
 

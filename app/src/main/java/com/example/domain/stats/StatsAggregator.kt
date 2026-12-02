@@ -77,7 +77,9 @@ data class StatsSnapshot(
     val units: List<UnitStageCounts>,
     val topMisconceptions: List<MisconceptionStat>,
     val grade7: Grade7UnlockStat,
-    val understanding: UnderstandingSplit = UnderstandingSplit()
+    val understanding: UnderstandingSplit = UnderstandingSplit(),
+    /** Procedure vs understanding results per standard code (all time). */
+    val byStandard: Map<String, UnderstandingSplit> = emptyMap()
 ) {
     val overallAccuracy: Float? get() = if (totalAnswered == 0) null else totalCorrect.toFloat() / totalAnswered
 }

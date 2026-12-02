@@ -513,7 +513,7 @@ fun TodayScreen(
                             ) {
                                 val hintText = safeHintText(activeProblem)
                                 if (hintText.isNotBlank()) {
-                                    Text(
+                                    com.example.ui.math.MathText(
                                         text = hintText,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = axiomColors.onStreakContainer
@@ -657,7 +657,7 @@ fun TodayScreen(
                                         color = MaterialTheme.colorScheme.primary
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
+                                    com.example.ui.math.MathText(
                                         text = step,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurface

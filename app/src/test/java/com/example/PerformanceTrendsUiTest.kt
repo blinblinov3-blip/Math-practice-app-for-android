@@ -15,7 +15,11 @@ import com.example.domain.model.MathTier
 import com.example.domain.model.PerformanceAnalytics
 import com.example.domain.model.TrendDirection
 import com.example.domain.model.TrendWindow
-import com.example.ui.screens.ProgressScreen
+import com.example.ui.components.PracticeHistorySection
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.Modifier
 import com.example.ui.theme.AxiomTheme
 import com.example.ui.viewmodel.AxiomUiState
 import org.junit.Assert.assertEquals
@@ -93,7 +97,7 @@ class PerformanceTrendsUiTest {
 
         composeTestRule.setContent {
             AxiomTheme {
-                ProgressScreen(
+                Column(Modifier.verticalScroll(rememberScrollState())) { PracticeHistorySection(
                     uiState = AxiomUiState(
                         isLoading = false,
                         todayEpochDay = today,
@@ -105,7 +109,7 @@ class PerformanceTrendsUiTest {
                         tierProgressMap = tierProgress
                     ),
                     onPracticeTier = { practicedTier = it }
-                )
+                ) }
             }
         }
 
@@ -147,14 +151,14 @@ class PerformanceTrendsUiTest {
     fun performanceTrendsDisplaysFriendlyEmptyStateWhenNoSessionsRecorded() {
         composeTestRule.setContent {
             AxiomTheme {
-                ProgressScreen(
+                Column(Modifier.verticalScroll(rememberScrollState())) { PracticeHistorySection(
                     uiState = AxiomUiState(
                         isLoading = false,
                         todayEpochDay = 20500L,
                         allSessions = emptyList(),
                         tierProgressMap = emptyMap()
                     )
-                )
+                ) }
             }
         }
 

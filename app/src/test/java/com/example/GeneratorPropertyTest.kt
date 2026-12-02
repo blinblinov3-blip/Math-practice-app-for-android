@@ -85,7 +85,8 @@ class GeneratorPropertyTest {
     fun everyGeneratorInEveryCatalogSatisfiesProperties() {
         val failures = linkedMapOf<String, String>()
         assertTrue("catalog should span more than one grade", catalog.standards.map { it.grade }.toSet().size >= 2)
-        catalog.standards.forEach { standard ->
+        PackTestSupport.packsCovering(catalog)
+        PackTestSupport.standards().forEach { (pack, standard) ->
             standard.subSkills.forEach { skill ->
                 MasteryDifficulty.entries.forEach { difficulty ->
                     kinds.forEach { kind ->
@@ -93,14 +94,14 @@ class GeneratorPropertyTest {
                             val key = "${skill.id}/$difficulty"
                             if (failures.containsKey(key)) break
                             val p = try {
-                                RpMasteryGenerators.generate(standard, skill, difficulty, kind, Random(seed * 31 + kind.ordinal), "t$seed")
+                                pack.generate(standard, skill, difficulty, kind, Random(seed * 31 + kind.ordinal), "t$seed")
                             } catch (e: Throwable) {
                                 failures[key] = "threw ${e::class.simpleName}: ${e.message}"; break
                             }
                             // A mixed check on the anchor sub-skill is a conceptual item for that anchor.
                             violation(p, skill.id)?.let { failures[key] = "$it | seed=$seed kind=$kind | ${p.prompt.take(140)}" }
                             // The guard must never have to fix a generator: check the raw output too.
-                            val raw = RpMasteryGenerators.generateProcedural(standard, skill, difficulty, kind, Random(seed * 31 + kind.ordinal), "t$seed")
+                            val raw = pack.generateRaw(standard, skill, difficulty, kind, Random(seed * 31 + kind.ordinal), "t$seed")
                             if (GeneratorGuards.sanitize(raw) != raw) failures[key] = "raw generator output needed GeneratorGuards | seed=$seed kind=$kind | ${raw.prompt.take(140)}"
                             violation(raw, skill.id)?.let { failures.putIfAbsent(key, "raw: $it | seed=$seed kind=$kind") }
                         }
@@ -115,19 +116,20 @@ class GeneratorPropertyTest {
     @Test
     fun everyConceptualTemplateSatisfiesProperties() {
         val failures = linkedMapOf<String, String>()
-        catalog.standards.filter { ConceptualGenerators.hasConceptual(it.code) }.forEach { standard ->
-            repeat(ConceptualGenerators.templateCount(standard.code)) { template ->
+        PackTestSupport.standards().filter { (pack, s) -> pack.plugin.conceptual.hasConceptual(s.code) }.forEach { (pack, standard) ->
+            val concepts = pack.plugin.conceptual
+            repeat(concepts.templateCount(standard.code)) { template ->
                 MasteryDifficulty.entries.forEach { difficulty ->
                     for (seed in 1L..60L) {
                         val key = "${standard.code}#$template/$difficulty"
                         if (failures.containsKey(key)) break
                         val p = try {
-                            ConceptualGenerators.generate(standard, difficulty, MasteryItemKind.MIXED_CHECK, Random(seed), "c$seed", template)!!
+                            concepts.generate(standard, difficulty, MasteryItemKind.MIXED_CHECK, Random(seed), "c$seed", template)!!
                         } catch (e: Throwable) {
                             failures[key] = "threw ${e::class.simpleName}: ${e.message}"; break
                         }
                         val meta = p.masteryMeta!!
-                        val problem = violation(p, ConceptualGenerators.anchorFor(standard)!!.id) ?: when {
+                        val problem = violation(p, concepts.anchorFor(standard)!!.id) ?: when {
                             !meta.conceptual -> "not flagged conceptual"
                             p.inputType != ProblemInputType.CHOICE -> "conceptual items are multiple choice"
                             p.options.size < 3 -> "only ${p.options.size} options"
@@ -147,11 +149,11 @@ class GeneratorPropertyTest {
     @Test
     fun conceptualTemplatesVaryAcrossSeeds() {
         val single = mutableListOf<String>()
-        catalog.standards.filter { ConceptualGenerators.hasConceptual(it.code) }.forEach { standard ->
-            repeat(ConceptualGenerators.templateCount(standard.code)) { template ->
+        PackTestSupport.standards().filter { (pack, s) -> pack.plugin.conceptual.hasConceptual(s.code) }.forEach { (pack, standard) ->
+            repeat(pack.plugin.conceptual.templateCount(standard.code)) { template ->
                 MasteryDifficulty.entries.forEach { d ->
                     val n = (1L..40L).map { s ->
-                        ConceptualGenerators.generate(standard, d, MasteryItemKind.MIXED_CHECK, Random(s), "v", template)!!.prompt
+                        pack.plugin.conceptual.generate(standard, d, MasteryItemKind.MIXED_CHECK, Random(s), "v", template)!!.prompt
                     }.toSet().size
                     if (n < 2) single += "${standard.code}#$template/$d"
                 }
@@ -168,17 +170,17 @@ class GeneratorPropertyTest {
         val codes = catalog.standards.map { it.code }.toSet()
         assertTrue("legacy codes must exist", codes.containsAll(LEGACY_WITHOUT_CONCEPTUAL_CONTENT))
         val issues = mutableListOf<String>()
-        catalog.standards.forEach { s: MasteryStandard ->
+        PackTestSupport.standards().forEach { (pack, s: MasteryStandard) ->
             val legacy = s.code in LEGACY_WITHOUT_CONCEPTUAL_CONTENT
             val hasRules = s.rulesAndWhy.size >= 2 && s.rulesAndWhy.all { it.rule.isNotBlank() && it.why.isNotBlank() }
-            val types = ConceptualGenerators.conceptTypes(s.code)
+            val types = pack.plugin.conceptual.conceptTypes(s.code)
             val hasConcepts = types.size >= 3 && types.toSet().size >= 2
             if (legacy) {
                 if (hasRules || hasConcepts) issues += "${s.code}: now has content; remove it from LEGACY_WITHOUT_CONCEPTUAL_CONTENT"
             } else {
                 if (!hasRules) issues += "${s.code}: needs at least 2 Rules & why entries, each with a why"
                 if (!hasConcepts) issues += "${s.code}: needs at least 3 conceptual templates of at least 2 types (has ${types.size})"
-                if (ConceptualGenerators.anchorFor(s) == null) issues += "${s.code}: no anchor sub-skill for its understanding check"
+                if (pack.plugin.conceptual.anchorFor(s) == null) issues += "${s.code}: no anchor sub-skill for its understanding check"
             }
         }
         // Conceptual content must not point at standards that do not exist.
@@ -192,7 +194,7 @@ class GeneratorPropertyTest {
         assertEquals("expected all 29 Grade 6 standards", 29, catalog.standardsForGrade(6).size)
         val issues = mutableListOf<String>()
         val jargon = Regex("""\b(TODO|TBD|lorem|FIXME)\b""", RegexOption.IGNORE_CASE)
-        catalog.standards.forEach { s ->
+        PackTestSupport.standards().forEach { (_, s) ->
             s.subSkills.forEach { k ->
                 val l = k.lesson
                 if (l.explanation.isBlank()) issues += "${k.id}: no explanation"
@@ -213,10 +215,10 @@ class GeneratorPropertyTest {
     @Test
     fun difficultyLaddersAreNotFlat() {
         val flat = mutableListOf<String>()
-        catalog.standards.forEach { standard ->
+        PackTestSupport.standards().forEach { (pack, standard) ->
             standard.subSkills.forEach { skill ->
                 val prompts = MasteryDifficulty.entries.associateWith { d ->
-                    (1L..60L).map { s -> RpMasteryGenerators.generate(standard, skill, d, MasteryItemKind.PRACTICE, Random(s), "l$s").prompt }.toSet()
+                    (1L..60L).map { s -> pack.generate(standard, skill, d, MasteryItemKind.PRACTICE, Random(s), "l$s").prompt }.toSet()
                 }
                 if (prompts[MasteryDifficulty.BASIC] == prompts[MasteryDifficulty.HARD]) flat += skill.id
             }
@@ -229,10 +231,10 @@ class GeneratorPropertyTest {
     @Test
     fun generatorsHaveVariety() {
         val single = mutableListOf<String>()
-        catalog.standards.forEach { standard ->
+        PackTestSupport.standards().forEach { (pack, standard) ->
             standard.subSkills.forEach { skill ->
                 MasteryDifficulty.entries.forEach { d ->
-                    val n = (1L..60L).map { s -> RpMasteryGenerators.generate(standard, skill, d, MasteryItemKind.PRACTICE, Random(s), "v$s").let { it.prompt + "|" + it.correctAnswer } }.toSet().size
+                    val n = (1L..60L).map { s -> pack.generate(standard, skill, d, MasteryItemKind.PRACTICE, Random(s), "v$s").let { it.prompt + "|" + it.correctAnswer } }.toSet().size
                     if (n < 2) single += "${skill.id}/$d"
                 }
             }

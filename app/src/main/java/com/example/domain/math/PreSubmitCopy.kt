@@ -23,7 +23,8 @@ object PreSubmitCopy {
         )
         problem.masteryMeta?.skillTitle?.let { fields += "skillTitle" to it }
         problem.masteryMeta?.stepLabel?.let { fields += "stepLabel" to it }
-        return fields.filter { it.second.isNotBlank() }
+        // Math markup ($\frac{35}{2}$) is checked as the plain math it renders to.
+        return fields.filter { it.second.isNotBlank() }.map { it.first to MathMarkup.plain(it.second) }
     }
 
     fun leaks(problem: MathProblem): List<Leak> {
@@ -90,7 +91,8 @@ object PreSubmitCopy {
         return raw.mapNotNull { AnswerGrader.parseNumber(it) }.distinct()
     }
 
-    internal fun givenNumbers(prompt: String): Set<Rational> {
+    internal fun givenNumbers(rawPrompt: String): Set<Rational> {
+        val prompt = MathMarkup.plain(rawPrompt)
         val found = linkedSetOf<Rational>()
         numberRegex.findAll(prompt.replace("−", "-").replace("–", "-")).forEach { m ->
             Rational.parse(m.value.replace(",", ""))?.let { found += it }
@@ -98,7 +100,8 @@ object PreSubmitCopy {
         return found
     }
 
-    private fun computedLeaks(text: String, answers: List<Rational>, givens: Set<Rational>): List<String> {
+    private fun computedLeaks(rawText: String, answers: List<Rational>, givens: Set<Rational>): List<String> {
+        val text = MathMarkup.plain(rawText)
         val issues = mutableListOf<String>()
         issues += resultPhraseLeaks(text, answers, givens)
         issues += equationLeaks(text, answers, givens)
@@ -115,7 +118,7 @@ object PreSubmitCopy {
         val issues = mutableListOf<String>()
         val t = text.replace("−", "-").replace("–", "-")
         val phrases = Regex(
-            """(?i)(?:is|equals|equal to|area is|volume is|answer is|result is|total is|value is)\s+([+\-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:\s+[0-9]+\/[0-9]+)?|[+\-]?[0-9]+\/[0-9]+)"""
+            """(?i)(?:is|equals|equal to|area is|volume is|answer is|result is|total is|value is)\s+([+\-]?[0-9]+\/[0-9]+(?![0-9]|\.[0-9])|[+\-]?[0-9][0-9,]*(?:\.[0-9]+)?(?:\s+[0-9]+\/[0-9]+)?)"""
         )
         phrases.findAll(t).forEach { m ->
             val n = Rational.parse(m.groupValues[1].replace(",", "")) ?: return@forEach
@@ -137,7 +140,14 @@ object PreSubmitCopy {
             if (eq > 0 && t[eq - 1] in "<>!≤≥") continue
             var l = eq - 1
             while (l >= 0 && (t[l] in exprChars || t[l] in "√|[]_{}∞λμσ̄")) l--
-            val left = t.substring(l + 1, eq).trim()
+            // A bare name before "=" ("A = 35/2", "n = 6") is the left side when no expression precedes it.
+            val exprLeft = t.substring(l + 1, eq).trim()
+            var rEnd = eq + 1
+            while (rEnd < t.length && (t[rEnd] == ' ' || t[rEnd] in exprChars || t[rEnd] in "√|[]²³^")) rEnd++
+            val rhsIsWholeTerm = rEnd >= t.length || !(t[rEnd].isLetterOrDigit() || t[rEnd] == '(')
+            val left = if (exprLeft.isNotBlank() || !rhsIsWholeTerm) exprLeft else exprLeft.ifBlank {
+                Regex("""(?:^|[^A-Za-z0-9_])([A-Za-z][A-Za-z0-9_]{0,2})\s*$""").find(t.substring(0, eq))?.groupValues?.get(1).orEmpty()
+            }
             var r = eq + 1
             while (r < t.length && t[r] == ' ') r++
             val rhsStart = r

@@ -271,12 +271,21 @@ fun SubSkillLessonScreen(
         EditorialCard(modifier = Modifier.testTag("lesson_explanation")) {
             SectionLabel("What's going on")
             lesson.chunks.forEach { chunk ->
-                Text(
+                com.example.ui.math.MathText(
                     text = chunk,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
             }
+        }
+
+        // Interactive diagrams the grade pack provides for this skill (lessons only, never in practice).
+        val applets = remember(subSkill.id) {
+            com.example.domain.packs.GradePacks.registry.packForStandard(standard.code)?.appletsFor(subSkill.id).orEmpty()
+        }
+        applets.forEach { applet ->
+            Spacer(modifier = Modifier.height(12.dp))
+            com.example.ui.math.GeoGebraAppletCard(applet)
         }
 
         if (standard.rulesAndWhy.isNotEmpty()) {
@@ -655,7 +664,7 @@ private fun PracticeProblemCard(
             if (item.showSolution) {
                 Text("Answer: ${problem.correctAnswer}", style = MaterialTheme.typography.bodyMedium)
                 problem.solutionSteps.forEachIndexed { stepIndex, step ->
-                    Text("${stepIndex + 1}. $step", style = MaterialTheme.typography.bodySmall)
+                    com.example.ui.math.MathText("${stepIndex + 1}. $step", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -782,14 +791,14 @@ fun RulesAndWhyCard(rules: List<com.example.domain.mastery.RuleAndWhy>, tag: Str
             modifier = Modifier.padding(bottom = 8.dp)
         )
         rules.forEachIndexed { index, item ->
-            Text(
+            com.example.ui.math.MathText(
                 text = "${index + 1}. ${item.rule}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                 modifier = Modifier.testTag("rule_$index")
             )
             if (item.why.isNotBlank()) {
-                Text(
+                com.example.ui.math.MathText(
                     text = "Why: ${item.why}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

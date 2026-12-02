@@ -34,6 +34,8 @@ data class KindAccuracyRow(val conceptual: Boolean, val answered: Int, val corre
 
 data class StandardKindRow(val standardCode: String, val answered: Int, val correct: Int)
 
+data class StandardSplitRow(val standardCode: String, val conceptual: Boolean, val answered: Int, val correct: Int)
+
 data class DayTotalRow(val epochDay: Long, val answered: Int, val correct: Int)
 
 data class TagCountRow(val misconceptionId: String, val count: Int)
@@ -78,6 +80,14 @@ interface StatsDao {
             "FROM answer_kind_events WHERE conceptual = 1 AND epochDay >= :fromEpochDay GROUP BY standardCode"
     )
     suspend fun conceptualByStandard(fromEpochDay: Long): List<StandardKindRow>
+
+    /** All-time procedure/understanding results per standard (the Progress tab's unit accuracy). */
+    @Query(
+        "SELECT standardCode AS standardCode, conceptual AS conceptual, COUNT(*) AS answered, " +
+            "SUM(CASE WHEN isCorrect = 1 THEN 1 ELSE 0 END) AS correct " +
+            "FROM answer_kind_events WHERE epochDay >= :fromEpochDay GROUP BY standardCode, conceptual"
+    )
+    suspend fun splitByStandard(fromEpochDay: Long): List<StandardSplitRow>
 
     @Query("DELETE FROM answer_kind_events")
     suspend fun clearAnswerKindEvents()

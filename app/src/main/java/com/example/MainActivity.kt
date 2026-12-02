@@ -111,6 +111,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.example.ui.math.KatexPool.prewarm(this)
         setContent {
             val viewModel: AxiomViewModel = viewModel()
             val mathProblemViewModel: MathProblemViewModel = viewModel()
@@ -453,7 +454,22 @@ private fun AxiomAppRoot(
                             StatsScreen(
                                 viewModel = statsViewModel,
                                 onBack = { navController.popBackStack() },
-                                onOpenPlacement = { navController.navigate(PLACEMENT_ROUTE) }
+                                onOpenPlacement = { navController.navigate(PLACEMENT_ROUTE) },
+                                practiceHistory = {
+                                    com.example.ui.components.PracticeHistorySection(
+                                        uiState = uiState,
+                                        onPracticeTier = { tier ->
+                                            viewModel.selectPracticeTier(tier)
+                                            navController.navigate(TopDestination.Practice.route) {
+                                                popUpTo(navController.graph.findStartDestination().id) {
+                                                    saveState = true
+                                                }
+                                                launchSingleTop = true
+                                                restoreState = true
+                                            }
+                                        }
+                                    )
+                                }
                             )
                         }
                         composable(TopDestination.Progress.route) {
@@ -461,21 +477,15 @@ private fun AxiomAppRoot(
                             LaunchedEffect(Unit) { statsViewModel.refresh() }
                             ProgressScreen(
                                 uiState = uiState,
+                                stats = stats,
                                 understanding = stats?.understanding,
                                 onOpenStats = { navController.navigate(STATS_ROUTE) },
                                 onOpenPlacement = {
                                     placementViewModel.reset()
                                     navController.navigate(PLACEMENT_ROUTE)
                                 },
-                                onPracticeTier = { tier ->
-                                    viewModel.selectPracticeTier(tier)
-                                    navController.navigate(TopDestination.Practice.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
+                                onOpenLesson = { subSkillId ->
+                                    navController.navigate(LessonRoutes.subSkill(subSkillId))
                                 }
                             )
                         }

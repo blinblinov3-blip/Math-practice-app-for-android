@@ -1,0 +1,638 @@
+{
+ "standards": [
+  {
+   "code": "SAMPLE.5.A.1",
+   "grade": 5,
+   "clusterCode": "SAMPLE.5.A",
+   "clusterTitle": "Find areas of rectangles and triangles.",
+   "officialWording": "Find the area of rectangles and right triangles with whole-number and decimal side lengths.",
+   "officialExamples": [],
+   "prerequisites": [],
+   "teachingOrder": 1,
+   "unit": 1,
+   "unitTitle": "Area basics",
+   "rulesAndWhy": [
+    {
+     "rule": "The area of a rectangle is length × width.",
+     "why": "That many rows of unit squares, each row as long as the width, cover the rectangle."
+    },
+    {
+     "rule": "The area of a triangle is ½ × base × height.",
+     "why": "Two copies of the triangle make a parallelogram with the same base and height."
+    }
+   ],
+   "subSkills": [
+    {
+     "id": "SAMPLE.5.A.1.rectangle-area",
+     "title": "Area of a rectangle",
+     "sortOrder": 1,
+     "description": "Multiply length by width.",
+     "lesson": {
+      "explanation": "Area counts the unit squares that cover a shape. A rectangle has rows of squares, so multiply the number of rows by the squares in each row.",
+      "whyItMatters": "Why it matters: floors, walls and gardens are measured this way.",
+      "watchOut": [
+       "Do not add the sides; that gives half the perimeter, not the area."
+      ],
+      "recap": "Rectangle area = length × width, in square units.",
+      "workedExample": {
+       "problem": "Find the area of a 3 cm by 5 cm rectangle.",
+       "steps": [
+        "3 rows of 5 squares",
+        "3 × 5 = 15"
+       ],
+       "conclusion": "The area is 15 cm²."
+      },
+      "realWorldApplication": "A 3 m by 4 m rug covers 12 square meters."
+     }
+    },
+    {
+     "id": "SAMPLE.5.A.1.triangle-area-rounded",
+     "title": "Area of a triangle with decimals",
+     "sortOrder": 2,
+     "description": "Take half of base × height and round as asked.",
+     "lesson": {
+      "explanation": "A triangle is half of a rectangle with the same base and height. Multiply base by height, then take half.",
+      "whyItMatters": "Why it matters: many roofs and sails are triangles.",
+      "watchOut": [
+       "Remember the half.",
+       "Round only at the very end."
+      ],
+      "recap": "Triangle area = ½ × base × height.",
+      "workedExample": {
+       "problem": "Find the area of a triangle with base 2.5 cm and height 3 cm.",
+       "steps": [
+        "2.5 × 3 = 7.5",
+        "7.5 ÷ 2 = 3.75"
+       ],
+       "conclusion": "The area is 3.75 cm²."
+      },
+      "realWorldApplication": "A triangular sail 2 m wide and 3 m tall has 3 m² of cloth."
+     }
+    }
+   ]
+  },
+  {
+   "code": "SAMPLE.5.A.2",
+   "grade": 5,
+   "clusterCode": "SAMPLE.5.A",
+   "clusterTitle": "Add and compare fractions.",
+   "officialWording": "Add fractions with unlike denominators and compare fractions.",
+   "officialExamples": [],
+   "prerequisites": [
+    "SAMPLE.5.A.1"
+   ],
+   "teachingOrder": 2,
+   "unit": 1,
+   "unitTitle": "Area basics",
+   "rulesAndWhy": [
+    {
+     "rule": "Add fractions only after giving them a common denominator.",
+     "why": "Then both count pieces of the same size, so the pieces can be added."
+    },
+    {
+     "rule": "With the same numerator, the fraction with the smaller denominator is larger.",
+     "why": "Fewer equal parts of a whole means each part is bigger."
+    }
+   ],
+   "subSkills": [
+    {
+     "id": "SAMPLE.5.A.2.add-fractions",
+     "title": "Add unlike fractions",
+     "sortOrder": 1,
+     "description": "Rewrite with a common denominator, then add the numerators.",
+     "lesson": {
+      "explanation": "To add fractions with different denominators, rewrite them with a common denominator. Then add the numerators and keep the denominator.",
+      "whyItMatters": "Why it matters: recipes and measurements mix halves, thirds and quarters.",
+      "watchOut": [
+       "Never add the denominators."
+      ],
+      "recap": "Common denominator first, then add the numerators.",
+      "workedExample": {
+       "problem": "Add 1/2 + 1/3.",
+       "steps": [
+        "1/2 = 3/6 and 1/3 = 2/6",
+        "3/6 + 2/6 = 5/6"
+       ],
+       "conclusion": "1/2 + 1/3 = 5/6."
+      },
+      "realWorldApplication": "Half a cup plus a third of a cup is five sixths of a cup."
+     }
+    },
+    {
+     "id": "SAMPLE.5.A.2.compare-fractions",
+     "title": "Which fraction is larger",
+     "sortOrder": 2,
+     "description": "Compare two fractions using a common denominator.",
+     "lesson": {
+      "explanation": "To compare fractions, rewrite them with a common denominator and compare the numerators.",
+      "whyItMatters": "Why it matters: you can tell which share is bigger.",
+      "watchOut": [
+       "A bigger denominator does not mean a bigger fraction."
+      ],
+      "recap": "Same denominator, then compare numerators.",
+      "workedExample": {
+       "problem": "Which is larger, 2/3 or 3/5?",
+       "steps": [
+        "2/3 = 10/15 and 3/5 = 9/15",
+        "10/15 is larger"
+       ],
+       "conclusion": "2/3 is larger."
+      },
+      "realWorldApplication": "Two thirds of a pizza is more than three fifths of it."
+     }
+    }
+   ]
+  }
+ ],
+ "templates": [
+  {
+   "id": "rect-area",
+   "subSkill": "SAMPLE.5.A.1.rectangle-area",
+   "params": {
+    "l": {
+     "BASIC": [
+      2,
+      9
+     ],
+     "MEDIUM": [
+      10,
+      25
+     ],
+     "HARD": [
+      26,
+      60
+     ]
+    },
+    "w": {
+     "BASIC": [
+      2,
+      9
+     ],
+     "MEDIUM": [
+      3,
+      15
+     ],
+     "HARD": [
+      12,
+      40
+     ]
+    }
+   },
+   "constraints": [
+    "l != w"
+   ],
+   "prompt": "A rectangle is {l} cm long and {w} cm wide. What is its area in square centimeters?",
+   "answer": "l*w",
+   "format": {
+    "type": "exact"
+   },
+   "unit": "cm²",
+   "formula": "A = l × w",
+   "hint": "Multiply the length by the width.",
+   "steps": [
+    "A = l × w",
+    "A = {l} × {w} = {=l*w}",
+    "The area is {=l*w} cm²."
+   ],
+   "distractors": [
+    {
+     "answer": "l+w",
+     "misconception": "added_sides",
+     "explanation": "{l} + {w} adds the sides; area multiplies them."
+    },
+    {
+     "answer": "2*(l+w)",
+     "misconception": "area_perimeter_confused",
+     "explanation": "That is the perimeter, the distance around."
+    }
+   ]
+  },
+  {
+   "id": "tri-area-rounded",
+   "subSkill": "SAMPLE.5.A.1.triangle-area-rounded",
+   "params": {
+    "b": {
+     "choices": {
+      "BASIC": [
+       2.5,
+       3.5,
+       4.5
+      ],
+      "MEDIUM": [
+       5.3,
+       6.7,
+       7.1,
+       8.9
+      ],
+      "HARD": [
+       10.3,
+       12.7,
+       14.9,
+       16.1
+      ]
+     }
+    },
+    "h": {
+     "BASIC": [
+      3,
+      7
+     ],
+     "MEDIUM": [
+      3,
+      11
+     ],
+     "HARD": [
+      5,
+      15
+     ]
+    }
+   },
+   "constraints": [],
+   "prompt": "A triangle has a base of {b} m and a height of {h} m. What is its area in square meters?",
+   "answer": "1/2*b*h",
+   "format": {
+    "type": "decimal",
+    "places": 1
+   },
+   "formula": "A = ½ × b × h",
+   "hint": "Multiply base by height, then take half. Round at the end.",
+   "steps": [
+    "A = ½ × b × h",
+    "{b} × {h} = {=b*h}",
+    "{=b*h} ÷ 2 = {=b*h/2}"
+   ],
+   "distractors": [
+    {
+     "answer": "b*h",
+     "misconception": "forgot_half",
+     "explanation": "That is base × height without taking half."
+    }
+   ]
+  },
+  {
+   "id": "add-fractions",
+   "subSkill": "SAMPLE.5.A.2.add-fractions",
+   "params": {
+    "b": {
+     "BASIC": [
+      2,
+      4
+     ],
+     "MEDIUM": [
+      3,
+      8
+     ],
+     "HARD": [
+      5,
+      12
+     ]
+    },
+    "d": {
+     "BASIC": [
+      3,
+      6
+     ],
+     "MEDIUM": [
+      4,
+      10
+     ],
+     "HARD": [
+      6,
+      15
+     ]
+    },
+    "a": [
+     1,
+     5
+    ],
+    "c": [
+     1,
+     5
+    ]
+   },
+   "constraints": [
+    "a < b",
+    "c < d",
+    "b != d",
+    "gcd(a, b) == 1",
+    "gcd(c, d) == 1"
+   ],
+   "prompt": "Add {a}/{b} + {c}/{d}.",
+   "answer": "a/b + c/d",
+   "format": {
+    "type": "fraction"
+   },
+   "formula": "a/b + c/d = (ad + cb)/bd",
+   "hint": "Rewrite both fractions with a common denominator first.",
+   "steps": [
+    "Common denominator: {=lcm(b, d)}",
+    "{a}/{b} + {c}/{d} = {=a/b+c/d|fraction}"
+   ],
+   "distractors": [
+    {
+     "answer": "(a+c)/(b+d)",
+     "misconception": "added_denominators",
+     "explanation": "Adding the denominators changes the size of the pieces."
+    },
+    {
+     "answer": "(a*c)/(b*d)",
+     "misconception": "multiplied_instead",
+     "explanation": "That multiplies the fractions instead of adding them."
+    }
+   ]
+  },
+  {
+   "id": "compare-fractions",
+   "subSkill": "SAMPLE.5.A.2.compare-fractions",
+   "inputType": "CHOICE",
+   "params": {
+    "b": {
+     "BASIC": [
+      2,
+      5
+     ],
+     "MEDIUM": [
+      3,
+      9
+     ],
+     "HARD": [
+      6,
+      15
+     ]
+    },
+    "d": {
+     "BASIC": [
+      3,
+      6
+     ],
+     "MEDIUM": [
+      4,
+      10
+     ],
+     "HARD": [
+      7,
+      16
+     ]
+    },
+    "a": [
+     1,
+     8
+    ],
+    "c": [
+     1,
+     8
+    ]
+   },
+   "constraints": [
+    "a < b",
+    "c < d",
+    "a/b != c/d",
+    "gcd(a, b) == 1",
+    "gcd(c, d) == 1",
+    "(a+c)/(b+d) != a/b",
+    "(a+c)/(b+d) != c/d"
+   ],
+   "prompt": "Which is larger: {a}/{b} or {c}/{d}?",
+   "answer": "max(a/b, c/d)",
+   "format": {
+    "type": "fraction"
+   },
+   "formula": "Compare with a common denominator.",
+   "hint": "Rewrite both with denominator {=lcm(b, d)}.",
+   "steps": [
+    "Common denominator: {=lcm(b, d)}",
+    "The larger fraction is {=max(a/b, c/d)|fraction}."
+   ],
+   "distractors": [
+    {
+     "answer": "min(a/b, c/d)",
+     "misconception": "picked_smaller",
+     "explanation": "That one is smaller once both have the same denominator."
+    },
+    {
+     "answer": "(a+c)/(b+d)",
+     "misconception": "added_tops_and_bottoms",
+     "explanation": "Adding tops and bottoms makes a new fraction; it is not one of the two."
+    }
+   ]
+  }
+ ],
+ "conceptual": [
+  {
+   "standard": "SAMPLE.5.A.1",
+   "type": "WHY",
+   "params": {
+    "l": [
+     2,
+     9
+    ],
+    "w": [
+     2,
+     9
+    ]
+   },
+   "constraints": [
+    "l != w"
+   ],
+   "prompt": "Why does a {l} by {w} rectangle have an area of {=l*w} square units?",
+   "correct": "It has {l} rows of {w} unit squares",
+   "why": "Area counts unit squares: {l} rows with {w} in each row.",
+   "wrong": [
+    {
+     "answer": "Because {l} + {w} = {=l+w}",
+     "misconception": "added_sides",
+     "explanation": "Adding sides does not count squares."
+    },
+    {
+     "answer": "Because its perimeter is {=2*(l+w)}",
+     "misconception": "area_perimeter_confused",
+     "explanation": "Perimeter measures the distance around, not the space inside."
+    }
+   ]
+  },
+  {
+   "standard": "SAMPLE.5.A.1",
+   "type": "SPOT_ERROR",
+   "params": {
+    "b": [
+     3,
+     12
+    ],
+    "h": [
+     3,
+     12
+    ]
+   },
+   "constraints": [
+    "b != h"
+   ],
+   "prompt": "Sam says a triangle with base {b} and height {h} has area {=b*h}. What went wrong?",
+   "correct": "Sam forgot to take half of base × height",
+   "why": "A triangle is half of a {b} by {h} rectangle.",
+   "wrong": [
+    {
+     "answer": "Sam should have added {b} and {h}",
+     "misconception": "added_sides",
+     "explanation": "Area multiplies; it does not add."
+    },
+    {
+     "answer": "Nothing, Sam is right",
+     "misconception": "forgot_half",
+     "explanation": "{=b*h} is the rectangle's area, twice the triangle's."
+    }
+   ]
+  },
+  {
+   "standard": "SAMPLE.5.A.1",
+   "type": "ALWAYS_SOMETIMES_NEVER",
+   "params": {
+    "w": [
+     2,
+     20
+    ]
+   },
+   "prompt": "Doubling the length of a rectangle {w} units wide doubles its area.",
+   "correct": "Always",
+   "why": "Area = length × {w}, so twice the length gives twice the area.",
+   "wrong": [
+    {
+     "answer": "Sometimes",
+     "misconception": "area_scaling",
+     "explanation": "It works for every length, not just some."
+    },
+    {
+     "answer": "Never",
+     "misconception": "area_scaling",
+     "explanation": "Twice as many rows means twice as many squares."
+    }
+   ]
+  },
+  {
+   "standard": "SAMPLE.5.A.2",
+   "type": "WHY",
+   "params": {
+    "b": [
+     2,
+     6
+    ],
+    "d": [
+     7,
+     12
+    ]
+   },
+   "constraints": [],
+   "prompt": "Why do you need a common denominator to add 1/{b} and 1/{d}?",
+   "correct": "So both fractions count pieces of the same size",
+   "why": "Only same-size pieces can be added by counting them.",
+   "wrong": [
+    {
+     "answer": "Because the answer must have denominator {=b+d}",
+     "misconception": "added_denominators",
+     "explanation": "Denominators are not added."
+    },
+    {
+     "answer": "You do not; add the tops and the bottoms",
+     "misconception": "added_tops_and_bottoms",
+     "explanation": "That changes the size of the pieces."
+    }
+   ]
+  },
+  {
+   "standard": "SAMPLE.5.A.2",
+   "type": "VALID_STEP",
+   "params": {
+    "b": [
+     2,
+     5
+    ],
+    "d": [
+     6,
+     9
+    ]
+   },
+   "constraints": [
+    "lcm(b, d) != b + d",
+    "lcm(b, d) != b * d || b * d != b + d"
+   ],
+   "prompt": "Which first step correctly adds 1/{b} + 1/{d}?",
+   "correct": "Rewrite both with denominator {=lcm(b, d)}",
+   "why": "{=lcm(b, d)} is a multiple of both {b} and {d}.",
+   "wrong": [
+    {
+     "answer": "Add the denominators to get {=b+d}",
+     "misconception": "added_denominators",
+     "explanation": "{=b+d} is not a common denominator."
+    },
+    {
+     "answer": "Add the numerators to get 2/{=b+d}",
+     "misconception": "added_tops_and_bottoms",
+     "explanation": "That adds tops and bottoms."
+    }
+   ]
+  },
+  {
+   "standard": "SAMPLE.5.A.2",
+   "type": "ALWAYS_SOMETIMES_NEVER",
+   "params": {
+    "n": [
+     2,
+     30
+    ]
+   },
+   "prompt": "A fraction with numerator {n} and a denominator larger than {n} is less than 1.",
+   "correct": "Always",
+   "why": "Fewer than all of the equal parts is less than the whole.",
+   "wrong": [
+    {
+     "answer": "Sometimes",
+     "misconception": "fraction_size",
+     "explanation": "It holds for every such fraction."
+    },
+    {
+     "answer": "Never",
+     "misconception": "fraction_size",
+     "explanation": "For example {n}/{=n+1} is less than 1."
+    }
+   ]
+  }
+ ],
+ "formulas": [
+  {
+   "id": "rect-area",
+   "name": "Area of a rectangle",
+   "latex": "A = lw",
+   "expression": "l*w",
+   "variables": {
+    "l": "length",
+    "w": "width"
+   }
+  },
+  {
+   "id": "tri-area",
+   "name": "Area of a triangle",
+   "latex": "A = \\frac{1}{2}bh",
+   "expression": "1/2*b*h",
+   "variables": {
+    "b": "base",
+    "h": "height"
+   }
+  }
+ ],
+ "applets": [
+  {
+   "id": "sample-rect",
+   "title": "Rectangle area",
+   "appName": "geometry",
+   "subSkills": [
+    "SAMPLE.5.A.1.rectangle-area"
+   ],
+   "commands": [
+    "A=(0,0)",
+    "C=(4,3)",
+    "r=Polygon(A,(x(C),0),C,(0,y(C)))"
+   ],
+   "caption": "Drag C.",
+   "fallbackText": "A 4 by 3 rectangle covers 12 unit squares."
+  }
+ ]
+}
