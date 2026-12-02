@@ -42,10 +42,10 @@ import kotlin.math.roundToInt
 
 @Composable
 fun StatsScreen(
+    viewModel: StatsViewModel,
     onBack: () -> Unit,
     onOpenPlacement: () -> Unit,
-    modifier: Modifier = Modifier,
-    viewModel: StatsViewModel = viewModel()
+    modifier: Modifier = Modifier
 ) {
     val stats by viewModel.stats.collectAsStateWithLifecycle()
     StatsContent(stats = stats, onBack = onBack, onOpenPlacement = onOpenPlacement, modifier = modifier)

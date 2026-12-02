@@ -139,6 +139,10 @@ private fun AxiomAppRoot(
     val currentRoute = currentDestination?.route
     val hideChrome = LessonRoutes.isDetailRoute(currentRoute) || currentRoute == PLACEMENT_ROUTE || currentRoute == STATS_ROUTE || currentRoute == RESET_ROUTE
     val placementViewModel: PlacementViewModel = viewModel()
+    // Hilt view models must be created with the activity as owner (its factory knows Hilt). Calling
+    // viewModel() inside a navigation destination uses the back-stack entry's plain factory and crashes
+    // ("Cannot create an instance of StatsViewModel"), which broke the Lessons, Progress and Stats tabs.
+    val statsViewModel: com.example.ui.viewmodel.StatsViewModel = viewModel()
     val placementState by placementViewModel.state.collectAsStateWithLifecycle()
     // Offer the optional placement test once, on first launch for a brand-new learner.
     LaunchedEffect(placementState.offerOnLaunch) {
@@ -304,9 +308,8 @@ private fun AxiomAppRoot(
                             )
                         }
                         composable(TopDestination.Lessons.route) {
-                            val lessonsStats: com.example.ui.viewmodel.StatsViewModel = viewModel()
-                            val ruleResults by lessonsStats.ruleResults.collectAsStateWithLifecycle()
-                            LaunchedEffect(Unit) { lessonsStats.refresh() }
+                            val ruleResults by statsViewModel.ruleResults.collectAsStateWithLifecycle()
+                            LaunchedEffect(Unit) { statsViewModel.refresh() }
                             val todayNeeds = remember(problemUiState.dailyProblems, uiState.masteryProgressByCode, uiState.allPilotStandards, uiState.standardProgressByModule) {
                                 val curriculum = com.example.domain.curriculum.DailyLessonSupport.curriculumFrom(uiState.allPilotStandards)
                                 val opened = uiState.standardProgressByModule.values.flatMap { rows ->
@@ -441,12 +444,12 @@ private fun AxiomAppRoot(
                         }
                         composable(STATS_ROUTE) {
                             StatsScreen(
+                                viewModel = statsViewModel,
                                 onBack = { navController.popBackStack() },
                                 onOpenPlacement = { navController.navigate(PLACEMENT_ROUTE) }
                             )
                         }
                         composable(TopDestination.Progress.route) {
-                            val statsViewModel: com.example.ui.viewmodel.StatsViewModel = viewModel()
                             val stats by statsViewModel.stats.collectAsStateWithLifecycle()
                             LaunchedEffect(Unit) { statsViewModel.refresh() }
                             ProgressScreen(
