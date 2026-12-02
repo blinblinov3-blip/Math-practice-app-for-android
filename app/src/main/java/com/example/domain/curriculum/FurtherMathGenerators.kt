@@ -326,8 +326,6 @@ object FurtherMathGenerators {
                 val m2 = rng.nextInt(2, 6)
                 // Choose x2 so (m1*x1 + m2*x2) is divisible by (m1 + m2)
                 val xBar = x1 + rng.nextInt(2, 5)
-                val x2 = ((m1 + m2) * xBar - m1 * x1) / m2.coerceAtLeast(1)
-                // Wait: ensure integer division! Better: choose totalMass = m1 + m2, set xBar, compute x2? No, set m1 = k, m2 = k or m2 = 2*m1:
                 val mass1 = rng.nextInt(2, 5)
                 val mass2 = mass1 * 2 // total = 3 * mass1
                 val pos1 = rng.nextInt(1, 5)

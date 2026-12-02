@@ -358,13 +358,13 @@ object RpMasteryGenerators {
         if (!findWhole) {
             // Skip wholes where a distractor would coincide with the answer (e.g. 40% of 40, 50% of 100).
             val whole = listOf(20, 40, 50, 80, 100, 200).filter { w ->
-                val ans = w * percent / 100
-                w != percent && w - percent != ans
+                val ans = w * percent / 100.0
+                w != percent && (w - percent).toDouble() != ans
             }.random(rng)
-            val part = whole * percent / 100
+            val part = MasteryNumberFormat.exact(whole * percent, 100) // exact: 25% of 50 is 12.5, not 12
             val prompt = "$percent% of $whole is what number? (Remember that $percent% means $percent/100.)"
             return numericProblem(
-                id, standard, subSkill, difficulty, kind, prompt, "$percent/100 × $whole", part.toString(),
+                id, standard, subSkill, difficulty, kind, prompt, "$percent/100 × $whole", part,
                 hint = "$percent% means $percent/100 times the quantity.",
                 steps = listOf("$percent% = $percent/100.", "($percent/100) × $whole = $part."),
                 tagged = listOf(
@@ -373,7 +373,8 @@ object RpMasteryGenerators {
                 )
             )
         } else {
-            val whole = listOf(20, 30, 40, 50, 80, 120).random(rng)
+            // Choose wholes for which the part is a whole number, so "what whole number" is exactly right.
+            val whole = listOf(20, 30, 40, 50, 80, 120).filter { w -> (w * percent) % 100 == 0 }.random(rng)
             val part = whole * percent / 100
             val prompt = "$part is $percent% of what whole number?"
             return numericProblem(
@@ -701,7 +702,7 @@ object RpMasteryGenerators {
                 val tax = listOf(5, 8, 10).random(rng)
                 val marked = base * (100 + markup) / 100.0
                 val total = marked * (100 + tax) / 100.0
-                val prompt = "A shop marks up a \$$base cost by $markup%, then adds $tax% tax on the marked-up price. What is the final price in dollars?"
+                val prompt = "A shop marks up a \$$base cost by $markup%, then adds $tax% tax on the marked-up price. What is the final price in dollars? Round to the nearest cent if needed."
                 numericProblem(
                     id, standard, subSkill, difficulty, kind, prompt, "markup, then tax on the new price", money(total),
                     aliases = moneyAliases(total),
@@ -844,7 +845,7 @@ object RpMasteryGenerators {
                 val prompt = "The accepted value is $trueVal and a measurement is $measured. What is the percent error?"
                 numericProblem(
                     id, standard, subSkill, difficulty, kind, prompt, "|error| / accepted × 100", trimNumber(percentError, 2),
-                    aliases = listOf(String.format(java.util.Locale.US, "%.1f", percentError), "${trimNumber(percentError, 2)}%"),
+                    aliases = listOf("${trimNumber(percentError, 2)}%"),
                     hint = "Percent error is the absolute error divided by the accepted value, times 100.",
                     steps = listOf("Absolute error = |$measured − $trueVal| = $error.", "Percent error = ($error / $trueVal) × 100 = ${trimNumber(percentError, 2)}%."),
                     tagged = listOf(
@@ -935,7 +936,7 @@ object RpMasteryGenerators {
         id = id,
         tier = standard.tier,
         topicTag = "[${standard.code}] ${subSkill.title}",
-        prompt = prompt,
+        prompt = GeneratorGuards.promptWithAnswerFormat(prompt, correct),
         formulaDisplay = formula,
         inputType = ProblemInputType.NUMERIC,
         options = emptyList(),
@@ -977,7 +978,9 @@ object RpMasteryGenerators {
     private fun trimNumber(value: Double, decimals: Int = 4): String = MasteryNumberFormat.trimNumber(value, decimals)
 
     /** Dollar amount rounded to cents, without trailing zeros ("2.4", "54"). */
-    private fun money(value: Double): String = trimNumber(value, 2)
+    private fun money(value: Double): String =
+        java.math.BigDecimal(java.lang.Double.toString(value)).setScale(2, java.math.RoundingMode.HALF_UP)
+            .stripTrailingZeros().toPlainString()
 
     private fun moneyAliases(value: Double): List<String> =
         listOf(String.format(java.util.Locale.US, "%.2f", value), "\$" + money(value), "\$" + String.format(java.util.Locale.US, "%.2f", value))

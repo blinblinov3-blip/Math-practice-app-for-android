@@ -230,7 +230,7 @@ internal object ScenarioMiddleHighGenerators {
                     )
                 }
                 1 -> {
-                    val base = rng.nextInt(50, 100) * 2 // even so 10% or 20% is integer
+                    val base = rng.nextInt(5, 10) * 20 // multiple of 20 so 10%, 20% and 25% are whole dollars
                     val markupPct = listOf(10, 20, 25)[rng.nextInt(3)]
                     val afterMarkup = base + (base * markupPct) / 100
                     val coupon = rng.nextInt(8, 22)
@@ -788,7 +788,7 @@ internal object ScenarioMiddleHighGenerators {
                     val d = rng.nextInt(3, 7)
                     val n = 4
                     val totalSum = n * (2 * a1 + (n - 1) * d) / 2
-                    val meanVal = totalSum / n
+                    val meanVal = com.example.domain.mastery.MasteryNumberFormat.exact(totalSum, n) // exact: the mean can be x.5
                     val sensorId = rng.nextInt(30, 80)
                     MathProblem(
                         id = id,
@@ -852,14 +852,14 @@ internal object ScenarioMiddleHighGenerators {
                 1 -> {
                     val r = rng.nextInt(4, 10)
                     val deg = listOf(60, 90, 120)[rng.nextInt(3)]
-                    val sectorCoeff = (r * r * deg) / 360
+                    val sectorCoeff = com.example.domain.mastery.MasteryNumberFormat.exact(r * r * deg, 360) // exact: 16 × 60 / 360 = 8/3
                     val rpm = rng.nextInt(30, 80)
                     val bay = rng.nextInt(2, 9)
                     MathProblem(
                         id = id,
                         tier = MathTier.GRADE_10_HS,
                         topicTag = "[HSG-C] Scenario · Radar Sweep Area",
-                        prompt = "At radar bay $bay spinning at $rpm rpm, a circular scan disc of radius $r meters illuminates a sector spanning $deg degrees. Express the illuminated sector area as a multiple of π square meters (enter only the integer coefficient of π).",
+                        prompt = "At radar bay $bay spinning at $rpm rpm, a circular scan disc of radius $r meters illuminates a sector spanning $deg degrees. Express the illuminated sector area as a multiple of π square meters (enter the exact coefficient of π as a whole number, a terminating decimal, or a fraction in simplest form such as 8/3).",
                         formulaDisplay = "Area = ($deg / 360) · π · $r²",
                         inputType = ProblemInputType.NUMERIC,
                         correctAnswer = "$sectorCoeff",
@@ -868,7 +868,7 @@ internal object ScenarioMiddleHighGenerators {
                             "Filter distractors: bay $bay and $rpm rpm do not enter sector area.",
                             "Compute full circle area coefficient: r² = ${r * r}.",
                             "Fraction of circle: $deg / 360.",
-                            "Sector coefficient: ${r * r} × $deg / 360 = $sectorCoeff (so area = ${sectorCoeff}π m²)."
+                            "Sector coefficient: ${r * r} × $deg / 360 = $sectorCoeff (so area = $sectorCoeff × π m²)."
                         ),
                         complexity = ProblemComplexity.MULTI_STEP,
                         isScenarioExtraction = true,

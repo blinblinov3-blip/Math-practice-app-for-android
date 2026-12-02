@@ -747,11 +747,8 @@ private fun ExistingCheckPractice(
     }
 }
 
-private fun answersMatch(problem: MathProblem, user: String): Boolean {
-    val trimmed = user.trim()
-    if (trimmed.equals(problem.correctAnswer.trim(), ignoreCase = true)) return true
-    return problem.acceptedAliases.any { it.trim().equals(trimmed, ignoreCase = true) }
-}
+private fun answersMatch(problem: MathProblem, user: String): Boolean =
+    com.example.domain.curriculum.CurriculumRepository.isAnswerCorrect(problem, user)
 
 fun findNonPilotMiniLesson(
     standardCode: String,

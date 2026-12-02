@@ -214,8 +214,7 @@ object MiddleSchoolGenerators {
                 // Two independent draws with replacement: P(both red) = (red/total)^2 = num/den
                 val num = red * red
                 val den = total * total
-                val frac = (num.toDouble() / den.toDouble())
-                val rounded = ((frac * 1000.0).toInt() / 1000.0)
+                val reduced = com.example.domain.mastery.MasteryNumberFormat.fraction(num, den)
                 MathProblem(
                     id = id,
                     tier = MathTier.GRADE_7_CCSSM,
@@ -223,12 +222,12 @@ object MiddleSchoolGenerators {
                     prompt = "A bag has $red red and $blue blue tokens. One is drawn, replaced, and drawn again. Enter P(both red) as a fraction a/b.",
                     formulaDisplay = "P(R, R) = ($red / $total) × ($red / $total)",
                     inputType = ProblemInputType.NUMERIC,
-                    correctAnswer = "$num/$den",
-                    acceptedAliases = listOf(String.format(java.util.Locale.US, "%.4f", frac), "$rounded"),
+                    correctAnswer = reduced,
+                    acceptedAliases = listOf("$num/$den"),
                     hint = "With replacement, the two draws are independent: multiply P(red) × P(red).",
                     solutionSteps = listOf(
                         "Total tokens = $red + $blue = $total, so P(red) = $red/$total.",
-                        "Multiply independent probabilities: ($red/$total)² = $num/$den."
+                        "Multiply independent probabilities: ($red/$total)² = $num/$den = $reduced."
                     )
                 )
             }

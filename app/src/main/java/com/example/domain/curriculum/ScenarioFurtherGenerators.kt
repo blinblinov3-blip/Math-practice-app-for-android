@@ -433,7 +433,6 @@ internal object ScenarioFurtherGenerators {
                     val tFlight = (2 * vy0) / 10
                     val horizRange = vx0 * tFlight
                     val mBall = 2
-                    val vRebound = vx0 / 2 // if vx0 even? Let's make vx0 = 2 * rng.nextInt(5, 10)
                     val vxEven = 2 * rng.nextInt(5, 10)
                     val rangeClean = vxEven * tFlight
                     val speedRebound = vxEven / 2 // e = 0.5

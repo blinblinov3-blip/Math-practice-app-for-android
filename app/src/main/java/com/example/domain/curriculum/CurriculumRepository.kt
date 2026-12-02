@@ -299,50 +299,9 @@ object CurriculumRepository {
         )
     }
 
-    fun isAnswerCorrect(problem: MathProblem, rawInput: String): Boolean {
-        val trimmed = rawInput.trim()
-        if (trimmed.isEmpty()) return false
-
-        if (problem.inputType == ProblemInputType.CHOICE) {
-            return trimmed.equals(problem.correctAnswer.trim(), ignoreCase = true)
-        }
-
-        val normalizedInput = normalizeMathToken(trimmed)
-        val candidates = listOf(problem.correctAnswer) + problem.acceptedAliases
-        for (candidate in candidates) {
-            if (normalizedInput.equals(normalizeMathToken(candidate), ignoreCase = true)) {
-                return true
-            }
-            val parsedUser = parseNumericOrFraction(normalizedInput)
-            val parsedCorrect = parseNumericOrFraction(normalizeMathToken(candidate))
-            if (parsedUser != null && parsedCorrect != null && abs(parsedUser - parsedCorrect) < 1e-3) {
-                return true
-            }
-        }
-        return false
-    }
-
-    private fun normalizeMathToken(raw: String): String =
-        raw.trim()
-            .replace(" ", "")
-            .replace("−", "-")
-            .replace("π", "pi")
-            .lowercase()
-
-    private fun parseNumericOrFraction(token: String): Double? {
-        token.toDoubleOrNull()?.let { return it }
-        if ('/' in token) {
-            val parts = token.split('/')
-            if (parts.size == 2) {
-                val num = parts[0].toDoubleOrNull()
-                val den = parts[1].toDoubleOrNull()
-                if (num != null && den != null && abs(den) > 1e-9) {
-                    return num / den
-                }
-            }
-        }
-        return null
-    }
+    /** Exact grading: every mathematically equal form is accepted, see [com.example.domain.math.AnswerGrader]. */
+    fun isAnswerCorrect(problem: MathProblem, rawInput: String): Boolean =
+        com.example.domain.math.AnswerGrader.isCorrect(problem, rawInput)
 
     private fun generateProblem(
         tier: MathTier,

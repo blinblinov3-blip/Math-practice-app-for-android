@@ -659,8 +659,7 @@ internal object AdaptiveFurtherUniGenerators {
         val d = rng.nextInt(3, 7)
         val s2 = d * d
         val n = 9
-        val margin = (2 * d) / 3
-        // If d = 3 or 6 -> (2*d)/3 exact integer! Pick d = 3 or 6:
+        // d = 3 or 6 makes (2*d)/3 an exact integer:
         val dClean = if (rng.nextBoolean()) 3 else 6
         val s2Clean = dClean * dClean
         val marginClean = (2 * dClean) / 3

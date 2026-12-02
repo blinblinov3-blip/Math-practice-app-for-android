@@ -993,7 +993,7 @@ object Grade6MasteryGenerators {
         val ans = if (xDen / ansG == 1) "${xNum / ansG}" else "${xNum / ansG}/${xDen / ansG}"
         val prompt = "$p identical bags weigh $qStr kg together. Solve ${p}x = $qStr for the weight of one bag."
         return numeric(
-            id, s, sk, d, k, prompt, "${p}x=$qStr", ans, listOf(ans, "2.5"),
+            id, s, sk, d, k, prompt, "${p}x=$qStr", ans, listOf(ans),
             "Undo multiplication by dividing both sides by $p.",
             listOf("${p}x = $qStr.", "x = ($qStr) ÷ $p = $ans.", "Check: $p × $ans = $qStr.")
         )
@@ -1150,10 +1150,11 @@ object Grade6MasteryGenerators {
             MasteryDifficulty.HARD -> 15
         } + rng.nextInt(0, 7)
         val height = (base - 2).coerceAtLeast(2) + rng.nextInt(0, 4)
-        val area = base * height / 2
-        val prompt = "A right triangle has legs $base cm and $height cm. What is its area?"
+        // Exact: half of an odd product is a .5 (7 × 5 ÷ 2 = 17.5), never a truncated whole number.
+        val area = MasteryNumberFormat.exact(base * height, 2)
+        val prompt = "A right triangle has legs $base cm and $height cm. What is its area in square centimeters?"
         return numeric(
-            id, s, sk, d, k, prompt, "(1/2)×$base×$height=$area", "$area", listOf("$area", "$area cm^2"),
+            id, s, sk, d, k, prompt, "(1/2)×$base×$height=$area", area, listOf(area, "$area cm^2", MasteryNumberFormat.fraction(base * height, 2)),
             "The legs can be the base and height because they are perpendicular. Area is (1/2)bh.",
             listOf("Use area = (1/2) × base × height.", "(1/2) × $base × $height = $area.", "The area is $area square centimeters.")
         )
@@ -1849,7 +1850,7 @@ object Grade6MasteryGenerators {
         id = id,
         tier = standard.tier,
         topicTag = "[${standard.code}] ${subSkill.title}",
-        prompt = prompt,
+        prompt = GeneratorGuards.promptWithAnswerFormat(prompt, correct),
         formulaDisplay = formula,
         inputType = ProblemInputType.NUMERIC,
         correctAnswer = correct,

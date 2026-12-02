@@ -39,3 +39,26 @@ the property test runs on raw generator output.
 The only standards exempt from the Rules & why / understanding-item requirement are the three
 legacy Grade 7 RP pilot standards (`LEGACY_WITHOUT_CONCEPTUAL_CONTENT`); that list is frozen and
 the test fails if it grows.
+
+## Exact math and rounding (every generator, every grade)
+
+A learner must never be marked wrong for a correct answer, or right for a wrong one. These rules are enforced by
+`MathAccuracyAuditTest` (it audits every generator, all grades, many seeds) and `AnswerGraderTest`.
+
+- **No integer division in an answer.** `base * height / 2` on `Int` silently truncates (7 × 5 / 2 became 17, the
+  right answer is 17.5). Use `MasteryNumberFormat.exact(num, den)` (exact decimal or reduced fraction) or the exact
+  `Rational` / `ExactExpr` helpers in `domain/math`, or choose parameters so the division is whole and say so.
+  Never build an answer from `Double` arithmetic and print it raw.
+- **Rounding is always stated.** If an answer is rounded, the question text must say how:
+  "Round to the nearest tenth / hundredth / whole number / cent." If the answer is an exact value that has no finite
+  decimal (2/3, 16/9), the question must ask for a fraction or give a rounding place; the sanitize guard appends
+  "Give an exact fraction … or round to the nearest hundredth." when a generator forgets, but the generator should
+  state it itself. A stored answer with more decimals than the stated place is a bug.
+- **Exact grading, tolerance only when rounding is asked.** `AnswerGrader` compares exact rationals, so 17.5, 17.50,
+  35/2, 17 1/2 and "17.5 cm²" are the same answer and 17 is not. Do not add rounded decimal aliases ("0.1111" for 1/9,
+  "2.5" for everything): equivalent forms are accepted automatically. A named place ("nearest tenth") accepts the exact
+  answer and the correctly rounded one; "approximately" allows half a unit in the answer's last place.
+- **Show your work exactly.** Every `a op b = c` written in `formulaDisplay` or `solutionSteps` is recomputed with exact
+  arithmetic by the audit; the written steps must be true.
+- Add the new generator's arithmetic to nothing else: the audit and grading checks pick it up automatically from the
+  catalog. If a generator needs a prompt wording the checks do not know, extend `MathAudit` rather than skipping it.

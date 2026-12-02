@@ -1,5 +1,7 @@
 package com.example.domain.mastery
 
+import com.example.domain.math.AnswerGrader
+import com.example.domain.math.Rational
 import com.example.domain.model.MathProblem
 import com.example.domain.model.ProblemInputType
 
@@ -25,10 +27,27 @@ object GeneratorGuards {
         } else {
             problem.options
         }
-        if (options == problem.options && cleanedTagged == meta?.taggedChoices) return problem
+        val prompt = withAnswerFormat(problem)
+        if (options == problem.options && cleanedTagged == meta?.taggedChoices && prompt == problem.prompt) return problem
         return problem.copy(
+            prompt = prompt,
             options = options,
             masteryMeta = meta?.copy(taggedChoices = cleanedTagged.orEmpty())
         )
+    }
+
+    /**
+     * An exact answer that cannot be written as a finite decimal (2/3, 16/9, ...) must say how to enter it,
+     * otherwise a learner who types 0.67 is marked wrong for a reason the question never gave. The suffix names
+     * both accepted ways: the exact fraction, or a decimal rounded to the stated place.
+     */
+    fun withAnswerFormat(problem: MathProblem): String =
+        if (problem.inputType != ProblemInputType.NUMERIC) problem.prompt else promptWithAnswerFormat(problem.prompt, problem.correctAnswer)
+
+    fun promptWithAnswerFormat(prompt: String, correctAnswer: String): String {
+        if (AnswerGrader.roundingWords.containsMatchIn(prompt) || AnswerGrader.fractionWords.containsMatchIn(prompt)) return prompt
+        val value = Rational.parse(correctAnswer.trim().removePrefix("$")) ?: return prompt
+        if (value.isTerminating) return prompt
+        return prompt.trimEnd() + " Give an exact fraction (like ${value.toAnswerString()}) or round to the nearest hundredth."
     }
 }
