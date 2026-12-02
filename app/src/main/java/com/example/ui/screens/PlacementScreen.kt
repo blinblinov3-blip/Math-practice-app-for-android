@@ -141,13 +141,17 @@ private fun PlacementQuestion(
                 }
             }
         } else {
-            OutlinedTextField(
+            com.example.ui.components.AnswerField(
+                questionKey = problem,
+                question = problem.prompt,
                 value = state.draft,
                 onValueChange = onDraftChange,
-                label = { Text("Your answer") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                modifier = Modifier.fillMaxWidth().testTag("placement_input")
+                enabled = true,
+                canSubmit = state.draft.isNotBlank(),
+                onSubmit = onSubmit,
+                fieldTag = "placement_input",
+                submitLabel = "Next",
+                startOnKeyboard = com.example.ui.components.AnswerPadKeys.needsKeyboard(problem)
             )
             Text(
                 "Fractions like 3/4 are fine.",

@@ -617,12 +617,16 @@ private fun PracticeProblemCard(
                 )
             }
         } else {
-            androidx.compose.material3.OutlinedTextField(
+            com.example.ui.components.AnswerField(
+                questionKey = problem,
+                question = problem.prompt,
                 value = item.draft,
                 onValueChange = { if (!item.submitted) onDraft(it) },
                 enabled = !item.submitted,
-                modifier = Modifier.fillMaxWidth().testTag("practice_draft_${index}"),
-                label = { Text("Your answer") }
+                canSubmit = item.draft.isNotBlank(),
+                onSubmit = onSubmit,
+                fieldTag = "practice_draft_${index}",
+                startOnKeyboard = com.example.ui.components.AnswerPadKeys.needsKeyboard(problem)
             )
         }
         if (!item.submitted) {

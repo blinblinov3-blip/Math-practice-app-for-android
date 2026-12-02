@@ -161,6 +161,11 @@ private fun AxiomAppRoot(
         )
     }
 
+    // One answer pad for the whole app: it replaces the bottom bar while a free-response answer is open.
+    val answerPad = remember { com.example.ui.components.AnswerPadController() }
+    androidx.activity.compose.BackHandler(enabled = answerPad.active != null) { answerPad.closeAny() }
+
+    androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalAnswerPad provides answerPad) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavigationRail = maxWidth >= 600.dp
 
@@ -168,7 +173,9 @@ private fun AxiomAppRoot(
             contentWindowInsets = WindowInsets.safeDrawing,
             containerColor = MaterialTheme.colorScheme.background,
             bottomBar = {
-                if (!useNavigationRail && !hideChrome) {
+                if (answerPad.active != null) {
+                    com.example.ui.components.AnswerPadDock(answerPad)
+                } else if (!useNavigationRail && !hideChrome) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -476,6 +483,7 @@ private fun AxiomAppRoot(
                 }
             }
         }
+    }
 
         if (showSettings) {
             SettingsBottomSheet(

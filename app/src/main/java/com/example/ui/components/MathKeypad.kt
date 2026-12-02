@@ -49,66 +49,30 @@ fun ProblemAnswerSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         if (problem.inputType == ProblemInputType.NUMERIC) {
-            OutlinedTextField(
+            AnswerField(
+                questionKey = problem,
+                question = problem.prompt,
                 value = if (isSubmitted) (submittedAnswer ?: draftInput) else draftInput,
                 onValueChange = { if (!isSubmitted) onDraftChange(it) },
                 enabled = !isSubmitted,
-                singleLine = true,
-                label = { Text("Your answer (e.g. 4, -3, 4/5)") },
-                textStyle = MaterialTheme.typography.titleLarge.copy(
-                    fontFamily = JetBrainsMonoFontFamily
-                ),
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Text,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = {
-                        if (!isSubmitted && draftInput.isNotBlank()) {
-                            onSubmit(draftInput)
-                        }
-                    }
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("numeric_answer_input")
+                canSubmit = draftInput.isNotBlank(),
+                onSubmit = { onSubmit(draftInput) },
+                fieldTag = "numeric_answer_input",
+                label = "Your answer (e.g. 4, -3, 4/5)",
+                startOnKeyboard = AnswerPadKeys.needsKeyboard(problem)
             )
 
             if (!isSubmitted) {
                 Spacer(modifier = Modifier.height(10.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Button(
+                    onClick = { onSubmit(draftInput) },
+                    enabled = draftInput.isNotBlank(),
+                    modifier = Modifier
+                        .align(Alignment.End)
+                        .height(48.dp)
+                        .testTag("submit_answer_button")
                 ) {
-                    listOf("-", "/", ".").forEach { symbol ->
-                        Box(
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .clickable { onDraftChange(draftInput + symbol) }
-                                .padding(horizontal = 16.dp, vertical = 10.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = symbol,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontFamily = JetBrainsMonoFontFamily
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                    Spacer(modifier = Modifier.weight(1f))
-                    Button(
-                        onClick = { onSubmit(draftInput) },
-                        enabled = draftInput.isNotBlank(),
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("submit_answer_button")
-                    ) {
-                        Text("Check Answer")
-                    }
+                    Text("Check Answer")
                 }
             }
         } else {
