@@ -44,11 +44,13 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.domain.math.PreSubmitCopy
 import com.example.domain.model.HighSchoolTrack
 import com.example.domain.model.MathProblem
 import com.example.domain.model.MathStage
 import com.example.domain.model.MathTier
 import com.example.domain.model.ProblemComplexity
+import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.LocalAxiomColors
 import kotlin.math.roundToInt
 
@@ -449,3 +451,37 @@ fun AdaptiveMasteryBar(
         )
     }
 }
+
+/**
+ * Pre-submit formula box. Hidden when the stored formula is the worked solution
+ * (for example "11×4=44"); a general relationship such as "A = b × h" is shown.
+ */
+@Composable
+fun ProblemFormulaBox(
+    problem: MathProblem,
+    modifier: Modifier = Modifier,
+    testTag: String = "problem_formula_box"
+) {
+    val text = PreSubmitCopy.safeFormula(problem)
+    if (text.isBlank()) return
+    val axiomColors = LocalAxiomColors.current
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+            .border(1.dp, axiomColors.hairline, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 18.dp)
+            .testTag(testTag),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleLarge.copy(fontFamily = JetBrainsMonoFontFamily),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+    }
+}
+
+/** Hint text with any result-revealing sentence removed. */
+fun safeHintText(problem: MathProblem): String = PreSubmitCopy.safeHint(problem)

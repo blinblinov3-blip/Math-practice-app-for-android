@@ -58,7 +58,7 @@ fun ProblemAnswerSection(
                 canSubmit = draftInput.isNotBlank(),
                 onSubmit = { onSubmit(draftInput) },
                 fieldTag = "numeric_answer_input",
-                label = "Your answer (e.g. 4, -3, 4/5)",
+                label = "Your answer (a number or a fraction)",
                 startOnKeyboard = AnswerPadKeys.needsKeyboard(problem)
             )
 

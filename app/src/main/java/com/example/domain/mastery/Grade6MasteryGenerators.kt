@@ -1,5 +1,6 @@
 package com.example.domain.mastery
 
+import com.example.domain.math.PreSubmitCopy
 import com.example.domain.model.MathProblem
 import com.example.domain.model.ProblemComplexity
 import com.example.domain.model.ProblemInputType
@@ -1154,7 +1155,7 @@ object Grade6MasteryGenerators {
         val area = MasteryNumberFormat.exact(base * height, 2)
         val prompt = "A right triangle has legs $base cm and $height cm. What is its area in square centimeters?"
         return numeric(
-            id, s, sk, d, k, prompt, "(1/2)×$base×$height=$area", area, listOf(area, "$area cm^2", MasteryNumberFormat.fraction(base * height, 2)),
+            id, s, sk, d, k, prompt, "A = (1/2)bh", area, listOf(area, "$area cm^2", MasteryNumberFormat.fraction(base * height, 2)),
             "The legs can be the base and height because they are perpendicular. Area is (1/2)bh.",
             listOf("Use area = (1/2) × base × height.", "(1/2) × $base × $height = $area.", "The area is $area square centimeters.")
         )
@@ -1168,7 +1169,7 @@ object Grade6MasteryGenerators {
         val area = L * W - l * w
         val prompt = "An L-shaped patio is a $L by $W rectangle with a $l by $w rectangle removed from one corner. What is the area?"
         return numeric(
-            id, s, sk, d, k, prompt, "$L×$W−$l×$w=$area", "$area", listOf("$area"),
+            id, s, sk, d, k, prompt, "A = LW − lw", "$area", listOf("$area"),
             "Subtract the missing rectangle from the completed rectangle.",
             listOf("Large rectangle: $L × $W = ${L * W}.", "Missing rectangle: $l × $w = ${l * w}.", "Area = ${L * W} − ${l * w} = $area.")
         )
@@ -1180,7 +1181,7 @@ object Grade6MasteryGenerators {
         val area = base * height
         val prompt = "A parallelogram has base $base m and perpendicular height $height m. What is its area?"
         return numeric(
-            id, s, sk, d, k, prompt, "$base×$height=$area", "$area", listOf("$area", "$area m^2"),
+            id, s, sk, d, k, prompt, "A = b × h", "$area", listOf("$area", "$area m^2"),
             "A parallelogram has the same area as a rectangle with that base and height.",
             listOf("Area = base × height.", "$base × $height = $area.", "The area is $area square meters.")
         )
@@ -1846,7 +1847,7 @@ object Grade6MasteryGenerators {
         aliases: List<String>,
         hint: String,
         steps: List<String>
-    ): MathProblem = MathProblem(
+    ): MathProblem = PreSubmitCopy.sanitized(MathProblem(
         id = id,
         tier = standard.tier,
         topicTag = "[${standard.code}] ${subSkill.title}",
@@ -1867,7 +1868,7 @@ object Grade6MasteryGenerators {
             skillTitle = subSkill.title,
             stepLabel = MasteryTargetedProblems.defaultStepLabel(kind, difficulty)
         )
-    )
+    ))
 
     private fun complexity(difficulty: MasteryDifficulty): ProblemComplexity = when (difficulty) {
         MasteryDifficulty.BASIC -> ProblemComplexity.STANDARD

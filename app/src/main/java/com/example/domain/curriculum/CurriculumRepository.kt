@@ -1,5 +1,6 @@
 package com.example.domain.curriculum
 
+import com.example.domain.math.PreSubmitCopy
 import com.example.domain.model.HighSchoolTrack
 import com.example.domain.model.MathProblem
 import com.example.domain.model.MathStage
@@ -164,7 +165,7 @@ object CurriculumRepository {
             idPrefix = "${epochDay}_${tier.level}_5_sc$scenarioEscalation",
             highSchoolTrack = highSchoolTrack
         )
-        return coreFour + listOf(p4, p5)
+        return present(coreFour + listOf(p4, p5))
     }
 
     fun generateBonusProblem(
@@ -177,7 +178,7 @@ object CurriculumRepository {
         val rng = Random(seed)
         val effectiveMaxLevel = maxLearnedTierLevel.coerceAtLeast(tier.level)
         val topicCount = tier.standardTopics(highSchoolTrack).size.coerceAtLeast(1)
-        return when {
+        return present(when {
             consecutiveCorrect >= 4 -> {
                 if (rng.nextInt(3) == 0) {
                     AdaptiveProblemGenerators.generateMultiStepProblem(
@@ -228,7 +229,7 @@ object CurriculumRepository {
                     idPrefix = "bonus_$seed"
                 )
             }
-        }
+        })
     }
 
     fun generateProblemVariant(
@@ -238,13 +239,13 @@ object CurriculumRepository {
         highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
     ): MathProblem {
         val rng = Random(seed)
-        return generateProblem(
+        return present(generateProblem(
             tier = tier,
             highSchoolTrack = highSchoolTrack,
             variantIndex = variantIndex,
             rng = rng,
             idPrefix = "v_${tier.level}_${variantIndex}_$seed"
-        )
+        ))
     }
 
     fun generateMultiStepVariant(
@@ -254,13 +255,13 @@ object CurriculumRepository {
         highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
     ): MathProblem {
         val rng = Random(seed)
-        return AdaptiveProblemGenerators.generateMultiStepProblem(
+        return present(AdaptiveProblemGenerators.generateMultiStepProblem(
             tier = tier,
             variantIndex = variantIndex,
             rng = rng,
             idPrefix = "ms_${tier.level}_${variantIndex}_$seed",
             highSchoolTrack = highSchoolTrack
-        )
+        ))
     }
 
     fun generateCombinedConceptVariant(
@@ -271,14 +272,14 @@ object CurriculumRepository {
         highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
     ): MathProblem {
         val rng = Random(seed)
-        return AdaptiveProblemGenerators.generateCombinedConceptProblem(
+        return present(AdaptiveProblemGenerators.generateCombinedConceptProblem(
             tier = tier,
             maxLearnedTierLevel = maxLearnedTierLevel,
             variantIndex = variantIndex,
             rng = rng,
             idPrefix = "syn_${tier.level}_${variantIndex}_$seed",
             highSchoolTrack = highSchoolTrack
-        )
+        ))
     }
 
     fun generateScenarioVariant(
@@ -289,19 +290,22 @@ object CurriculumRepository {
         highSchoolTrack: HighSchoolTrack = HighSchoolTrack.CCSSM_TRADITIONAL
     ): MathProblem {
         val rng = Random(seed)
-        return ScenarioProblemGenerators.generateScenarioProblem(
+        return present(ScenarioProblemGenerators.generateScenarioProblem(
             tier = tier,
             slotOffset = slotOffset,
             escalationLevel = escalationLevel,
             rng = rng,
             idPrefix = "sc_${tier.level}_${slotOffset}_${escalationLevel}_$seed",
             highSchoolTrack = highSchoolTrack
-        )
+        ))
     }
 
     /** Exact grading: every mathematically equal form is accepted, see [com.example.domain.math.AnswerGrader]. */
     fun isAnswerCorrect(problem: MathProblem, rawInput: String): Boolean =
         com.example.domain.math.AnswerGrader.isCorrect(problem, rawInput)
+
+    private fun present(problem: MathProblem): MathProblem = PreSubmitCopy.sanitized(problem)
+    private fun present(problems: List<MathProblem>): List<MathProblem> = problems.map(::present)
 
     private fun generateProblem(
         tier: MathTier,

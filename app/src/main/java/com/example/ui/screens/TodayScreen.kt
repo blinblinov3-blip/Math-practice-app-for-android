@@ -59,6 +59,8 @@ import com.example.domain.curriculum.DailyLessonSupport
 import com.example.domain.curriculum.LessonCatalog
 import com.example.domain.curriculum.RequiredLessonLink
 import com.example.domain.model.MathTier
+import com.example.ui.components.ProblemFormulaBox
+import com.example.ui.components.safeHintText
 import com.example.ui.components.AdaptiveMasteryBar
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.ProblemAnswerSection
@@ -462,33 +464,17 @@ fun TodayScreen(
                         )
                     }
 
-                    if (!activeProblem.isScenarioExtraction) {
+                    if (!activeProblem.isScenarioExtraction && com.example.domain.math.PreSubmitCopy.safeFormula(activeProblem).isNotBlank()) {
                         Spacer(modifier = Modifier.height(14.dp))
-
-                        // Mathematical Formula Box (shown upfront only for non-scenario problems)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                                .border(1.dp, axiomColors.hairline, RoundedCornerShape(12.dp))
-                                .padding(horizontal = 16.dp, vertical = 18.dp)
-                                .testTag("problem_formula_box"),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = activeProblem.formulaDisplay,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontFamily = JetBrainsMonoFontFamily
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                        ProblemFormulaBox(problem = activeProblem)
                     } else {
                         Spacer(modifier = Modifier.height(10.dp))
                     }
 
-                    if (!isSubmitted) {
+                    val preSubmitHint = safeHintText(activeProblem)
+                    val preSubmitFormula = com.example.domain.math.PreSubmitCopy.safeFormula(activeProblem)
+                    val canShowHint = preSubmitHint.isNotBlank() || (activeProblem.isScenarioExtraction && preSubmitFormula.isNotBlank())
+                    if (!isSubmitted && canShowHint) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -525,13 +511,17 @@ fun TodayScreen(
                                     .background(axiomColors.streakContainer.copy(alpha = 0.55f))
                                     .padding(12.dp)
                             ) {
-                                Text(
-                                    text = activeProblem.hint,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = axiomColors.onStreakContainer
-                                )
-                                if (activeProblem.isScenarioExtraction) {
-                                    Spacer(modifier = Modifier.height(8.dp))
+                                val hintText = safeHintText(activeProblem)
+                                if (hintText.isNotBlank()) {
+                                    Text(
+                                        text = hintText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = axiomColors.onStreakContainer
+                                    )
+                                }
+                                val extracted = com.example.domain.math.PreSubmitCopy.safeFormula(activeProblem)
+                                if (activeProblem.isScenarioExtraction && extracted.isNotBlank()) {
+                                    if (hintText.isNotBlank()) Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = "EXTRACTED MODEL",
                                         style = MaterialTheme.typography.labelSmall,
@@ -539,7 +529,7 @@ fun TodayScreen(
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = activeProblem.formulaDisplay,
+                                        text = extracted,
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontFamily = JetBrainsMonoFontFamily
                                         ),

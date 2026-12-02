@@ -43,6 +43,9 @@ object AnswerGrader {
         "n", "j", "w", "v", "a", "pa", "hz", "c", "f", "k", "percent", "pct", "mol"
     )
 
+    /** The numeric value of an answer like "17.5 cm²", "$19.80", or "7.5%", or null if it is not a number. */
+    fun parseNumber(raw: String): Rational? = Parsed.of(raw, units)?.value
+
     fun isCorrect(problem: MathProblem, rawInput: String): Boolean {
         val trimmed = rawInput.trim()
         if (trimmed.isEmpty()) return false

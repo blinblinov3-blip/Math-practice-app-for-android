@@ -124,13 +124,11 @@ class ScenarioProblemUiTest {
         composeTestRule.onNodeWithTag("problem_formula_box").assertDoesNotExist()
         composeTestRule.onNodeWithTag("hint_extracted_formula").assertDoesNotExist()
 
-        // Toggling optional hint reveals the extracted model formula
+        // Toggling optional hint must not reveal the numeric answer
         composeTestRule.onNodeWithTag("toggle_hint_button").performScrollTo().performClick()
         composeTestRule.waitForIdle()
-        composeTestRule.onNodeWithTag("hint_extracted_formula")
-            .performScrollTo()
-            .assertIsDisplayed()
-            .assertTextContains(slots[4].problem.formulaDisplay)
+        val scenarioAnswer = slots[4].problem.correctAnswer.trim()
+        composeTestRule.onNodeWithText(scenarioAnswer, substring = true).assertDoesNotExist()
 
         // Submitting correct answer reveals the extracted model and derivation steps
         composeTestRule.onNodeWithTag("numeric_answer_input")

@@ -50,6 +50,8 @@ import com.example.ui.components.AdaptiveMasteryBar
 import com.example.ui.components.EditorialCard
 import com.example.ui.components.PilotTierAdvanceCard
 import com.example.ui.components.ProblemAnswerSection
+import com.example.ui.components.ProblemFormulaBox
+import com.example.ui.components.safeHintText
 import com.example.ui.components.ProblemComplexityBadges
 import com.example.ui.components.StreakBadgePill
 import com.example.ui.components.TierBadge
@@ -399,30 +401,17 @@ private fun TierProgressionPracticeSection(
             color = MaterialTheme.colorScheme.onSurface
         )
 
-        if (!problem.isScenarioExtraction) {
+        if (!problem.isScenarioExtraction && com.example.domain.math.PreSubmitCopy.safeFormula(problem).isNotBlank()) {
             Spacer(modifier = Modifier.height(14.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                    .border(1.dp, axiomColors.hairline, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 16.dp, vertical = 18.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = problem.formulaDisplay,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = JetBrainsMonoFontFamily
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
+            ProblemFormulaBox(problem = problem)
         } else {
             Spacer(modifier = Modifier.height(10.dp))
         }
 
-        if (!isSubmitted) {
+        val preSubmitHint = safeHintText(problem)
+        val preSubmitFormula = com.example.domain.math.PreSubmitCopy.safeFormula(problem)
+        val canShowHint = preSubmitHint.isNotBlank() || (problem.isScenarioExtraction && preSubmitFormula.isNotBlank())
+        if (!isSubmitted && canShowHint) {
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -459,13 +448,15 @@ private fun TierProgressionPracticeSection(
                         .background(axiomColors.streakContainer.copy(alpha = 0.55f))
                         .padding(12.dp)
                 ) {
-                    Text(
-                        text = problem.hint,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = axiomColors.onStreakContainer
-                    )
-                    if (problem.isScenarioExtraction) {
-                        Spacer(modifier = Modifier.height(8.dp))
+                    if (preSubmitHint.isNotBlank()) {
+                        Text(
+                            text = preSubmitHint,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = axiomColors.onStreakContainer
+                        )
+                    }
+                    if (problem.isScenarioExtraction && preSubmitFormula.isNotBlank()) {
+                        if (preSubmitHint.isNotBlank()) Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "EXTRACTED MODEL",
                             style = MaterialTheme.typography.labelSmall,
@@ -473,11 +464,12 @@ private fun TierProgressionPracticeSection(
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = problem.formulaDisplay,
+                            text = preSubmitFormula,
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontFamily = JetBrainsMonoFontFamily
                             ),
-                            color = MaterialTheme.colorScheme.onSurface
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.testTag("hint_extracted_formula")
                         )
                     }
                 }

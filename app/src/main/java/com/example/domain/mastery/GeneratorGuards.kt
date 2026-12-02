@@ -1,6 +1,7 @@
 package com.example.domain.mastery
 
 import com.example.domain.math.AnswerGrader
+import com.example.domain.math.PreSubmitCopy
 import com.example.domain.math.Rational
 import com.example.domain.model.MathProblem
 import com.example.domain.model.ProblemInputType
@@ -28,12 +29,12 @@ object GeneratorGuards {
             problem.options
         }
         val prompt = withAnswerFormat(problem)
-        if (options == problem.options && cleanedTagged == meta?.taggedChoices && prompt == problem.prompt) return problem
-        return problem.copy(
+        val built = if (options == problem.options && cleanedTagged == meta?.taggedChoices && prompt == problem.prompt) problem else problem.copy(
             prompt = prompt,
             options = options,
             masteryMeta = meta?.copy(taggedChoices = cleanedTagged.orEmpty())
         )
+        return PreSubmitCopy.sanitized(built)
     }
 
     /**

@@ -62,3 +62,17 @@ A learner must never be marked wrong for a correct answer, or right for a wrong 
   arithmetic by the audit; the written steps must be true.
 - Add the new generator's arithmetic to nothing else: the audit and grading checks pick it up automatically from the
   catalog. If a generator needs a prompt wording the checks do not know, extend `MathAudit` rather than skipping it.
+
+## Never show the answer before the learner submits
+
+A problem must not give away its answer. This is enforced by `AnswerRevealTest` (every generator, many seeds)
+and a Compose test on the problem screen.
+
+- [ ] `formulaDisplay` is a general relationship (`A = b × h`, `4x = 16`), never the worked computation
+      (`11×4=44`, `(1/2)×7×5=17.5`). Put the arithmetic in `solutionSteps`, which appear only after Check Answer.
+- [ ] `hint` names a strategy ("Area = base × height"), never the numeric result, and is shown only after
+      Show Hint. `PreSubmitCopy` strips a leaking formula or hint sentence as a last-line net; write them correctly
+      yourself.
+- [ ] The prompt, visuals, graphs, tables, labels, accessibility text and placeholder text must not contain the
+      computed answer (numbers that are givens in the prompt are fine). Multiple-choice options may include the
+      correct choice.

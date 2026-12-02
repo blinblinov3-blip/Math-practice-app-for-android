@@ -1,5 +1,6 @@
 package com.example.domain.mastery
 
+import com.example.domain.math.PreSubmitCopy
 import com.example.domain.model.MathProblem
 import com.example.domain.model.ProblemComplexity
 import com.example.domain.model.ProblemInputType
@@ -932,7 +933,7 @@ object RpMasteryGenerators {
         steps: List<String>,
         aliases: List<String> = emptyList(),
         tagged: List<TaggedChoice> = emptyList()
-    ): MathProblem = MathProblem(
+    ): MathProblem = PreSubmitCopy.sanitized(MathProblem(
         id = id,
         tier = standard.tier,
         topicTag = "[${standard.code}] ${subSkill.title}",
@@ -955,7 +956,7 @@ object RpMasteryGenerators {
             skillTitle = subSkill.title,
             stepLabel = MasteryTargetedProblems.defaultStepLabel(kind, difficulty)
         )
-    )
+    ))
 
     private fun Random.int(min: Int, max: Int): Int = nextInt(min, max + 1)
 
