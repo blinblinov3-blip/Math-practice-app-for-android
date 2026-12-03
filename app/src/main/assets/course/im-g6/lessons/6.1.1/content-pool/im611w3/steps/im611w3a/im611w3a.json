@@ -1,0 +1,44 @@
+{
+  "id": "im611w3a",
+  "stepTitle": "",
+  "stepBody": "Which statement best describes the area of a two-dimensional shape?",
+  "stepAnswer": [
+    "The number of square units that cover the region inside it, without gaps or overlaps."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "The length around the outside is the perimeter. Area is how much of the plane the shape covers.",
+      "value": "The total length around the outside of the shape.",
+      "eedi": "25814",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Squares in the middle count too. Area counts all the unit squares that cover the region.",
+      "value": "The number of squares that touch the edge of the shape.",
+      "eedi": "18386",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Multiplying every side length does not give area. Area is the number of unit squares that cover the region.",
+      "value": "What you get by multiplying all of the side lengths of the shape.",
+      "eedi": "21658",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Area is the number of square units that cover a two-dimensional region, without any gaps or overlaps.",
+  "choices": [
+    "The number of square units that cover the region inside it, without gaps or overlaps.",
+    "The total length around the outside of the shape.",
+    "The number of squares that touch the edge of the shape.",
+    "What you get by multiplying all of the side lengths of the shape."
+  ]
+}

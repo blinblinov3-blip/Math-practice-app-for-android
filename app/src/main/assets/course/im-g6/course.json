@@ -1,0 +1,47 @@
+{
+  "id": "im-g6",
+  "schemaVersion": 2,
+  "title": "Grade 6",
+  "edition": "IM 6–8 Math (first edition)",
+  "pilot": true,
+  "units": [
+    {
+      "id": "6.1",
+      "title": "Area and Surface Area",
+      "lessons": [
+        {
+          "id": "6.1.1",
+          "title": "Tiling the Plane",
+          "path": "lessons/6.1.1"
+        }
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "id": "g6.1.1.tile-compare",
+      "title": "Tile and compare areas",
+      "lesson": "6.1.1",
+      "description": "Compare how much of the plane shapes cover, by matching them and by writing them in the same unit.",
+      "eediConstructs": [
+        "2361",
+        "3104"
+      ]
+    },
+    {
+      "id": "g6.1.1.area-meaning",
+      "title": "Explain what area means",
+      "lesson": "6.1.1",
+      "description": "Find and explain area as the number of square units that cover a region without gaps or overlaps.",
+      "eediConstructs": [
+        "2052",
+        "2560",
+        "2563",
+        "2564",
+        "2600"
+      ]
+    }
+  ],
+  "misconceptions": "misconceptions/eedi_subset.json",
+  "credit": "Course lessons are adapted from IM® 6–8 Math, originally developed by Open Up Resources and authored by Illustrative Mathematics®, and licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Changes were made: lessons were rewritten for a phone, a short or full path was added, practice questions were regenerated, and questions were added. Math Mastery is not affiliated with, or endorsed by, Illustrative Mathematics or Open Up Resources."
+}

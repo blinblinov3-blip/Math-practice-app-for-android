@@ -1,0 +1,65 @@
+{
+  "id": "im611t5a",
+  "stepTitle": "",
+  "stepBody": "All angles are right angles. What is the area of the shaded figure, in square units?",
+  "stepAnswer": [
+    "@{ans}"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "That is the area of the whole @{w}-by-@{h} rectangle around the figure. The figure does not fill that rectangle: the empty steps in the top left are not part of it.",
+      "value": "@{encl}",
+      "eedi": "22088",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "That is the distance around the figure (its perimeter). Area counts the unit squares inside, not the length around the outside.",
+      "value": "@{perim}",
+      "eedi": "25814",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "That is only the bottom rectangle. The figure also has the rectangles stacked on top of it; add their areas too.",
+      "value": "@{wp}",
+      "eedi": "29004",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Some rectangles overlap in that split, so part of the figure was counted twice. Cut it into pieces that do not overlap.",
+      "value": "@{ovl}",
+      "eedi": "22981",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Way 1: three rectangles stacked",
+      "expr": "@{w}*@{p}+@{bc}*@{q}+@{c}*@{s}"
+    },
+    {
+      "label": "Way 2: the big rectangle minus the empty corners",
+      "expr": "@{w}*@{h}-@{a}*(@{q}+@{s})-@{b}*@{s}"
+    }
+  ],
+  "explanation": "Two ways give the same area. Way 1: cut the figure into three rectangles and add. Way 2: start with the @{w}-by-@{h} rectangle and take away the empty corners. Both give @{ans} square units, because cutting and rearranging does not change the area.",
+  "figure": {
+    "type": "staircase",
+    "a": "@{a}",
+    "b": "@{b}",
+    "c": "@{c}",
+    "p": "@{p}",
+    "q": "@{q}",
+    "s": "@{s}",
+    "alt": "A shaded figure with straight sides and right angles. The bottom is @{w} units and the right side is @{h} units. The left side rises @{p} units, then the top goes across @{a} units, up @{q} units, across @{b} units, up @{s} unit(s), and across @{c} units to the right side."
+  },
+  "unit": "square units"
+}

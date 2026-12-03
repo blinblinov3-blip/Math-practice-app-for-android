@@ -1,0 +1,41 @@
+{
+  "id": "im611w2a",
+  "stepTitle": "",
+  "stepBody": "One hexagon of a tiling has 7 green triangles and 3 red trapezoids. Lin says the green triangles cover more of the hexagon because 7 is more than 3. Do you agree?",
+  "stepAnswer": [
+    "No. Each trapezoid matches 3 triangles, so the 3 trapezoids cover as much as 9 triangles, which is more than 7."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "Counting pieces does not account for their size. Do 2 triangles cover more of the plane than 1 trapezoid?",
+      "value": "Yes. The color with more pieces always covers more of the plane.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "7 pieces is more than 3 pieces, but a trapezoid is as big as 3 triangles. Compare in the same unit.",
+      "value": "Yes. 7 is more than 3, so the triangles cover more.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "The number of sides does not tell you the area. What matters is how many triangles match each trapezoid.",
+      "value": "No. Trapezoids always cover more, because they have 4 sides.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Counting pieces is not enough, because the pieces have different areas. Each trapezoid matches 3 triangles, so 3 trapezoids cover as much as 9 triangles, which is more than the 7 triangles.",
+  "choices": [
+    "No. Each trapezoid matches 3 triangles, so the 3 trapezoids cover as much as 9 triangles, which is more than 7.",
+    "Yes. The color with more pieces always covers more of the plane.",
+    "Yes. 7 is more than 3, so the triangles cover more.",
+    "No. Trapezoids always cover more, because they have 4 sides."
+  ]
+}

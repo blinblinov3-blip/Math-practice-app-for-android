@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w4a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "A tiling covers a region with copies of the same shape or shapes so that there are no gaps or overlaps.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

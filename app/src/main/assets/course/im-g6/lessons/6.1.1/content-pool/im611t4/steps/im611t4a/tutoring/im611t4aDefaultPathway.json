@@ -1,0 +1,57 @@
+[
+  {
+    "id": "im611t4a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Counting squares is not enough, because the squares are different sizes. Measure every kind with the same unit: the small square.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t4a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many small squares would match up exactly with one medium square?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "4"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t4a-s2",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many small squares would match up exactly with one large square?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "9"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t4a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Now find how many small squares match all of the large squares, then all of the medium squares, then compare.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t4a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "Large: 5 × 9 = 45 small squares. Medium: 10 × 4 = 40. Small: 10. The large squares cover more.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

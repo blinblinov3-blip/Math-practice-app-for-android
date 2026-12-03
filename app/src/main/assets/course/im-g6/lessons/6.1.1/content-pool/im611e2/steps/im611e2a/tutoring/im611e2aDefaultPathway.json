@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611e2a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Place triangles side by side on top of the trapezoid until they cover it with no gaps and no overlaps.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

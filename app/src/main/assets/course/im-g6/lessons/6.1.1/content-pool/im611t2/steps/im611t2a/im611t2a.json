@@ -1,0 +1,44 @@
+{
+  "id": "im611t2a",
+  "stepTitle": "",
+  "stepBody": "Three green triangles match up exactly with one red trapezoid. A tiling pattern has @{t} red trapezoids. How many green triangles would cover the same amount of the plane as all of the red trapezoids?",
+  "stepAnswer": [
+    "@{ans}"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "That is the number of trapezoids, not triangles. Each trapezoid is as big as 3 triangles, so the triangles needed is 3 times as many.",
+      "value": "@{t}",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "2 triangles match a rhombus. A trapezoid is bigger: it takes 3 triangles to match it.",
+      "value": "@{t2}",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Triangles",
+      "expr": "@{t}*3"
+    }
+  ],
+  "explanation": "One trapezoid matches 3 triangles, so @{t} trapezoids match @{t} × 3 = @{ans} triangles.",
+  "figure": {
+    "type": "pattern-blocks",
+    "show": [
+      "trapezoid",
+      "triangle"
+    ],
+    "matching": "trapezoid",
+    "alt": "A red trapezoid with three green triangles placed on top of it so that they match up exactly."
+  },
+  "unit": "triangles"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "im611t4a",
+  "stepTitle": "",
+  "stepBody": "Which square—large, medium, or small—covers more of the plane?",
+  "stepAnswer": [
+    "Large squares"
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "There are more medium squares (10) than large squares (5), but a large square is much bigger: it matches 9 small squares, while a medium square matches 4. Compare in small squares.",
+      "value": "Medium squares",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Squares can be different sizes, so they can cover different amounts of the plane. A large square is 3 small squares wide and a medium square is 2 wide.",
+      "value": "All the squares cover the same amount",
+      "eedi": "17974",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "The small squares are the smallest pieces: 10 of them cover as much as 10 small squares. Compare that with the large and medium squares written in small squares.",
+      "value": "Small squares",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Large squares, in small squares",
+      "expr": "5*9"
+    },
+    {
+      "label": "Medium squares, in small squares",
+      "expr": "10*4"
+    },
+    {
+      "label": "Small squares",
+      "expr": "10*1"
+    }
+  ],
+  "explanation": "Measured in small squares: the 5 large squares cover 45, the 10 medium squares cover 40, and the 10 small squares cover 10. The large squares cover more of the plane.",
+  "choices": [
+    "Large squares",
+    "Medium squares",
+    "Small squares",
+    "All the squares cover the same amount"
+  ],
+  "figure": {
+    "type": "squares-pattern",
+    "alt": "A plane covered by a pattern of squares. There are 5 large squares, 10 medium squares, and 10 small squares. A large square is 3 small squares wide and a medium square is 2 small squares wide."
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "im611t6a",
+  "stepTitle": "",
+  "stepBody": "Which shape has a larger area: a rectangle that is 7 inches by ¾ inch, or a square with side length of 2½ inches?",
+  "stepAnswer": [
+    "The square"
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 3,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "The rectangle has the longest side (7 inches), but it is less than 1 inch wide. Comparing one side is not enough: compare the areas.",
+      "value": "The rectangle",
+      "eedi": "20484",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Work out each area: 7 × ¾ for the rectangle and 2½ × 2½ for the square. They are not equal.",
+      "value": "They have the same area",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Rectangle",
+      "expr": "7*3/4"
+    },
+    {
+      "label": "Square",
+      "expr": "(5/2)^2"
+    }
+  ],
+  "explanation": "The rectangle's area is 7 × ¾ = 21/4 = 5¼ square inches. The square's area is 2½ × 2½ = 25/4 = 6¼ square inches. The square has the larger area.",
+  "choices": [
+    "The rectangle",
+    "The square",
+    "They have the same area"
+  ]
+}

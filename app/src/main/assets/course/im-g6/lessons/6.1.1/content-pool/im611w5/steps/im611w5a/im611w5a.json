@@ -1,0 +1,42 @@
+{
+  "id": "im611w5a",
+  "stepTitle": "",
+  "stepBody": "A paper rectangle is cut into two pieces. The pieces are moved to make a new shape, with no gaps and no overlaps. How does the area of the new shape compare with the area of the rectangle?",
+  "stepAnswer": [
+    "It is the same, because the same pieces cover the same amount of the plane."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "The distance around a shape can change when you rearrange it, but that is perimeter, not area. The same paper covers the same amount of the plane.",
+      "value": "It is larger, because the new shape has a longer distance around it.",
+      "eedi": "25814",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "The number of pieces does not change the area: together they are still the same paper.",
+      "value": "It is larger, because there are now two pieces instead of one.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Cutting along a line does not remove any paper. The pieces still cover the same amount of the plane.",
+      "value": "It is smaller, because cutting takes away some of the area.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "The area of a region does not change when the region is decomposed (cut) and rearranged, as long as there are no gaps or overlaps.",
+  "choices": [
+    "It is the same, because the same pieces cover the same amount of the plane.",
+    "It is larger, because the new shape has a longer distance around it.",
+    "It is larger, because there are now two pieces instead of one.",
+    "It is smaller, because cutting takes away some of the area."
+  ]
+}

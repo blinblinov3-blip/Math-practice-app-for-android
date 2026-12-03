@@ -1,0 +1,59 @@
+{
+  "id": "im611t8a",
+  "stepTitle": "",
+  "stepBody": "Each grid square is 1 square unit. Which of these quadrilaterals have an area of 12 square units? Select all that apply.",
+  "stepAnswer": [
+    "A rectangle 3 units by 4 units",
+    "A rectangle 2 units by 6 units",
+    "A rectangle 1 unit by 12 units"
+  ],
+  "problemType": "MultipleSelect",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "selected",
+      "feedback": "5 + 7 is 12, but area is not length plus width. A 5-by-7 rectangle has 5 rows of 7 squares, which is 35 square units.",
+      "value": "A rectangle 5 units by 7 units",
+      "eedi": "15823",
+      "source": "Eedi"
+    },
+    {
+      "when": "selected",
+      "feedback": "A 3-by-3 square has 12 units around its outside, but area counts the squares inside: 3 rows of 3 is 9 square units.",
+      "value": "A square 3 units by 3 units",
+      "eedi": "25814",
+      "source": "Eedi"
+    },
+    {
+      "when": "onlyOne",
+      "feedback": "Different quadrilaterals can have the same area. Check every choice.",
+      "eedi": "22128",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "3 by 4",
+      "expr": "3*4"
+    },
+    {
+      "label": "2 by 6",
+      "expr": "2*6"
+    },
+    {
+      "label": "1 by 12",
+      "expr": "1*12"
+    }
+  ],
+  "explanation": "3 by 4, 2 by 6 and 1 by 12 rectangles each cover 12 unit squares, so all three have an area of 12 square units. Different shapes can have the same area.",
+  "choices": [
+    "A rectangle 3 units by 4 units",
+    "A rectangle 2 units by 6 units",
+    "A rectangle 1 unit by 12 units",
+    "A rectangle 5 units by 7 units",
+    "A square 3 units by 3 units"
+  ]
+}

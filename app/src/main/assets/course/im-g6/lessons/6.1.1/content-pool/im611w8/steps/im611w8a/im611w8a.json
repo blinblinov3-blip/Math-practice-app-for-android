@@ -1,0 +1,41 @@
+{
+  "id": "im611w8a",
+  "stepTitle": "",
+  "stepBody": "Pattern A has 32 blue rhombuses and Pattern B has 56 green triangles. Two triangles match one rhombus. Which is the right way to compare the area they cover?",
+  "stepAnswer": [
+    "Write both in the same unit: the 32 rhombuses match 64 triangles, so compare 64 with 56."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 3,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "A triangle and a rhombus are different sizes, so their counts can't be compared directly. Do 2 triangles cover more of the plane than 1 rhombus?",
+      "value": "Compare 32 with 56: there are more triangles, so they cover more.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Adding the counts mixes two different units. Change rhombuses into triangles (or triangles into rhombuses) first.",
+      "value": "Add 32 and 56, then compare the totals.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "3 triangles make a trapezoid. A rhombus is made of 2 triangles.",
+      "value": "Divide 56 by 3, because 3 triangles make a rhombus.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Change to the same unit first. 32 rhombuses match 32 × 2 = 64 triangles, which is more than 56 triangles. (Or divide the triangles by 2: 56 triangles match 28 rhombuses.)",
+  "choices": [
+    "Write both in the same unit: the 32 rhombuses match 64 triangles, so compare 64 with 56.",
+    "Compare 32 with 56: there are more triangles, so they cover more.",
+    "Add 32 and 56, then compare the totals.",
+    "Divide 56 by 3, because 3 triangles make a rhombus."
+  ]
+}

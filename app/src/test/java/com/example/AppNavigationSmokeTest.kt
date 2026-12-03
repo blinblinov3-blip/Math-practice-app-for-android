@@ -38,6 +38,17 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36], application = HiltTestApplication::class)
 class AppNavigationSmokeTest {
 
+    companion object {
+        /** This test covers the 7.x shell, which 8.0 keeps in the code but switches off (see CoursePilot). */
+        @JvmStatic
+        @org.junit.BeforeClass
+        fun legacyShell() { com.example.course.CoursePilot.enabled = false }
+
+        @JvmStatic
+        @org.junit.AfterClass
+        fun restorePilot() { com.example.course.CoursePilot.enabled = BuildConfig.COURSE_PILOT }
+    }
+
     @get:Rule(order = 0)
     val hiltRule = HiltAndroidRule(this)
 

@@ -1,0 +1,43 @@
+{
+  "id": "im611w6a",
+  "stepTitle": "",
+  "stepBody": "A region is covered exactly by squares that are 1 centimeter on each side. Why is its area measured in square centimeters, not centimeters?",
+  "stepAnswer": [
+    "Because area counts how many 1-centimeter-by-1-centimeter squares cover the region."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "Any shape can have its area measured in square centimeters. The unit is a square because we cover the region with unit squares.",
+      "value": "Because the shape has to be a square.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "\"Square\" does not mean \"times 2\". A square centimeter is a square that is 1 cm by 1 cm.",
+      "value": "Because you multiply the centimeters by 2.",
+      "eedi": "21571",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Centimeters measure length; square centimeters measure area. They are different kinds of measurement.",
+      "value": "It doesn't matter: centimeters and square centimeters measure the same thing.",
+      "eedi": "18372",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Area counts unit squares that cover a region. When each unit square is 1 cm by 1 cm, the unit of area is the square centimeter.",
+  "choices": [
+    "Because area counts how many 1-centimeter-by-1-centimeter squares cover the region.",
+    "Because the shape has to be a square.",
+    "Because you multiply the centimeters by 2.",
+    "It doesn't matter: centimeters and square centimeters measure the same thing."
+  ]
+}

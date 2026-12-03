@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w8a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Counts of different shapes can't be compared directly. Change one of them into the other unit first.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

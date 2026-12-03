@@ -1,0 +1,299 @@
+{
+  "source": "Eedi Misconceptions Graph v1.0, via the Learning Commons Knowledge Graph v1.17.0",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "attribution": "Knowledge Graph is provided by Learning Commons under the CC BY-4.0 license, available at https://creativecommons.org/licenses/by/4.0. \"Eedi Misconceptions Graph v1.0\" (c) 2026 Eedi Ltd., licensed under CC BY 4.0 and available at https://www.eedi.com.",
+  "changes": "Subset: only the misconceptions used by this lesson's feedback, each with the constructs it hinders that are about this lesson's skills (area, comparing areas, tiling, congruence). Descriptions unchanged.",
+  "misconceptions": [
+    {
+      "identifier": "6b4e3396-a8f1-532e-a34f-d941e0556451",
+      "publisherIdentifier": "15823",
+      "description": "Believes the area of a rectangle is calculated by length add width",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        },
+        {
+          "identifier": "16e77b69-1f46-5ea4-9542-cee1a3a5bb64",
+          "publisherIdentifier": "2564",
+          "description": "Calculate the area of a rectangle where the dimensions are given in the same units"
+        },
+        {
+          "identifier": "2ce06702-6b00-5a16-8b18-2fdad5063944",
+          "publisherIdentifier": "2600",
+          "description": "Calculate compound area involving just rectangles and squares, where the dimensions are given in the same units"
+        }
+      ]
+    },
+    {
+      "identifier": "975b6cb1-4af6-5930-9abf-e39dec6bcfe4",
+      "publisherIdentifier": "16732",
+      "description": "Does not know how to check tessellation",
+      "constructs": [
+        {
+          "identifier": "ce4f1ed9-87b7-5c50-8713-45a480675826",
+          "publisherIdentifier": "2361",
+          "description": "Identify single shapes that will tessellate"
+        }
+      ]
+    },
+    {
+      "identifier": "3ac21a30-9b92-5e2d-ad17-45b80cf1e2ce",
+      "publisherIdentifier": "17974",
+      "description": "Believes all squares have the same area",
+      "constructs": []
+    },
+    {
+      "identifier": "42ab4f21-e222-5c63-be63-95d0b5ccb17f",
+      "publisherIdentifier": "18372",
+      "description": "Believes area is measured in linear units",
+      "constructs": [
+        {
+          "identifier": "90329f67-8b71-5b97-9521-c3007883bca8",
+          "publisherIdentifier": "2052",
+          "description": "Identify a unit of area"
+        },
+        {
+          "identifier": "d8753aa7-73c4-52b9-a155-764a962019d2",
+          "publisherIdentifier": "2563",
+          "description": "Calculate the area of a square"
+        },
+        {
+          "identifier": "16e77b69-1f46-5ea4-9542-cee1a3a5bb64",
+          "publisherIdentifier": "2564",
+          "description": "Calculate the area of a rectangle where the dimensions are given in the same units"
+        }
+      ]
+    },
+    {
+      "identifier": "e00e3504-c232-500a-a742-06929d1aff7c",
+      "publisherIdentifier": "18386",
+      "description": "When counting area using squares, thinks the area of a shape is the number of squares inside that are touching the perimeter of the shape",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        }
+      ]
+    },
+    {
+      "identifier": "51c133e1-c66f-5f94-8380-59987622a083",
+      "publisherIdentifier": "18452",
+      "description": "Thinks you can multiply any two lengths to find the area of a rectangle rather than length x height",
+      "constructs": []
+    },
+    {
+      "identifier": "61794c7a-900b-5a38-ab08-80834ba41aae",
+      "publisherIdentifier": "18508",
+      "description": "Thinks only quadrilaterals tessellate",
+      "constructs": [
+        {
+          "identifier": "ce4f1ed9-87b7-5c50-8713-45a480675826",
+          "publisherIdentifier": "2361",
+          "description": "Identify single shapes that will tessellate"
+        }
+      ]
+    },
+    {
+      "identifier": "76f40386-34e6-52b7-aab3-3b31a74dd8b4",
+      "publisherIdentifier": "20484",
+      "description": "When comparing areas of rectangles, thinks you can just compare one dimension e.g. width",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        }
+      ]
+    },
+    {
+      "identifier": "ff288b6c-813f-54f1-8d89-c853ba2ee165",
+      "publisherIdentifier": "21571",
+      "description": "Believes that squaring a number is the same as multiplying it by 2 or doubling it",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        },
+        {
+          "identifier": "d8753aa7-73c4-52b9-a155-764a962019d2",
+          "publisherIdentifier": "2563",
+          "description": "Calculate the area of a square"
+        },
+        {
+          "identifier": "c943464d-98bc-5d9a-933c-31a9a13c12a8",
+          "publisherIdentifier": "3088",
+          "description": "Find missing areas given the length scale factor"
+        }
+      ]
+    },
+    {
+      "identifier": "25de91c8-41ff-5786-a812-77270f571465",
+      "publisherIdentifier": "21658",
+      "description": "Believes that calculating area involves multiplying all available dimensions, regardless of the shape",
+      "constructs": [
+        {
+          "identifier": "16e77b69-1f46-5ea4-9542-cee1a3a5bb64",
+          "publisherIdentifier": "2564",
+          "description": "Calculate the area of a rectangle where the dimensions are given in the same units"
+        },
+        {
+          "identifier": "2ce06702-6b00-5a16-8b18-2fdad5063944",
+          "publisherIdentifier": "2600",
+          "description": "Calculate compound area involving just rectangles and squares, where the dimensions are given in the same units"
+        }
+      ]
+    },
+    {
+      "identifier": "17191a8b-89ad-583a-abf4-e96ebc06be05",
+      "publisherIdentifier": "22088",
+      "description": "Believes that the area of a compound shape is the same as the area of the smallest rectangle that can enclose it",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        },
+        {
+          "identifier": "2ce06702-6b00-5a16-8b18-2fdad5063944",
+          "publisherIdentifier": "2600",
+          "description": "Calculate compound area involving just rectangles and squares, where the dimensions are given in the same units"
+        },
+        {
+          "identifier": "9cd99a15-1117-5ecb-bc4a-b4dde736f189",
+          "publisherIdentifier": "2606",
+          "description": "Given the compound area of a shape involving just rectangles and squares, calculate a missing length"
+        }
+      ]
+    },
+    {
+      "identifier": "057140f3-3c86-582f-899f-c541b438bb39",
+      "publisherIdentifier": "22128",
+      "description": "Assumes that a question has only one correct answer, even when multiple answers are possible",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        },
+        {
+          "identifier": "3b92253d-cbe0-5a53-88e6-1a653e83b2f9",
+          "publisherIdentifier": "2591",
+          "description": "Calculate the perimeter of a rectilinear shape by counting squares"
+        }
+      ]
+    },
+    {
+      "identifier": "8546c0a6-7fbd-56e6-a534-2b70702e3ef0",
+      "publisherIdentifier": "22981",
+      "description": "Believes compound shapes can be split into overlapping shapes in calculating area",
+      "constructs": [
+        {
+          "identifier": "2ce06702-6b00-5a16-8b18-2fdad5063944",
+          "publisherIdentifier": "2600",
+          "description": "Calculate compound area involving just rectangles and squares, where the dimensions are given in the same units"
+        }
+      ]
+    },
+    {
+      "identifier": "4f0c86cf-8de7-591d-a636-8d484f4c1f1a",
+      "publisherIdentifier": "25814",
+      "description": "Believes that area is the total distance around the outside of a 2D shape",
+      "constructs": [
+        {
+          "identifier": "65693de6-70e3-5205-8327-64ff6be9d24b",
+          "publisherIdentifier": "2560",
+          "description": "Find the area of rectilinear shapes by counting squares"
+        },
+        {
+          "identifier": "ee87c8ca-db37-5085-bead-2bf7d1fc8e03",
+          "publisherIdentifier": "2561",
+          "description": "Find the area of non-rectilinear shapes by counting squares, where all squares are either whole or exactly half-squares"
+        },
+        {
+          "identifier": "da518790-195d-54c0-a118-e7b6b0af93f8",
+          "publisherIdentifier": "2562",
+          "description": "Estimate the area of non-rectilinear shapes by counting squares, where some squares are neither whole or exactly half-squares"
+        },
+        {
+          "identifier": "d8753aa7-73c4-52b9-a155-764a962019d2",
+          "publisherIdentifier": "2563",
+          "description": "Calculate the area of a square"
+        },
+        {
+          "identifier": "16e77b69-1f46-5ea4-9542-cee1a3a5bb64",
+          "publisherIdentifier": "2564",
+          "description": "Calculate the area of a rectangle where the dimensions are given in the same units"
+        },
+        {
+          "identifier": "e46e9f9f-87e5-5f9b-8795-6fe014764110",
+          "publisherIdentifier": "2580",
+          "description": "Given the area of a square, calculate a missing dimension"
+        },
+        {
+          "identifier": "a9468165-e905-593f-a1af-8059dac2487a",
+          "publisherIdentifier": "2581",
+          "description": "Given the area of a rectangle, calculate a missing dimension"
+        },
+        {
+          "identifier": "2ce06702-6b00-5a16-8b18-2fdad5063944",
+          "publisherIdentifier": "2600",
+          "description": "Calculate compound area involving just rectangles and squares, where the dimensions are given in the same units"
+        },
+        {
+          "identifier": "70a7165d-3a9d-5e99-a55b-cf4bbbc5a71c",
+          "publisherIdentifier": "3382",
+          "description": "Use area to write algebraic expressions"
+        },
+        {
+          "identifier": "6ee0f3cd-d173-58d5-8518-079535f4b2f8",
+          "publisherIdentifier": "3590",
+          "description": "Solve problems involving rectangles with the same area or perimeter"
+        },
+        {
+          "identifier": "65e5df42-d957-5c9e-8349-208d9efc6b2b",
+          "publisherIdentifier": "3604",
+          "description": "Area and perimeter of rectangles in the real world"
+        }
+      ]
+    },
+    {
+      "identifier": "79b6d4a2-091f-5adb-8d9d-d1a1d5a615d0",
+      "publisherIdentifier": "28078",
+      "description": "Believes congruent shapes can have different areas",
+      "constructs": [
+        {
+          "identifier": "a1469b90-5830-55ca-b34d-012084b4db56",
+          "publisherIdentifier": "3104",
+          "description": "Understand the meaning of congruency"
+        }
+      ]
+    },
+    {
+      "identifier": "1ebab5df-9395-5c6e-8812-f9f2bc75d7c3",
+      "publisherIdentifier": "29004",
+      "description": "Thinks that once an intermediate value is calculated, no further operations are needed to reach the final solution",
+      "constructs": [
+        {
+          "identifier": "d8753aa7-73c4-52b9-a155-764a962019d2",
+          "publisherIdentifier": "2563",
+          "description": "Calculate the area of a square"
+        },
+        {
+          "identifier": "e46e9f9f-87e5-5f9b-8795-6fe014764110",
+          "publisherIdentifier": "2580",
+          "description": "Given the area of a square, calculate a missing dimension"
+        },
+        {
+          "identifier": "5a8fd6e5-cb7b-50c4-bf0e-1e7ff7ac23ba",
+          "publisherIdentifier": "2594",
+          "description": "Calculate the perimeter of a non-rectilinear shape by adding lengths expressed in the same units"
+        }
+      ]
+    }
+  ]
+}

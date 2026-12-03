@@ -1,0 +1,43 @@
+[
+  {
+    "id": "im611t5a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Area is the number of unit squares that cover the figure. You can cut the figure into rectangles with no gaps and no overlaps, find each area, and add.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t5a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "Start with the bottom rectangle: it is @{w} units wide and @{p} units tall. What is its area?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "@{wp}"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t5a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Above the bottom rectangle there is a rectangle @{bc} units wide and @{q} units tall, and on top of that one, a rectangle @{c} units wide and @{s} unit(s) tall. Add all three areas.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t5a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "@{w} × @{p} + @{bc} × @{q} + @{c} × @{s} = @{ans} square units.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

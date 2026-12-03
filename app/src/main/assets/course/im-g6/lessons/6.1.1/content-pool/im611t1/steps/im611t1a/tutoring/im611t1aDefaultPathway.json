@@ -1,0 +1,43 @@
+[
+  {
+    "id": "im611t1a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Shapes that match up exactly have the same area. So every rhombus can be swapped for the triangles that match it.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t1a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many green triangles match up exactly with one blue rhombus?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "2"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t1a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Each rhombus needs its own triangles. Multiply the number of rhombuses by the number of triangles in one rhombus.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t1a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "@{r} rhombuses × 2 triangles each = @{ans} triangles.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

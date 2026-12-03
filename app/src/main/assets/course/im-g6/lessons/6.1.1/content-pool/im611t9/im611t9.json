@@ -1,0 +1,39 @@
+{
+  "id": "im611t9",
+  "title": "Count the unit squares",
+  "body": "",
+  "variabilization": {
+    "rows": [
+      "XXX../XXX../XXXXX/XXXXX",
+      "XXXX/X.../XXXX",
+      "X..X/XXXX/XXXX",
+      "XX.../XXXXX/XXXXX/...XX"
+    ],
+    "ans": [
+      "16",
+      "9",
+      "10",
+      "14"
+    ],
+    "perim": [
+      "18",
+      "20",
+      "16",
+      "18"
+    ],
+    "encl": [
+      "20",
+      "12",
+      "12",
+      "20"
+    ]
+  },
+  "oer": "Math Mastery (written for this app)",
+  "license": "CC BY 4.0",
+  "lesson": "6.1.1 Tiling the Plane",
+  "lessonId": "6.1.1",
+  "courseName": "Math Mastery Grade 6 (pilot)",
+  "role": "check",
+  "source": "Math Mastery",
+  "sourceNote": ""
+}

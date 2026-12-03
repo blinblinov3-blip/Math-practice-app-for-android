@@ -1,0 +1,145 @@
+{
+  "lessonId": "6.1.1",
+  "problems": [
+    {
+      "id": "im611e1",
+      "steps": [
+        "im611e1a"
+      ],
+      "role": "explore"
+    },
+    {
+      "id": "im611e2",
+      "steps": [
+        "im611e2a"
+      ],
+      "role": "explore"
+    },
+    {
+      "id": "im611e3",
+      "steps": [
+        "im611e3a"
+      ],
+      "role": "explore"
+    },
+    {
+      "id": "im611t1",
+      "steps": [
+        "im611t1a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t2",
+      "steps": [
+        "im611t2a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t3",
+      "steps": [
+        "im611t3a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t4",
+      "steps": [
+        "im611t4a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t5",
+      "steps": [
+        "im611t5a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t6",
+      "steps": [
+        "im611t6a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t7",
+      "steps": [
+        "im611t7a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t8",
+      "steps": [
+        "im611t8a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611t9",
+      "steps": [
+        "im611t9a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w1",
+      "steps": [
+        "im611w1a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w2",
+      "steps": [
+        "im611w2a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w3",
+      "steps": [
+        "im611w3a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w4",
+      "steps": [
+        "im611w4a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w5",
+      "steps": [
+        "im611w5a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w6",
+      "steps": [
+        "im611w6a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w7",
+      "steps": [
+        "im611w7a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w8",
+      "steps": [
+        "im611w8a"
+      ],
+      "role": "check"
+    }
+  ]
+}

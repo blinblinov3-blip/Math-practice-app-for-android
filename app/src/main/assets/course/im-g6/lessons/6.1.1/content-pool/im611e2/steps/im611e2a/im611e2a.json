@@ -1,0 +1,16 @@
+{
+  "id": "im611e2a",
+  "stepTitle": "",
+  "stepBody": "Drag a green triangle onto a red trapezoid. How many green triangles match up exactly with one red trapezoid?",
+  "stepAnswer": [
+    "3"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 1,
+  "misconceptions": [],
+  "workedSteps": [],
+  "explanation": "3 triangles match one trapezoid exactly, and 2 triangles match one rhombus exactly, so a trapezoid has the same area as 3 triangles and a rhombus has the same area as 2 triangles."
+}

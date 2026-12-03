@@ -1,0 +1,29 @@
+[
+  {
+    "id": "im611t9a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Area is the number of unit squares that cover the region with no gaps and no overlaps.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t9a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Count row by row so that you count every shaded square once, including the squares in the middle.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t9a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "The region is covered by @{ans} unit squares, so its area is @{ans} square units.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

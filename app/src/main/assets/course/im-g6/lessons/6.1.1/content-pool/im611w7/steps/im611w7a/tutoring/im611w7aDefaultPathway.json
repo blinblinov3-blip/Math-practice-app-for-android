@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w7a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "To check a tiling, look for two things: gaps and overlaps. A tiling has neither.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

@@ -28,9 +28,13 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         MasteryStandardProgressEntity::class,
         MasterySubSkillProgressEntity::class,
         MisconceptionEventEntity::class,
-        AnswerKindEventEntity::class
+        AnswerKindEventEntity::class,
+        com.example.course.data.CourseLessonProgressEntity::class,
+        com.example.course.data.CourseSkillTrackEntity::class,
+        com.example.course.data.CourseReviewCardEntity::class,
+        com.example.course.data.CourseAttemptEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = false
 )
 @TypeConverters(AxiomTypeConverters::class)
@@ -47,6 +51,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun lessonCacheDao(): LessonCacheDao
     abstract fun masteryDao(): MasteryDao
     abstract fun statsDao(): StatsDao
+    abstract fun courseDao(): com.example.course.data.CourseDao
 
     companion object {
         const val DATABASE_NAME = "axiom_math.db"
@@ -411,6 +416,79 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** 8.0 pilot: the course tables. Additive only; legacy tables are untouched until the learner confirms the upgrade reset. */
+        val MIGRATION_20_21 = object : Migration(20, 21) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `course_lesson_progress` (
+                        `lessonId` TEXT NOT NULL,
+                        `lastPath` TEXT,
+                        `startedAtMillis` INTEGER,
+                        `completedAtMillis` INTEGER,
+                        `shortCompletions` INTEGER NOT NULL,
+                        `fullCompletions` INTEGER NOT NULL,
+                        PRIMARY KEY(`lessonId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `course_skill_state` (
+                        `skillId` TEXT NOT NULL,
+                        `track` TEXT NOT NULL,
+                        `pLearned` REAL NOT NULL,
+                        `attempts` INTEGER NOT NULL,
+                        `correct` INTEGER NOT NULL,
+                        `correctTiers` TEXT NOT NULL,
+                        `updatedAtMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`skillId`, `track`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `course_review_card` (
+                        `skillId` TEXT NOT NULL,
+                        `masteredAtMillis` INTEGER,
+                        `fsrsState` INTEGER,
+                        `fsrsStep` INTEGER,
+                        `stability` REAL,
+                        `difficulty` REAL,
+                        `dueMillis` INTEGER,
+                        `lastReviewMillis` INTEGER,
+                        `successfulReviews` INTEGER NOT NULL,
+                        `lapses` INTEGER NOT NULL,
+                        `sessionsAfterLesson` INTEGER NOT NULL,
+                        PRIMARY KEY(`skillId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `course_attempt` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `sessionKind` TEXT NOT NULL,
+                        `lessonId` TEXT NOT NULL,
+                        `problemId` TEXT NOT NULL,
+                        `stepId` TEXT NOT NULL,
+                        `variant` INTEGER NOT NULL,
+                        `skillId` TEXT NOT NULL,
+                        `track` TEXT NOT NULL,
+                        `tier` INTEGER NOT NULL,
+                        `correct` INTEGER NOT NULL,
+                        `hintsUsed` INTEGER NOT NULL,
+                        `response` TEXT NOT NULL,
+                        `eediMisconception` TEXT,
+                        `answeredAtMillis` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_course_attempt_stepId` ON `course_attempt` (`stepId`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_course_attempt_skillId` ON `course_attempt` (`skillId`)")
+            }
+        }
+
         val MIGRATION_14_15 = object : Migration(14, 15) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -442,7 +520,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_16_17,
                         MIGRATION_17_18,
                         MIGRATION_18_19,
-                        MIGRATION_19_20
+                        MIGRATION_19_20,
+                        MIGRATION_20_21
                     )
                     .fallbackToDestructiveMigration(dropAllTables = true)
                     .build()

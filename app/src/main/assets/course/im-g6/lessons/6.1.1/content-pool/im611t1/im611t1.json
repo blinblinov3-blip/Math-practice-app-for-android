@@ -1,0 +1,29 @@
+{
+  "id": "im611t1",
+  "title": "Triangles and rhombuses",
+  "body": "",
+  "variabilization": {
+    "r": [
+      "2",
+      "3",
+      "4",
+      "5",
+      "6"
+    ],
+    "ans": [
+      "4",
+      "6",
+      "8",
+      "10",
+      "12"
+    ]
+  },
+  "oer": "Math Mastery (written for this app)",
+  "license": "CC BY 4.0",
+  "lesson": "6.1.1 Tiling the Plane",
+  "lessonId": "6.1.1",
+  "courseName": "Math Mastery Grade 6 (pilot)",
+  "role": "check",
+  "source": "Math Mastery",
+  "sourceNote": "Based on IM 6.1.1 Activity 1.2: two green triangles match one blue rhombus."
+}

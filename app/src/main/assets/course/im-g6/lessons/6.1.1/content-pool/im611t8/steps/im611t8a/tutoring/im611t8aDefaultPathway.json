@@ -1,0 +1,29 @@
+[
+  {
+    "id": "im611t8a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "The area of a rectangle on a grid is the number of unit squares that cover it: rows of squares times squares in each row.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t8a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Picture each one on grid paper: how many rows, and how many squares in each row?",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t8a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "3 × 4, 2 × 6 and 1 × 12 each make 12 unit squares. 5 × 7 makes 35, and 3 × 3 makes 9.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

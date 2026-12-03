@@ -1,0 +1,29 @@
+[
+  {
+    "id": "im611t7a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Area is the number of unit squares that cover a region without gaps or overlaps. A true statement must count exactly those squares.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t7a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "The shape can be cut into a top rectangle and a bottom rectangle that do not overlap. Check each statement against that.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t7a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "True: B, D and E. A counts only the squares along the edge. C multiplies two sides that are not the length and width of one rectangle; it gives 24 here only by coincidence.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

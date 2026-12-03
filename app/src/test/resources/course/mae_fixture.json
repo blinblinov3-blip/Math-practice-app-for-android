@@ -1,0 +1,93 @@
+[
+  {
+    "Misconception": "when students struggle to interpret graph scales accurately",
+    "Misconception ID": "MaE37",
+    "Topic": "Patterns, relationships, and functions",
+    "Example Number": 1,
+    "Question": "The bar graph below [graph showing two bars, the bar at the left side represents 8125 and the one at the right represents 8625. The y-axis starts at 0 but it has a break sign that takes the axis to 8000, increasing by 125 until 9250. On the x-axis the column on the left side is labeled with 1 and the bar at the right side is labeled with 2. The x- axis name is \"Day\" and the y-axis name is \"Number of people\". The title of the graph is \"Circus Attendance\"] shows attendance at a circus over two days.\nHow many MORE people attended the circus on Day 2 than on Day 1?\nExplain why it appears that three times as many people attended the circus on Day 2 as on Day 1.",
+    "Incorrect Answer": "It increases by small numbers making it look bigger than big numbers",
+    "Correct Answer": "500 more people attended the circus on Day 2 than on Day 1\nIt appears that three times as many people attended the circus on Day 2 as in Day 1, because the graph has a break in the scale and is misleading",
+    "Question image": "MaE37-Ex1Q",
+    "Learner Answer image": "",
+    "Correct Answer image": "",
+    "Source": "Bush, 2011\np. 207 - 208",
+    "Explanation": "The learner miss interprets the graph-scale and is not able to provide a numeric response",
+    "grade_tags": {
+      "misconception": [
+        "4",
+        "6"
+      ],
+      "example": [
+        "4"
+      ],
+      "question": [
+        "4"
+      ],
+      "correct_answer": [
+        "4"
+      ],
+      "incorrect_answer": [
+        "4"
+      ]
+    },
+    "grade_alignment": {
+      "framework": "Common Core State Standards for Mathematics",
+      "status": "inferred",
+      "standard_codes": [
+        "4.NBT.B.4"
+      ],
+      "note": "Computing 8625−8125 uses grade 4 multi-digit subtraction. Scaled-bar-graph reading starts in grade 3, but thousands and the broken-axis explanation make this more than a direct grade 3 task. No grade-specific Common Core standard explicitly requires interpreting a broken axis; grade 4 is a provisional extension placement.",
+      "match_type": "extension",
+      "reviewed_on": "2026-11-22",
+      "requires_grade_review": false,
+      "source_urls": [
+        "https://www.thecorestandards.org/Math/Content/4/NBT/"
+      ]
+    }
+  },
+  {
+    "Misconception": "when students don't understand how to represent proportional relationships.",
+    "Misconception ID": "MaE01",
+    "Topic": "Number sense",
+    "Example Number": 1,
+    "Question": "What part is shaded?\nWrite a Fraction\n(Exercise A)",
+    "Incorrect Answer": "1/3",
+    "Correct Answer": "1/4",
+    "Question image": "MaE1-Ex1Q",
+    "Learner Answer image": "MaE1-Ex1LA",
+    "Correct Answer image": "",
+    "Source": "Ashlock, 2006",
+    "Explanation": "",
+    "grade_tags": {
+      "misconception": [
+        "3"
+      ],
+      "example": [
+        "3"
+      ],
+      "question": [
+        "3"
+      ],
+      "correct_answer": [
+        "3"
+      ],
+      "incorrect_answer": [
+        "3"
+      ]
+    },
+    "grade_alignment": {
+      "framework": "Common Core State Standards for Mathematics",
+      "status": "inferred",
+      "standard_codes": [
+        "3.NF.A.1"
+      ],
+      "note": "Best-fit curriculum placement for the supplied task, based on the cited Common Core content standard(s). This is an analyst annotation, not an official grade label.",
+      "match_type": "direct",
+      "reviewed_on": "2026-11-22",
+      "requires_grade_review": false,
+      "source_urls": [
+        "https://www.thecorestandards.org/Math/Content/3/NF/"
+      ]
+    }
+  }
+]

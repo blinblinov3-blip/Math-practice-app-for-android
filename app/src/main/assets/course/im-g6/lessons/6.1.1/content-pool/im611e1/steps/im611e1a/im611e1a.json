@@ -1,0 +1,16 @@
+{
+  "id": "im611e1a",
+  "stepTitle": "",
+  "stepBody": "Look at one hexagon in your pattern. How many green triangles are in it?",
+  "stepAnswer": [
+    "7"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 1,
+  "misconceptions": [],
+  "workedSteps": [],
+  "explanation": "Each hexagon in both patterns has 7 green triangles, 4 blue rhombuses and 3 red trapezoids."
+}

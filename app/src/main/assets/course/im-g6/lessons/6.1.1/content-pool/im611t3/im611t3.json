@@ -1,0 +1,51 @@
+{
+  "id": "im611t3",
+  "title": "Which color covers the most?",
+  "body": "",
+  "variabilization": {
+    "t": [
+      "2",
+      "3",
+      "4",
+      "1"
+    ],
+    "r": [
+      "5",
+      "2",
+      "1",
+      "6"
+    ],
+    "g": [
+      "6",
+      "8",
+      "9",
+      "10"
+    ],
+    "t3": [
+      "6",
+      "9",
+      "12",
+      "3"
+    ],
+    "r2": [
+      "10",
+      "4",
+      "2",
+      "12"
+    ],
+    "ans": [
+      "Blue rhombuses",
+      "Red trapezoids",
+      "Red trapezoids",
+      "Blue rhombuses"
+    ]
+  },
+  "oer": "Math Mastery (written for this app)",
+  "license": "CC BY 4.0",
+  "lesson": "6.1.1 Tiling the Plane",
+  "lessonId": "6.1.1",
+  "courseName": "Math Mastery Grade 6 (pilot)",
+  "role": "check",
+  "source": "Math Mastery",
+  "sourceNote": "Same reasoning as IM 6.1.1 Activity 1.2, with new counts."
+}

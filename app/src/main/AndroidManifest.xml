@@ -3,7 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- Only for optional GeoGebra lesson diagrams (loaded on tap); everything else stays on device. -->
+    <!-- Only for optional downloads the learner taps: the PhET Area Builder sim (8.0 pilot; cached for offline use)
+         and GeoGebra diagrams (dormant 7.x lessons). Everything else stays on device. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 

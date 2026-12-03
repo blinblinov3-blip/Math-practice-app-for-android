@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611e1a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Turn on \"Show one hexagon\" and count only the green pieces inside the outlined hexagon.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

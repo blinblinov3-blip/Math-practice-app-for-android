@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Grid paper</title>
+<!-- JSXGraph 1.14.3, MIT License (see jsxgraph/LICENSE.MIT). Bundled; this page loads nothing from the network. -->
+<link rel="stylesheet" href="jsxgraph/jsxgraph.css">
+<script src="jsxgraph/jsxgraphcore.js"></script>
+<style>
+  html, body { overflow-x: hidden; }
+  body { margin: 0; font-family: sans-serif; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-items: center; }
+  button { font-size: 14px; padding: 6px 10px; border-radius: 16px; border: 1px solid #888; background: #f2f2f2; }
+  button[aria-pressed="true"] { background: #2d5fb8; color: #fff; }
+  #box { width: 100%; height: 300px; box-sizing: border-box; }
+  #counts { font-size: 14px; padding: 4px 8px; }
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Color">
+  <button id="c1" aria-pressed="true">Orange</button>
+  <button id="c2" aria-pressed="false">Purple</button>
+  <button id="erase" aria-pressed="false">Erase</button>
+  <button id="clear">Clear all</button>
+</div>
+<div id="box" class="jxgbox"></div>
+<div id="counts" aria-live="polite"></div>
+<script>
+(function () {
+  var N = 10, colors = { 1: '#f28c28', 2: '#7d4cc2' }, pen = 1, cells = {};
+  var board = JXG.JSXGraph.initBoard('box', { boundingbox: [-0.3, N + 0.3, N + 0.3, -0.3], keepaspectratio: true, axis: false,
+    showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false } });
+  function counts() {
+    var a = 0, b = 0;
+    Object.keys(cells).forEach(function (k) { if (cells[k].v === 1) a++; if (cells[k].v === 2) b++; });
+    var same = a > 0 && a === b ? ' — the same amount of the plane' : '';
+    document.getElementById('counts').textContent = 'Orange: ' + a + ' square units. Purple: ' + b + ' square units.' + same;
+  }
+  for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) (function (x, y) {
+    var p = board.create('polygon', [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], { fillColor: '#fff', fillOpacity: 1, highlight: false, fixed: true,
+      vertices: { visible: false }, borders: { strokeColor: '#999', strokeWidth: 1, highlight: false, fixed: true } });
+    var cell = { p: p, v: 0 };
+    cells[x + ',' + y] = cell;
+    p.on('down', function () {
+      cell.v = pen === 0 ? 0 : (cell.v === pen ? 0 : pen);
+      p.setAttribute({ fillColor: cell.v ? colors[cell.v] : '#fff' });
+      counts();
+    });
+  })(x, y);
+  function choose(id, value) {
+    document.getElementById(id).onclick = function () {
+      pen = value;
+      ['c1', 'c2', 'erase'].forEach(function (b) { document.getElementById(b).setAttribute('aria-pressed', String(b === id)); });
+    };
+  }
+  choose('c1', 1); choose('c2', 2); choose('erase', 0);
+  document.getElementById('clear').onclick = function () {
+    Object.keys(cells).forEach(function (k) { cells[k].v = 0; cells[k].p.setAttribute({ fillColor: '#fff' }); });
+    counts();
+  };
+  counts();
+})();
+</script>
+</body>
+</html>

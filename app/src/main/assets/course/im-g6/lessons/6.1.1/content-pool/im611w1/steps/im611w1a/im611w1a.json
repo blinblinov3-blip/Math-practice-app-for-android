@@ -1,0 +1,51 @@
+{
+  "id": "im611w1a",
+  "stepTitle": "",
+  "stepBody": "Two green triangles are placed on top of a blue rhombus, and they match up exactly. What can you say about their areas?",
+  "stepAnswer": [
+    "The two triangles together have the same area as the rhombus."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "One piece is not automatically more than two pieces. They match up exactly, so they cover the same amount of the plane.",
+      "value": "The rhombus has more area, because it is one big piece.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Two pieces are not automatically more than one. They match up exactly, so they cover the same amount of the plane.",
+      "value": "The triangles have more area, because there are two of them.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "No measuring is needed: if two figures match up exactly when one is placed on the other, they have the same area.",
+      "value": "You can't tell without measuring the side lengths.",
+      "eedi": "28078",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "If two figures can be placed one on top of the other so that they match up exactly, then they have the same area. So 2 triangles have the same area as 1 rhombus.",
+  "choices": [
+    "The two triangles together have the same area as the rhombus.",
+    "The rhombus has more area, because it is one big piece.",
+    "The triangles have more area, because there are two of them.",
+    "You can't tell without measuring the side lengths."
+  ],
+  "figure": {
+    "type": "pattern-blocks",
+    "show": [
+      "rhombus",
+      "triangle"
+    ],
+    "matching": "rhombus",
+    "alt": "A blue rhombus with two green triangles placed on top of it so that they match up exactly."
+  }
+}

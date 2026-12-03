@@ -1,0 +1,33 @@
+{
+  "id": "im611t2",
+  "title": "Trapezoids and triangles",
+  "body": "",
+  "variabilization": {
+    "t": [
+      "24",
+      "16",
+      "32",
+      "40"
+    ],
+    "t2": [
+      "48",
+      "32",
+      "64",
+      "80"
+    ],
+    "ans": [
+      "72",
+      "48",
+      "96",
+      "120"
+    ]
+  },
+  "oer": "Math Mastery (written for this app)",
+  "license": "CC BY 4.0",
+  "lesson": "6.1.1 Tiling the Plane",
+  "lessonId": "6.1.1",
+  "courseName": "Math Mastery Grade 6 (pilot)",
+  "role": "check",
+  "source": "Math Mastery",
+  "sourceNote": "Based on IM 6.1.1 Activity 1.2 synthesis: 24 red trapezoids have the same area as 72 triangles."
+}

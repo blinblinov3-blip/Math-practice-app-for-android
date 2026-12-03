@@ -1,0 +1,48 @@
+{
+  "id": "im611w4a",
+  "stepTitle": "",
+  "stepBody": "This pattern of pentagons and squares has blank spaces between some of the shapes. Why is it not a tiling of the plane?",
+  "stepAnswer": [
+    "There are gaps between the shapes, so they do not cover the plane without spaces."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "A tiling can use more than one shape, like octagons and squares together. What matters is no gaps and no overlaps.",
+      "value": "It uses two different shapes, and a tiling can use only one shape.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Repeating is not enough. To check a tiling, look for gaps and overlaps: a tiling has neither.",
+      "value": "It is a tiling: gaps are fine as long as the pattern repeats.",
+      "eedi": "16732",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "Some pentagons can tile the plane, like the pentagon pattern in the warm-up. This pattern fails because of its gaps.",
+      "value": "Pentagons can never be part of a tiling.",
+      "eedi": "18508",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Tiling means covering the plane with copies of the same shape or shapes with no gaps or overlaps. This pattern leaves gaps, so it is not a tiling.",
+  "choices": [
+    "There are gaps between the shapes, so they do not cover the plane without spaces.",
+    "It uses two different shapes, and a tiling can use only one shape.",
+    "It is a tiling: gaps are fine as long as the pattern repeats.",
+    "Pentagons can never be part of a tiling."
+  ],
+  "figure": {
+    "type": "tiling",
+    "pattern": "D",
+    "alt": "Pentagons and squares with blank spaces between some of the shapes."
+  }
+}

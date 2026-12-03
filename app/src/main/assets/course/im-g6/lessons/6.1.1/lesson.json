@@ -1,0 +1,274 @@
+{
+  "id": "6.1.1",
+  "unitId": "6.1",
+  "unitTitle": "Area and Surface Area",
+  "number": 1,
+  "title": "Tiling the Plane",
+  "studentGoal": "Let’s look at tiling patterns and think about area.",
+  "learningTargets": [
+    "I can explain the meaning of area."
+  ],
+  "learningGoals": [
+    "Compare (orally) areas of the shapes that make up a geometric pattern.",
+    "Comprehend that the word “area” (orally and in writing) refers to how much of the plane a shape covers."
+  ],
+  "standards": {
+    "buildingOn": [
+      "3.G.A"
+    ],
+    "buildingTowards": [
+      "6.G.A.1"
+    ]
+  },
+  "skills": [
+    "g6.1.1.tile-compare",
+    "g6.1.1.area-meaning"
+  ],
+  "source": {
+    "title": "IM 6–8 Math (first edition), Grade 6, Unit 1, Lesson 1: Tiling the Plane",
+    "url": "https://im.kendallhunt.com/MS/teachers/1/1/1/index.html",
+    "practiceUrl": "https://im.kendallhunt.com/MS/teachers/1/1/1/practice.html",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "notice": "IM 6–8 Math was originally developed by Open Up Resources and authored by Illustrative Mathematics®, and is copyright 2017-2019 by Open Up Resources. It is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Adaptations and updates to IM 6–8 Math are copyright 2019 by Illustrative Mathematics, and are licensed under CC BY 4.0. The Illustrative Mathematics name and logo are not subject to the Creative Commons license.",
+    "changes": "Rewritten for a phone; short and full paths; diagrams redrawn; practice problems turned into gradable questions (with IM's wording where possible); new questions, hints and feedback added. The 1.3 cool-down and IM's answer keys are not used."
+  },
+  "check": {
+    "how": 3,
+    "why": 2
+  },
+  "sections": [
+    {
+      "id": "warmup",
+      "title": "Warm-up: Which One Doesn’t Belong?",
+      "paths": [
+        "short",
+        "full"
+      ],
+      "minutes": 2,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Look closely at the four patterns.",
+          "source": "IM"
+        },
+        {
+          "type": "figure",
+          "figure": {
+            "type": "tiling",
+            "pattern": "ABCD",
+            "alt": "Four patterns of tiles labeled A, B, C, and D. Pattern A is all blue tiles, pattern B is all yellow tiles, pattern C is a combination of blue and yellow tiles, and pattern D is a combination of blue tiles, yellow tiles, and blank spaces."
+          }
+        },
+        {
+          "type": "pick",
+          "id": "warmup-pick",
+          "prompt": "Which pattern doesn’t belong?",
+          "source": "IM",
+          "choices": [
+            "A",
+            "B",
+            "C",
+            "D"
+          ],
+          "feedback": {
+            "A": "A could be the one: it is the only pattern made of pentagons that fit together with no spaces.",
+            "B": "B could be the one: it is the only pattern made entirely of four-sided tiles that meet at points like stars.",
+            "C": "C could be the one: it is the only pattern that uses octagons.",
+            "D": "D could be the one: it is the only pattern with blank spaces (gaps) between its shapes."
+          },
+          "afterPick": "There is no single correct answer: each pattern has at least one reason it doesn’t belong."
+        },
+        {
+          "type": "text",
+          "text": "Covering a two-dimensional region with copies of the same shape or shapes such that there are no gaps or overlaps is called tiling the plane. Patterns A, B, and C are examples of tiling. Pattern D is not, because it has gaps.",
+          "source": "IM",
+          "revealAfter": "warmup-pick"
+        }
+      ]
+    },
+    {
+      "id": "explore",
+      "title": "Explore: More Red, Green, or Blue?",
+      "paths": [
+        "full"
+      ],
+      "minutes": 15,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "Here are two tiling patterns, A and B. Both are made of red trapezoids, blue rhombuses, and green triangles. Your job is to compare the amount of the plane covered by each shape.",
+          "source": "IM"
+        },
+        {
+          "type": "jsx",
+          "page": "patterns.html",
+          "height": 420,
+          "alt": "Interactive: Pattern A or Pattern B, each a figure made up of red trapezoids, blue rhombuses, and green triangles arranged into 8 hexagons. Buttons hide or show each color, outline one hexagon, and add loose shapes that you can drag and turn to place on top of the pattern."
+        },
+        {
+          "type": "text",
+          "text": "Use the buttons to see or hide each color, and to outline one hexagon. Drag the loose shapes onto the pattern; turn them with the turn buttons.",
+          "source": "Math Mastery"
+        },
+        {
+          "type": "item",
+          "problem": "im611e1"
+        },
+        {
+          "type": "item",
+          "problem": "im611e2"
+        },
+        {
+          "type": "item",
+          "problem": "im611e3"
+        },
+        {
+          "type": "text",
+          "text": "If two figures can be placed one on top of the other so that they match up exactly, then they have the same area. Two green triangles match a blue rhombus, and three green triangles match a red trapezoid.",
+          "source": "IM"
+        },
+        {
+          "type": "text",
+          "text": "When we ask “Which type of shape covers more of the plane?” we are comparing the areas covered by the different shapes. To compare the rhombuses in Pattern A with the triangles in Pattern B, divide the number of triangles by 2, because 2 triangles have the same area as 1 rhombus.",
+          "source": "IM"
+        },
+        {
+          "type": "phet",
+          "sim": "area-builder",
+          "optional": true,
+          "text": "Optional: build shapes out of unit squares in PhET’s Area Builder and compare their areas."
+        },
+        {
+          "type": "challenge",
+          "title": "Are you ready for more?",
+          "source": "IM",
+          "text": "On graph paper, create a tiling pattern so that:\n• The pattern has at least two different shapes.\n• The same amount of the plane is covered by each type of shape.",
+          "jsx": {
+            "page": "grid.html",
+            "height": 380,
+            "alt": "Interactive grid paper. Tap squares to color them; the counts of each color are shown so you can check that each color covers the same amount."
+          }
+        }
+      ]
+    },
+    {
+      "id": "keyidea",
+      "title": "Key idea and rules",
+      "paths": [
+        "short",
+        "full"
+      ],
+      "minutes": 2,
+      "blocks": [
+        {
+          "type": "keyIdea",
+          "source": "Math Mastery",
+          "text": "Area is how much of the plane a shape covers. To compare areas, place shapes on top of each other to see if they match, or write each one in the same unit and compare the counts."
+        },
+        {
+          "type": "rules",
+          "rules": [
+            {
+              "rule": "A tiling covers a region with copies of the same shape or shapes, with no gaps and no overlaps.",
+              "why": "A gap leaves part of the region uncovered, and an overlap covers part of it twice. Either way, the tiles would not show how much of the plane the region covers.",
+              "source": "IM"
+            },
+            {
+              "rule": "If two figures can be placed one on top of the other so that they match up exactly, then they have the same area.",
+              "why": "They cover exactly the same part of the plane, with nothing sticking out and nothing left uncovered.",
+              "source": "IM"
+            },
+            {
+              "rule": "The area of a region does not change when the region is decomposed and rearranged.",
+              "why": "Cutting and moving pieces adds nothing and takes nothing away, so the pieces still cover the same amount of the plane.",
+              "source": "IM"
+            },
+            {
+              "rule": "Compare areas in the same unit, not by counting pieces.",
+              "why": "Pieces can be different sizes. 7 triangles cover less than 3 trapezoids, because each trapezoid matches 3 triangles.",
+              "source": "IM"
+            },
+            {
+              "rule": "Area is the number of square units that cover a two-dimensional region, without any gaps or overlaps.",
+              "why": "A square unit is what we count with, so area is measured in square units, like square centimeters.",
+              "source": "IM"
+            }
+          ]
+        },
+        {
+          "type": "glossary",
+          "terms": [
+            {
+              "term": "area",
+              "definition": "Area is the number of square units that cover a two-dimensional region, without any gaps or overlaps. For example, the area of region A is 8 square units. The area of the shaded region of B is ½ square unit.",
+              "figure": {
+                "type": "glossary-area",
+                "alt": "Region A is made of 8 unit squares. In B, half of one unit square is shaded."
+              },
+              "source": "IM"
+            },
+            {
+              "term": "region",
+              "definition": "A region is the space inside of a shape. Some examples of two-dimensional regions are inside a circle or inside a polygon. Some examples of three-dimensional regions are the inside of a cube or the inside of a sphere.",
+              "source": "IM"
+            },
+            {
+              "term": "tiling the plane",
+              "definition": "Covering a two-dimensional region with copies of the same shape or shapes such that there are no gaps or overlaps.",
+              "source": "IM"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check",
+      "paths": [
+        "short",
+        "full"
+      ],
+      "minutes": 5,
+      "blocks": [
+        {
+          "type": "check",
+          "text": "Answer 5 questions: 3 about solving (How) and 2 about the rules (Why). Hints explain the rules; the answer stays hidden until you check."
+        }
+      ]
+    },
+    {
+      "id": "wrapup",
+      "title": "Wrap-up",
+      "paths": [
+        "full"
+      ],
+      "minutes": 2,
+      "blocks": [
+        {
+          "type": "reflect",
+          "id": "wrapup-reflect",
+          "source": "IM",
+          "prompt": "Draw two shapes that you know do not have the same area. How can you tell?",
+          "note": "Sketch on paper or in your head, then type or say your reason. This is not graded."
+        }
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Lesson summary",
+      "paths": [
+        "short",
+        "full"
+      ],
+      "minutes": 1,
+      "blocks": [
+        {
+          "type": "text",
+          "text": "In this lesson, we learned about tiling the plane, which means covering a two-dimensional region with copies of the same shape or shapes such that there are no gaps or overlaps. Then, we compared tiling patterns and the shapes in them. In thinking about which patterns and shapes cover more of the plane, we have started to reason about area. We will continue this work, and to learn how to use mathematical tools strategically to help us do mathematics.",
+          "source": "IM"
+        }
+      ]
+    }
+  ]
+}

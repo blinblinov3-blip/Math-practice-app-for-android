@@ -90,5 +90,22 @@ class SymjaEngine(private val timeoutMillis: Long = 1500L) : MathEngine {
         }
     }
 
+    /**
+     * Symja `Trace` of a plain arithmetic expression (digits, + - * / ^, brackets only), e.g. "4*3+6*2" ->
+     * "{{3*4,12},{2*6,12},12+12,24}". Null when not ready, not plain arithmetic, or timed out. Used only to show
+     * worked steps after an answer is submitted.
+     */
+    fun trace(expr: String): String? {
+        val ev = evaluator ?: return null
+        if (!Regex("""^[0-9+\-*/^(). ]+$""").matches(expr)) return null
+        val job = executor.submit(Callable { ev.eval("Trace($expr)").toString() })
+        return try {
+            job.get(timeoutMillis, TimeUnit.MILLISECONDS)
+        } catch (e: Exception) {
+            job.cancel(true)
+            null
+        }
+    }
+
     private fun rename(form: String): String = form.replace(Regex("""[a-z]""")) { "v${it.value}" }
 }

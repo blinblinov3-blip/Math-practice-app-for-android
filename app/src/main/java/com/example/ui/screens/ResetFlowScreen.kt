@@ -62,7 +62,12 @@ fun ResetFlowScreen(
     onCancel: () -> Unit,
     onConfirmReset: () -> Unit,
     modifier: Modifier = Modifier,
-    countdownSeconds: Int = ResetFlow.DEFAULT_COUNTDOWN_SECONDS
+    countdownSeconds: Int = ResetFlow.DEFAULT_COUNTDOWN_SECONDS,
+    /** Optional replacement copy for steps 1 and 2 (the 8.0 upgrade notice and the course reset use their own). */
+    stepOne: (@Composable () -> Unit)? = null,
+    stepTwo: (@Composable () -> Unit)? = null,
+    cancelLabel: String = "Cancel, keep my progress",
+    confirmLabel: String = "Erase everything"
 ) {
     var step by rememberSaveable { mutableIntStateOf(1) }
     var typed by rememberSaveable { mutableStateOf("") }
@@ -98,8 +103,8 @@ fun ResetFlowScreen(
             )
             Spacer(Modifier.height(6.dp))
             when (step) {
-                1 -> ResetStepOne(summary)
-                2 -> ResetStepTwo(summary)
+                1 -> stepOne?.invoke() ?: ResetStepOne(summary)
+                2 -> stepTwo?.invoke() ?: ResetStepTwo(summary)
                 else -> ResetStepThree(
                     typed = typed,
                     onTypedChange = { typed = it },
@@ -111,7 +116,7 @@ fun ResetFlowScreen(
             Button(
                 onClick = onCancel,
                 modifier = Modifier.fillMaxWidth().height(52.dp).testTag("reset_cancel")
-            ) { Text("Cancel, keep my progress") }
+            ) { Text(cancelLabel) }
             Spacer(Modifier.height(28.dp))
             if (step < ResetFlow.STEPS) {
                 OutlinedButton(
@@ -132,7 +137,7 @@ fun ResetFlowScreen(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.align(Alignment.End).testTag("reset_confirm")
                 ) {
-                    Text(if (secondsLeft > 0) "Erase everything (${secondsLeft}s)" else "Erase everything")
+                    Text(if (secondsLeft > 0) "$confirmLabel (${secondsLeft}s)" else confirmLabel)
                 }
             }
         }

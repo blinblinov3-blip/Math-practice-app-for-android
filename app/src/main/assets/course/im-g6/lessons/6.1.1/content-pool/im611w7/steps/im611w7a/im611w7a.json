@@ -1,0 +1,60 @@
+{
+  "id": "im611w7a",
+  "stepTitle": "",
+  "stepBody": "Copies of a rectangle 3 units long and 2 units tall are placed in four ways. Which arrangements do NOT tile the plane? Select all that apply.",
+  "stepAnswer": [
+    "C: rectangles with spaces between them",
+    "D: rectangles that partly cover each other"
+  ],
+  "problemType": "MultipleSelect",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "selected",
+      "feedback": "Shifting the rows still leaves no gaps and no overlaps, so it is a tiling.",
+      "value": "B: rows shifted over 1 unit, edge to edge",
+      "eedi": "16732",
+      "source": "Eedi"
+    },
+    {
+      "when": "selected",
+      "feedback": "Lining the rectangles up edge to edge leaves no gaps and no overlaps, so it is a tiling.",
+      "value": "A: rows of rectangles lined up edge to edge",
+      "eedi": "16732",
+      "source": "Eedi"
+    },
+    {
+      "when": "missed",
+      "feedback": "Overlaps are not allowed in a tiling, so copies that partly cover each other do not tile the plane.",
+      "value": "D: rectangles that partly cover each other",
+      "source": "IM"
+    },
+    {
+      "when": "missed",
+      "feedback": "Gaps are not allowed in a tiling, so copies with spaces between them do not tile the plane.",
+      "value": "C: rectangles with spaces between them",
+      "source": "IM"
+    },
+    {
+      "when": "onlyOne",
+      "feedback": "More than one arrangement breaks a rule. Check each one for gaps and for overlaps.",
+      "eedi": "22128",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "A and B tile the plane: no gaps and no overlaps. C leaves gaps and D has overlaps, so neither one is a tiling.",
+  "choices": [
+    "A: rows of rectangles lined up edge to edge",
+    "B: rows shifted over 1 unit, edge to edge",
+    "C: rectangles with spaces between them",
+    "D: rectangles that partly cover each other"
+  ],
+  "figure": {
+    "type": "rect-arrangements",
+    "alt": "Four arrangements of copies of a 3-by-2 rectangle, labeled A, B, C and D, as described in the choices."
+  }
+}

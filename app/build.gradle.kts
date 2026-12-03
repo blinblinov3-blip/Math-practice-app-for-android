@@ -17,8 +17,10 @@ android {
     applicationId = "com.aistudio.axiom.math.rtxkqm"
     minSdk = 24
     targetSdk = 36
-    versionCode = 11
-    versionName = "7.4"
+    versionCode = 12
+    versionName = "8.0-pilot"
+    // 8.0 pilot: show only the new one-lesson course (the 7.x Grade 6 shell stays in the code, dormant).
+    buildConfigField("boolean", "COURSE_PILOT", "true")
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -146,6 +148,9 @@ dependencies {
   testImplementation(libs.junit)
   testImplementation(libs.kotlinx.coroutines.test)
   testImplementation(libs.robolectric)
+  // java-fsrs (MIT): the course vendors a Kotlin port (course/domain/fsrs); the real library is used only to
+  // check parity in unit tests (it is Java 17 bytecode with Jackson, so it is not shipped).
+  testImplementation("io.github.open-spaced-repetition:fsrs:1.0.0")
   androidTestImplementation(platform(libs.androidx.compose.bom))
   androidTestImplementation(libs.androidx.compose.ui.test.junit4)
   androidTestImplementation(libs.androidx.espresso.core)

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "im611t2a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Shapes that match up exactly cover the same amount of the plane. Write the trapezoids in the unit \"triangles\".",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t2a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many green triangles match one red trapezoid?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "3"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t2a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Every trapezoid is worth the same number of triangles, so multiply.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t2a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "@{t} trapezoids × 3 triangles each = @{ans} triangles.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

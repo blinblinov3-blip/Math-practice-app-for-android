@@ -1,0 +1,20 @@
+[
+  {
+    "id": "im611e3a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Counting pieces is not enough: the pieces are different sizes. Write every color in the same unit, such as green triangles.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611e3a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "In one hexagon: 3 trapezoids, each matching 3 triangles; 4 rhombuses, each matching 2 triangles; and 7 triangles.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

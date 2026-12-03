@@ -1,0 +1,57 @@
+[
+  {
+    "id": "im611t6a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Compare the areas, not the side lengths. The area of a rectangle is its length times its width, because that counts the square units (and parts of square units) that cover it.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t6a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "What is the area of the rectangle, in square inches?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "21/4"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t6a-s2",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "What is the area of the square, in square inches?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "25/4"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t6a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Both areas are in fourths of a square inch, so compare the numerators.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t6a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "Rectangle: 7 × ¾ = 21/4 square inches. Square: 2½ × 2½ = 25/4 square inches. The square is larger.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

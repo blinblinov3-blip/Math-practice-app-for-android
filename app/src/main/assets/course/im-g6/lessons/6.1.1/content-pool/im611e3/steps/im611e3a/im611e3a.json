@@ -1,0 +1,34 @@
+{
+  "id": "im611e3a",
+  "stepTitle": "",
+  "stepBody": "In your pattern, which shape covers more of the plane: blue rhombuses, red trapezoids, or green triangles?",
+  "stepAnswer": [
+    "Red trapezoids"
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "There are more green pieces (7 in each hexagon), but a triangle is the smallest piece. Do 2 triangles cover more of the plane than 1 trapezoid?",
+      "value": "Green triangles",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Each rhombus matches 2 triangles, so the 4 rhombuses in a hexagon cover as much as 8 triangles. Compare that with the trapezoids in the same unit.",
+      "value": "Blue rhombuses",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "In each hexagon the 3 trapezoids cover as much as 9 triangles, the 4 rhombuses as much as 8 triangles, and the 7 triangles as much as 7. In the whole pattern: 24 trapezoids match 72 triangles, 32 rhombuses match 64 triangles, and there are 56 triangles. Red covers the most.",
+  "choices": [
+    "Blue rhombuses",
+    "Red trapezoids",
+    "Green triangles"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "id": "im611t1a",
+  "stepTitle": "",
+  "stepBody": "Two green triangles match up exactly with one blue rhombus. How many green triangles cover the same amount of the plane as @{r} blue rhombuses?",
+  "stepAnswer": [
+    "@{ans}"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "That counts one triangle for each rhombus. But a rhombus is bigger: it takes 2 triangles to match one rhombus.",
+      "value": "@{r}",
+      "source": "IM"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Triangles",
+      "expr": "@{r}*2"
+    }
+  ],
+  "explanation": "Each rhombus matches 2 triangles, so @{r} rhombuses match @{r} × 2 = @{ans} triangles.",
+  "figure": {
+    "type": "pattern-blocks",
+    "show": [
+      "rhombus",
+      "triangle"
+    ],
+    "matching": "rhombus",
+    "alt": "A blue rhombus with two green triangles placed on top of it so that they match up exactly."
+  },
+  "unit": "triangles"
+}

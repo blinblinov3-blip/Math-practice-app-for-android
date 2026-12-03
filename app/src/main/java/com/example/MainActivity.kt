@@ -111,8 +111,17 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        com.example.ui.math.KatexPool.prewarm(this)
+        if (!com.example.course.CoursePilot.enabled) com.example.ui.math.KatexPool.prewarm(this)
         setContent {
+            if (com.example.course.CoursePilot.enabled) {
+                // 8.0 pilot: the new course shell. Its Hilt view model is created here, above every NavHost.
+                val courseViewModel: com.example.course.ui.CourseViewModel = viewModel()
+                val courseUi by courseViewModel.ui.collectAsStateWithLifecycle()
+                AxiomTheme(themeMode = courseUi.themeMode) {
+                    com.example.course.ui.CourseApp(courseViewModel)
+                }
+                return@setContent
+            }
             val viewModel: AxiomViewModel = viewModel()
             val mathProblemViewModel: MathProblemViewModel = viewModel()
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()

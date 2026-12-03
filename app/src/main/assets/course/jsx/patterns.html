@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>More red, green, or blue?</title>
+<!-- JSXGraph 1.14.3, MIT License (see jsxgraph/LICENSE.MIT). Bundled; this page loads nothing from the network. -->
+<link rel="stylesheet" href="jsxgraph/jsxgraph.css">
+<script src="jsxgraph/jsxgraphcore.js"></script>
+<style>
+  html, body { overflow-x: hidden; }
+  body { margin: 0; font-family: sans-serif; background: var(--bg, #fff); color: var(--fg, #111); }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; }
+  button { font-size: 14px; padding: 6px 10px; border-radius: 16px; border: 1px solid #888; background: #f2f2f2; color: #111; }
+  button[aria-pressed="true"] { background: #2d5fb8; color: #fff; border-color: #2d5fb8; }
+  #box { width: 100%; height: 320px; box-sizing: border-box; }
+  .note { font-size: 12px; padding: 0 8px 6px; color: #555; }
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Pattern">
+  <button id="pA" aria-pressed="true">Pattern A</button>
+  <button id="pB" aria-pressed="false">Pattern B</button>
+  <button id="hex" aria-pressed="false">Show one hexagon</button>
+  <button id="grid" aria-pressed="false">Triangle grid</button>
+</div>
+<div class="bar" role="toolbar" aria-label="Colors and shapes">
+  <button id="cR" aria-pressed="true">Red</button>
+  <button id="cB" aria-pressed="true">Blue</button>
+  <button id="cG" aria-pressed="true">Green</button>
+  <button id="add">Add loose shapes</button>
+  <button id="turn">Turn 60°</button>
+</div>
+<div id="box" class="jxgbox"></div>
+<div class="note">Drag a loose shape by its dot. Tap a loose shape's dot, then "Turn 60°" to turn it.</div>
+<script>
+(function () {
+  var S3 = Math.sqrt(3);
+  var COLORS = { R: '#d64541', B: '#2f6fd6', G: '#3c9a3c' };
+  var board = JXG.JSXGraph.initBoard('box', {
+    boundingbox: [-2.6, 8.6, 13.4, -4.4], keepaspectratio: true, axis: false, grid: false,
+    showNavigation: false, showCopyright: false, pan: { enabled: false }, zoom: { enabled: false }
+  });
+
+  function u(k) { var a = Math.PI / 3 * (((k % 6) + 6) % 6); return [Math.cos(a), Math.sin(a)]; }
+  function add(p, q, s) { s = s || 1; return [p[0] + s * q[0], p[1] + s * q[1]]; }
+  function sum() { var r = [0, 0]; for (var i = 0; i < arguments.length; i++) { r[0] += arguments[i][0]; r[1] += arguments[i][1]; } return r; }
+
+  // 8 hexagons of side 2 on a honeycomb (each hexagon = 24 unit triangles).
+  var centers = [];
+  for (var i = 0; i < 4; i++) for (var j = 0; j < 2; j++) centers.push([3 * i, S3 * i + 2 * S3 * (j - Math.floor(i / 2))]);
+
+  // Pieces in one hexagon. Ring slot k is the trapezoid-shaped region between the inner hexagon and the edge.
+  function ring(c, k, kind) {
+    var a = add(c, u(k)), b = add(c, u(k), 2), m = sum(c, u(k), u(k + 1)), d = add(c, u(k + 1), 2), e = add(c, u(k + 1));
+    if (kind === 'T') return [{ c: 'R', v: [a, b, d, e] }];
+    if (kind === 'RT') return [{ c: 'B', v: [a, b, m, e] }, { c: 'G', v: [e, m, d] }];
+    return [{ c: 'G', v: [a, b, m] }, { c: 'G', v: [a, m, e] }, { c: 'G', v: [e, m, d] }];
+  }
+  function pieces(pattern, c, rot) {
+    var out = [], k;
+    if (pattern === 'A') {
+      for (k = 0; k < 6; k += 2) out.push({ c: 'B', v: [c, add(c, u(k + rot)), add(c, u(k + rot + 1)), add(c, u(k + rot + 2))] });
+      var slotsA = ['T', 'T', 'T', 'RT', 'TTT', 'TTT'];
+      for (k = 0; k < 6; k++) out = out.concat(ring(c, k + rot, slotsA[k]));
+    } else {
+      out.push({ c: 'R', v: [add(c, u(rot)), add(c, u(rot + 1)), add(c, u(rot + 2)), add(c, u(rot + 3))] });
+      out.push({ c: 'R', v: [add(c, u(rot + 3)), add(c, u(rot + 4)), add(c, u(rot + 5)), add(c, u(rot + 6))] });
+      var slotsB = ['T', 'RT', 'RT', 'RT', 'RT', 'TTT'];
+      for (k = 0; k < 6; k++) out = out.concat(ring(c, k + rot, slotsB[k]));
+    }
+    return out;
+  }
+
+  var drawn = [], gridLines = [], outline = null, state = { pattern: 'A', R: true, B: true, G: true, hex: false, grid: false };
+  function draw() {
+    board.suspendUpdate();
+    drawn.forEach(function (o) { board.removeObject(o); }); drawn = [];
+    centers.forEach(function (c, h) {
+      pieces(state.pattern, c, (h * 2) % 6).forEach(function (p) {
+        var poly = board.create('polygon', p.v, {
+          fillColor: COLORS[p.c], fillOpacity: 1, highlight: false, fixed: true, vertices: { visible: false },
+          borders: { strokeColor: '#222', strokeWidth: 1.2, highlight: false, fixed: true }, visible: state[p.c]
+        });
+        drawn.push(poly);
+      });
+    });
+    board.unsuspendUpdate();
+    drawGrid(); drawOutline();
+  }
+  function drawGrid() {
+    gridLines.forEach(function (o) { board.removeObject(o); }); gridLines = [];
+    if (!state.grid) return;
+    centers.forEach(function (c) {
+      for (var k = 0; k < 6; k++) {
+        var segs = [[c, add(c, u(k), 2)], [add(c, u(k)), add(c, u(k + 1))], [sum(c, u(k), u(k + 1)), add(c, u(k))], [sum(c, u(k), u(k + 1)), add(c, u(k + 1))]];
+        segs.forEach(function (s) {
+          gridLines.push(board.create('segment', s, { strokeColor: '#000', strokeWidth: 1, dash: 2, fixed: true, highlight: false, point1: { visible: false }, point2: { visible: false } }));
+        });
+      }
+    });
+  }
+  function drawOutline() {
+    if (outline) { board.removeObject(outline); outline = null; }
+    if (!state.hex) return;
+    var c = centers[3], v = [];
+    for (var k = 0; k < 6; k++) v.push(add(c, u(k), 2));
+    outline = board.create('polygon', v, { fillOpacity: 0, highlight: false, fixed: true, vertices: { visible: false },
+      borders: { strokeColor: '#ffbf00', strokeWidth: 5, highlight: false, fixed: true } });
+  }
+
+  // Loose pattern blocks: each hangs off a draggable dot that snaps to the triangle lattice; turn by 60°.
+  var loose = [], selected = null;
+  function snap(p) {
+    var n = Math.round(p.Y() / (S3 / 2)), m = Math.round(p.X() - n / 2);
+    p.setPosition(JXG.COORDS_BY_USER, [m + n / 2, n * S3 / 2]);
+    board.update();
+  }
+  function addLoose(shape, x, y, color) {
+    var dot = board.create('point', [x, y], { name: '', size: 6, fillColor: '#ffbf00', strokeColor: '#000', showInfobox: false });
+    dot.turn = 0;
+    var local = shape === 'tri' ? [[0, 0], [1, 0], u(1)] : shape === 'rho' ? [[0, 0], [1, 0], sum([1, 0], u(1)), u(1)] : [[0, 0], [2, 0], sum([1, 0], u(1)), u(1)];
+    var verts = local.map(function (v) {
+      return [function () { var a = dot.turn * Math.PI / 3; return dot.X() + v[0] * Math.cos(a) - v[1] * Math.sin(a); },
+              function () { var a = dot.turn * Math.PI / 3; return dot.Y() + v[0] * Math.sin(a) + v[1] * Math.cos(a); }];
+    });
+    var poly = board.create('polygon', verts, { fillColor: color, fillOpacity: 0.85, highlight: false, vertices: { visible: false }, borders: { strokeColor: '#000', strokeWidth: 2 } });
+    dot.on('down', function () { selected = dot; });
+    dot.on('up', function () { snap(dot); });
+    loose.push(dot, poly);
+    selected = dot;
+  }
+
+  function toggle(id, key) {
+    var b = document.getElementById(id);
+    b.onclick = function () { state[key] = !state[key]; b.setAttribute('aria-pressed', String(state[key])); key === 'grid' ? drawGrid() : key === 'hex' ? drawOutline() : draw(); };
+  }
+  document.getElementById('pA').onclick = function () { state.pattern = 'A'; this.setAttribute('aria-pressed', 'true'); document.getElementById('pB').setAttribute('aria-pressed', 'false'); draw(); };
+  document.getElementById('pB').onclick = function () { state.pattern = 'B'; this.setAttribute('aria-pressed', 'true'); document.getElementById('pA').setAttribute('aria-pressed', 'false'); draw(); };
+  toggle('hex', 'hex'); toggle('grid', 'grid'); toggle('cR', 'R'); toggle('cB', 'B'); toggle('cG', 'G');
+  document.getElementById('add').onclick = function () {
+    if (loose.length) { loose.forEach(function (o) { board.removeObject(o); }); loose = []; selected = null; this.textContent = 'Add loose shapes'; return; }
+    addLoose('tri', 9, -2 * S3, COLORS.G); addLoose('rho', 5, -2 * S3, COLORS.B); addLoose('tra', 0, -2 * S3, COLORS.R);
+    this.textContent = 'Remove loose shapes';
+  };
+  document.getElementById('turn').onclick = function () { if (selected) { selected.turn = (selected.turn + 1) % 6; board.update(); } };
+  draw();
+})();
+</script>
+</body>
+</html>

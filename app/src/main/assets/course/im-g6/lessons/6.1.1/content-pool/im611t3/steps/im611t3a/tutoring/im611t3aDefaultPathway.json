@@ -1,0 +1,57 @@
+[
+  {
+    "id": "im611t3a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "The color with the most pieces does not have to cover the most. Compare all three colors in the same unit: green triangles.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t3a-s1",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many green triangles cover the same amount of the plane as the @{t} red trapezoids?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "@{t3}"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t3a-s2",
+    "type": "scaffold",
+    "dependencies": [],
+    "title": "Try this step",
+    "text": "How many green triangles cover the same amount of the plane as the @{r} blue rhombuses?",
+    "problemType": "TextBox",
+    "answerType": "arithmetic",
+    "hintAnswer": [
+      "@{r2}"
+    ],
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t3a-h2",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Hint",
+    "text": "Now compare the three amounts, all written in triangles.",
+    "variabilization": {},
+    "bottomOut": false
+  },
+  {
+    "id": "im611t3a-h3",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Answer",
+    "text": "Trapezoids: @{t3} triangles. Rhombuses: @{r2} triangles. Triangles: @{g}. So the answer is @{ans}.",
+    "variabilization": {},
+    "bottomOut": true
+  }
+]

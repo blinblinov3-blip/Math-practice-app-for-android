@@ -1,0 +1,44 @@
+{
+  "id": "im611t3a",
+  "stepTitle": "",
+  "stepBody": "In each hexagon of a tiling there are @{t} red trapezoids, @{r} blue rhombuses, and @{g} green triangles. A trapezoid matches 3 triangles and a rhombus matches 2 triangles. Which color covers the most of the plane?",
+  "stepAnswer": [
+    "@{ans}"
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 3,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "There are more green pieces, but each triangle is the smallest piece. Do 2 triangles cover more of the plane than 1 trapezoid? Compare in the same unit.",
+      "value": "Green triangles",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "The amounts are different once every color is written in triangles. Check by converting the trapezoids and the rhombuses to triangles.",
+      "value": "They all cover the same amount",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "Red trapezoids, in triangles",
+      "expr": "@{t}*3"
+    },
+    {
+      "label": "Blue rhombuses, in triangles",
+      "expr": "@{r}*2"
+    }
+  ],
+  "explanation": "Written in triangles: red @{t} × 3 = @{t3}, blue @{r} × 2 = @{r2}, green @{g}. @{ans} cover the most.",
+  "choices": [
+    "Blue rhombuses",
+    "Red trapezoids",
+    "Green triangles",
+    "They all cover the same amount"
+  ]
+}

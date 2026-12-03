@@ -1,0 +1,16 @@
+{
+  "g6.1.1.tile-compare": {
+    "probMastery": 0.1,
+    "probTransit": 0.1,
+    "probSlip": 0.1,
+    "probGuess": 0.25,
+    "probGuessTyped": 0.15
+  },
+  "g6.1.1.area-meaning": {
+    "probMastery": 0.1,
+    "probTransit": 0.1,
+    "probSlip": 0.1,
+    "probGuess": 0.25,
+    "probGuessTyped": 0.15
+  }
+}

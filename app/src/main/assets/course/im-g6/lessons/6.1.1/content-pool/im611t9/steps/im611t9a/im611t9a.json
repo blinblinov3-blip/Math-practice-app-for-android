@@ -1,0 +1,37 @@
+{
+  "id": "im611t9a",
+  "stepTitle": "",
+  "stepBody": "Each small square on the grid is 1 square unit. What is the area of the shaded region, in square units?",
+  "stepAnswer": [
+    "@{ans}"
+  ],
+  "problemType": "TextBox",
+  "answerType": "arithmetic",
+  "variabilization": {},
+  "track": "how",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "That counts the unit lengths around the outside (the perimeter). Area counts the squares inside.",
+      "value": "@{perim}",
+      "eedi": "25814",
+      "source": "Eedi"
+    },
+    {
+      "when": "answer",
+      "feedback": "That is the area of the whole rectangle around the region. The unshaded squares are not part of the region.",
+      "value": "@{encl}",
+      "eedi": "22088",
+      "source": "Eedi"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Counting every shaded square once, row by row, gives @{ans} unit squares, so the area is @{ans} square units.",
+  "figure": {
+    "type": "grid-cells",
+    "rows": "@{rows}",
+    "alt": "A shaded region made of whole grid squares on a square grid."
+  },
+  "unit": "square units"
+}

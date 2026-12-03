@@ -1,0 +1,131 @@
+{
+  "id": "im611t7a",
+  "stepTitle": "",
+  "stepBody": "The area of this shape is 24 square units. Which of these statements is true about the area? Select all that apply.",
+  "stepAnswer": [
+    "It takes 24 grid squares to cover the shape without gaps and overlaps.",
+    "The area can be found by counting the grid squares inside the shape.",
+    "The area can be found by adding 4 × 3 and 6 × 2."
+  ],
+  "problemType": "MultipleSelect",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "how",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "selected",
+      "feedback": "Counting only the squares that touch the edge misses the squares in the middle. Area counts every square inside the shape.",
+      "value": "The area can be found by counting the number of squares that touch the edge of the shape.",
+      "eedi": "18386",
+      "source": "Eedi"
+    },
+    {
+      "when": "selected",
+      "feedback": "6 and 4 are the bottom and the top of the shape, not the length and width of one rectangle. Here 6 × 4 happens to be 24, but that is a coincidence: the shape is 5 units tall and is not a rectangle.",
+      "value": "The area can be found by multiplying the side lengths that are 6 units and 4 units.",
+      "eedi": "18452",
+      "source": "Eedi"
+    },
+    {
+      "when": "onlyOne",
+      "feedback": "More than one statement can be true. Check every statement, not just the first true one.",
+      "eedi": "22128",
+      "source": "Eedi"
+    },
+    {
+      "when": "missed",
+      "feedback": "The shape splits into a 4-by-3 rectangle on top of a 6-by-2 rectangle, with no gaps or overlaps, so adding their areas works.",
+      "value": "The area can be found by adding 4 × 3 and 6 × 2.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "missed",
+      "feedback": "Counting the grid squares inside the shape is exactly what area means.",
+      "value": "The area can be found by counting the grid squares inside the shape.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "missed",
+      "feedback": "Covering the shape with grid squares, without gaps or overlaps, is what its area of 24 square units means.",
+      "value": "It takes 24 grid squares to cover the shape without gaps and overlaps.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [
+    {
+      "label": "E: top rectangle plus bottom rectangle",
+      "expr": "4*3+6*2"
+    }
+  ],
+  "explanation": "B, D and E are true. B and D describe what area means: the number of grid squares that cover the shape. E splits the shape into a 4-by-3 rectangle and a 6-by-2 rectangle and adds their areas. A and C are not true.",
+  "choices": [
+    "The area can be found by counting the number of squares that touch the edge of the shape.",
+    "It takes 24 grid squares to cover the shape without gaps and overlaps.",
+    "The area can be found by multiplying the side lengths that are 6 units and 4 units.",
+    "The area can be found by counting the grid squares inside the shape.",
+    "The area can be found by adding 4 × 3 and 6 × 2."
+  ],
+  "figure": {
+    "type": "grid-outline",
+    "cols": 10,
+    "rows": 9,
+    "outline": [
+      [
+        2,
+        7
+      ],
+      [
+        8,
+        7
+      ],
+      [
+        8,
+        5
+      ],
+      [
+        7,
+        5
+      ],
+      [
+        7,
+        2
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        2,
+        5
+      ]
+    ],
+    "labels": [
+      {
+        "text": "4",
+        "x": 5,
+        "y": 1.5
+      },
+      {
+        "text": "3",
+        "x": 7.5,
+        "y": 3.5
+      },
+      {
+        "text": "2",
+        "x": 1.6,
+        "y": 6
+      },
+      {
+        "text": "6",
+        "x": 5,
+        "y": 7.6
+      }
+    ],
+    "alt": "A figure on a grid. Top side of 4 units and a bottom side of 6 units. The lower portion of the figure has sides that are 2 units tall, and the upper portion has sides that are 3 units tall. All angles are right angles."
+  }
+}
