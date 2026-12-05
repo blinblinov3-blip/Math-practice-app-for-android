@@ -43,6 +43,9 @@ android {
     }
   }
 
+  // Device tests against the minified release build: ./gradlew assembleRelease assembleReleaseAndroidTest -PtestRelease
+  if (project.hasProperty("testRelease")) testBuildType = "release"
+
   buildTypes {
     release {
       isCrunchPngs = false
@@ -156,6 +159,7 @@ dependencies {
   androidTestImplementation(libs.androidx.espresso.core)
   androidTestImplementation(libs.androidx.junit)
   androidTestImplementation(libs.androidx.runner)
+  androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
   debugImplementation(libs.androidx.compose.ui.test.manifest)
   debugImplementation(libs.androidx.compose.ui.tooling)
   "ksp"(libs.androidx.room.compiler)
