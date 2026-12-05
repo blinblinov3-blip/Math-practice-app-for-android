@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -152,7 +153,8 @@ fun CourseApp(vm: CourseViewModel) {
                             selected = selected,
                             onClick = { nav.goTab(t.route) },
                             icon = { Icon(if (selected) t.on else t.off, contentDescription = null) },
-                            label = { Text(t.label) },
+                            // Five tabs on a 360 dp phone: one line, small type, never wrapped.
+                            label = { Text(t.label, style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp), maxLines = 1, softWrap = false) },
                             modifier = Modifier.testTag("tab_${t.route}")
                         )
                     }
@@ -318,7 +320,7 @@ private fun ProgressScreen(pack: CoursePack, ui: CourseUi, nav: NavHostControlle
                 Text(label.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("stage_${sk.id}"))
                 Text(sk.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
-                MasteryBar(MasteryDisplay.progress(s), "mastery_bar_${sk.id}")
+                MasteryBar(if (label == MasteryLabel.NOT_STARTED) 0f else MasteryDisplay.progress(s), "mastery_bar_${sk.id}")
                 s.card?.let { c -> if (s.mastered) Text("Next mastery check: ${formatDate(c.dueMillis)}", style = MaterialTheme.typography.bodySmall) }
             }
         }
@@ -368,7 +370,7 @@ private fun TestScreen(vm: CourseViewModel, ui: CourseUi, nav: NavHostController
                     Text("Lesson ${lesson.number}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(lesson.title, style = MaterialTheme.typography.titleMedium)
                     Text(label.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("test_mastery_${ref.id}"))
-                    MasteryBar(MasteryDisplay.lessonProgress(states), "test_bar_${ref.id}")
+                    MasteryBar(if (label == MasteryLabel.NOT_STARTED) 0f else MasteryDisplay.lessonProgress(states), "test_bar_${ref.id}")
                     when {
                         !done -> {
                             Text("Finish the lesson to unlock its Test.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("test_locked_${ref.id}"))

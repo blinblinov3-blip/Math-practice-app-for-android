@@ -309,7 +309,8 @@ class PilotShortPathTest {
                 "MultipleChoice" -> { choose(k, k.answers.first()); tap("item_check") }
                 else -> { k.answers.forEach { choose(k, it) }; tap("item_check") }
             }
-            waitFor("verdict_correct")
+            // Some prompts are shared by variants that differ only in the figure, so the answer may be wrong here.
+            waitFor("item_result")
             if (n == 0) { screenshot("endless_answered"); tap("session_next") }
         }
         tap("endless_stop"); waitFor("session_done"); screenshot("endless_done"); tap("session_done_button")
@@ -327,9 +328,10 @@ class PilotShortPathTest {
         runCatching { device.executeShellCommand("svc wifi $mode") }
         runCatching { device.executeShellCommand("svc data $mode") }
         Thread.sleep(3_000)
-        val cm = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(android.net.ConnectivityManager::class.java)
-        val online = cm.activeNetwork != null
-        Log.i("PilotTest", "network wanted=${if (on) "on" else "off"} active=$online")
+        // The app has no network-state permission, so ask the shell instead.
+        val ping = runCatching { device.executeShellCommand("ping -c 1 -W 2 8.8.8.8") }.getOrDefault("")
+        val online = ping.contains("bytes from")
+        Log.i("PilotTest", "network wanted=${if (on) "on" else "off"} reachable=$online")
         return !on && !online
     }
 }

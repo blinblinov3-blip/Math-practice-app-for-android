@@ -213,7 +213,8 @@ private fun HintView(
             .testTag(if (bottomOut) "hint_bottom_out" else "hint_$id")
     ) {
         Text(
-            (if (bottomOut) "Answer: " else "") + title.ifBlank { if (kind == PathwayEntry.Kind.SCAFFOLD) "Try this step" else "Hint" },
+            title.ifBlank { if (kind == PathwayEntry.Kind.SCAFFOLD) "Try this step" else "Hint" }
+                .let { t -> if (bottomOut && !t.startsWith("Answer")) "Answer: $t" else t },
             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary
         )
         Text(text, style = MaterialTheme.typography.bodyMedium)
