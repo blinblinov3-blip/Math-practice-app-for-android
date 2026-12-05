@@ -52,6 +52,8 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+      // Test-run only: keep library APIs the instrumentation APK links against (shipped builds unaffected).
+      if (project.hasProperty("testRelease")) proguardFiles("proguard-testrelease.pro")
       // Do not remove or modify this signingConfig assignment. It is necessary for Android apps in
       // AI Studio.
       signingConfig = signingConfigs.getByName("release")
