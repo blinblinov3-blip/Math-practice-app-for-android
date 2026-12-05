@@ -556,6 +556,92 @@ problem("im611w8", "Compare in the same unit", [
 ], source="IM", source_note="IM 6.1.1 Activity 1.2 synthesis: compare the rhombuses in A with the triangles in B by dividing the triangle count by 2.")
 
 
+# --- w9 (area, why): same squares, different shape (added in 8.1 so a Test has enough Why questions) -------------------
+W9 = ["They have the same area, because each is covered by the same 6 unit squares with no gaps or overlaps.",
+      "The long thin shape has more area, because it is longer.",
+      "The rectangle has more area, because it is a neater shape.",
+      "You can't tell without measuring the distance around each shape."]
+problem("im611w9", "Same squares, new shape", [
+    step("im611w9a", "Mai makes a 2-by-3 rectangle from 6 unit squares. Then she moves the same 6 squares into one long row. How do the areas compare?",
+         W9[0], ptype="MultipleChoice", skill=SKILL_AREA, track="why", tier=1, choices=W9,
+         pathway=[hint("im611w9a-h1", "Area counts the unit squares that cover a region. Did the number of squares change?", title="Rule")],
+         misconceptions=[
+             mis("answer", "Being longer doesn't add any squares. Count the unit squares in each shape.", value=W9[1]),
+             mis("answer", "How neat a shape looks doesn't change its area. Both shapes use the same squares.", value=W9[2]),
+             mis("answer", "The distance around is the perimeter. Area is the number of unit squares that cover the shape.", value=W9[3], source="IM"),
+         ],
+         explanation="Both shapes are covered by the same 6 unit squares with no gaps or overlaps, so both have an area of 6 square units. Rearranging doesn't change area."),
+], source="Math Mastery", source_note="Builds on the IM 6.1.1 big idea that rearranging a region does not change its area.")
+
+# --- w10 (area, why): partly covered squares ---------------------------------------------------------------------------
+W10 = ["No. Area counts the whole region inside, so the squares in the middle count too.",
+       "Yes. Area means the squares along the edge.",
+       "Yes, as long as she counts the corner squares twice.",
+       "No. She should count the edges of the squares instead."]
+problem("im611w10", "Count only the edge?", [
+    step("im611w10a", "A shape on grid paper is covered by unit squares. Elena finds its area by counting only the squares that touch the outline of the shape. Is that right?",
+         W10[0], ptype="MultipleChoice", skill=SKILL_AREA, track="why", tier=2, choices=W10,
+         pathway=[hint("im611w10a-h1", "Area is about covering the whole region, not just its border.", title="Rule")],
+         misconceptions=[
+             mis("answer", "The squares along the edge are only part of the region. Area counts every square that covers it.", value=W10[1]),
+             mis("answer", "Counting a square twice would make the area too big, and the middle squares would still be missing.", value=W10[2]),
+             mis("answer", "Counting edges measures length around the shape (perimeter), not area.", value=W10[3]),
+         ],
+         explanation="Area is the number of unit squares that cover the whole region, without gaps or overlaps. The squares inside count as well as the squares along the edge."),
+], source="Math Mastery", source_note="Builds on the IM glossary: area is the number of square units that cover a region.")
+
+# --- w11 (area, why): same perimeter, different area ---------------------------------------------------------------------
+W11 = ["No. The first rectangle covers 16 square units and the second covers 7, so they have different areas.",
+       "Yes. The same distance around always means the same area.",
+       "Yes. Both are rectangles, so they cover the same amount of the plane.",
+       "No. The second rectangle has more area because it is longer."]
+problem("im611w11", "Same distance around", [
+    step("im611w11a", "A 4-by-4 rectangle and a 7-by-1 rectangle each have a perimeter of 16 units. Do they have the same area?",
+         W11[0], ptype="MultipleChoice", skill=SKILL_AREA, track="why", tier=3, choices=W11,
+         pathway=[hint("im611w11a-h1", "Perimeter is the distance around; area is how many unit squares cover the inside. Count the unit squares in each one.", title="Rule")],
+         misconceptions=[
+             mis("answer", "Shapes with the same perimeter can cover different amounts of the plane. Count the unit squares inside each rectangle.", value=W11[1]),
+             mis("answer", "Being the same kind of shape doesn't make two areas equal. Count the unit squares inside each one.", value=W11[2]),
+             mis("answer", "A longer rectangle isn't always bigger. Count the unit squares inside each one.", value=W11[3]),
+         ],
+         explanation="The 4-by-4 rectangle is covered by 16 unit squares, and the 7-by-1 rectangle by 7. Same perimeter, different areas: area measures the inside, not the distance around."),
+], source="Math Mastery", source_note="Contrasts area with perimeter, a common confusion (Eedi misconception family: area vs perimeter).")
+
+# --- w12 (tile, why): equal counts, different area -----------------------------------------------------------------------
+W12 = ["The trapezoids, because each trapezoid matches 3 triangles and each rhombus matches only 2.",
+       "They cover the same amount, because there are 10 of each.",
+       "The rhombuses, because a rhombus has 4 sides and a trapezoid also has 4 sides.",
+       "You can't compare them, because they are different shapes."]
+problem("im611w12", "Ten of each", [
+    step("im611w12a", "One pattern uses 10 red trapezoids and another uses 10 blue rhombuses. Which covers more of the plane, and why?",
+         W12[0], ptype="MultipleChoice", skill=SKILL_TILE, track="why", tier=2, choices=W12,
+         pathway=[hint("im611w12a-h1", "Equal counts only mean equal area when the pieces are the same size. Write both in the same unit, such as green triangles.", title="Rule")],
+         misconceptions=[
+             mis("answer", "The counts are equal, but the pieces are different sizes. Write both in green triangles.", value=W12[1], source="IM"),
+             mis("answer", "The number of sides doesn't tell you the area. Compare how many triangles match each piece.", value=W12[2]),
+             mis("answer", "Different shapes can be compared once they are written in the same unit.", value=W12[3]),
+         ],
+         explanation="Write both in triangles: 10 trapezoids match 30 triangles and 10 rhombuses match 20 triangles, so the trapezoids cover more of the plane."),
+], source="Math Mastery", source_note="Builds on IM 6.1.1 Activity 1.2 (compare areas by writing them in the same unit).")
+
+# --- w13 (tile, why): two tilings of one region --------------------------------------------------------------------------
+W13 = ["The region has the same area either way: 6 triangles cover exactly what 2 trapezoids cover.",
+       "The 6 triangles cover more, because 6 is more than 2.",
+       "The 2 trapezoids cover more, because they are bigger pieces.",
+       "The area changes depending on which shapes you use to tile it."]
+problem("im611w13", "One hexagon, two tilings", [
+    step("im611w13a", "One yellow hexagon can be covered exactly by 6 green triangles, or exactly by 2 red trapezoids, with no gaps or overlaps. What does this tell you?",
+         W13[0], ptype="MultipleChoice", skill=SKILL_TILE, track="why", tier=3, choices=W13,
+         pathway=[hint("im611w13a-h1", "Both tilings cover the same region with no gaps and no overlaps. Does the region itself change?", title="Rule")],
+         misconceptions=[
+             mis("answer", "More pieces doesn't mean more area: the triangles are smaller. Both cover the same hexagon.", value=W13[1], source="IM"),
+             mis("answer", "Bigger pieces just means fewer of them. Both tilings cover exactly the same hexagon.", value=W13[2]),
+             mis("answer", "The area of a region doesn't depend on the shapes used to cover it, as long as there are no gaps or overlaps.", value=W13[3]),
+         ],
+         explanation="Both tilings cover exactly the same hexagon, so they cover the same area. That also shows 1 trapezoid matches 3 triangles."),
+], source="Math Mastery", source_note="Builds on IM 6.1.1 Activity 1.2 (matching pattern blocks to compare areas).")
+
+
 # ----------------------------------------------------------------------------------------------------------------
 def write():
     if os.path.isdir(POOL):

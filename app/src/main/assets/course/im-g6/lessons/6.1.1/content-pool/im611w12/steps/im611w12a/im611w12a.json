@@ -1,0 +1,41 @@
+{
+  "id": "im611w12a",
+  "stepTitle": "",
+  "stepBody": "One pattern uses 10 red trapezoids and another uses 10 blue rhombuses. Which covers more of the plane, and why?",
+  "stepAnswer": [
+    "The trapezoids, because each trapezoid matches 3 triangles and each rhombus matches only 2."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "The counts are equal, but the pieces are different sizes. Write both in green triangles.",
+      "value": "They cover the same amount, because there are 10 of each.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "The number of sides doesn't tell you the area. Compare how many triangles match each piece.",
+      "value": "The rhombuses, because a rhombus has 4 sides and a trapezoid also has 4 sides.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "Different shapes can be compared once they are written in the same unit.",
+      "value": "You can't compare them, because they are different shapes.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Write both in triangles: 10 trapezoids match 30 triangles and 10 rhombuses match 20 triangles, so the trapezoids cover more of the plane.",
+  "choices": [
+    "The trapezoids, because each trapezoid matches 3 triangles and each rhombus matches only 2.",
+    "They cover the same amount, because there are 10 of each.",
+    "The rhombuses, because a rhombus has 4 sides and a trapezoid also has 4 sides.",
+    "You can't compare them, because they are different shapes."
+  ]
+}

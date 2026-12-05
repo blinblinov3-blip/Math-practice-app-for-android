@@ -6,6 +6,10 @@ import com.example.course.domain.CourseFiles
 import com.example.course.domain.CourseItem
 import com.example.course.domain.CourseLoader
 import com.example.course.domain.CoursePack
+import com.example.course.domain.EndlessLadder
+import com.example.course.domain.EndlessOutcome
+import com.example.course.domain.EndlessState
+import com.example.course.domain.TestAnswer
 import com.example.course.domain.LearnerModel
 import com.example.course.domain.LessonPath
 import com.example.course.domain.ScoredAnswer
@@ -132,15 +136,10 @@ class CourseRepository @Inject constructor(
             writeLock.withLock {
                 val now = clock.nowMillis()
                 database.withTransaction {
-                    dao.insertAttempts(answers.map { a ->
-                        CourseAttemptEntity(
-                            sessionKind = kind.key, lessonId = lessonId, problemId = a.item.problem.id, stepId = a.item.step.id,
-                            variant = a.item.variant, skillId = a.item.skillId, track = a.item.track.key, tier = a.item.tier,
-                            correct = a.correct, hintsUsed = a.hintsUsed, response = a.response.take(500), eediMisconception = a.eediId,
-                            answeredAtMillis = now
-                        )
-                    })
-                    if (kind != SessionKind.EXPLORE) {
+                    insert(kind, lessonId, answers, now)
+                    // A Test's answers are stored as they come but applied only when the Test finishes (applyTest);
+                    // Endless never touches the learner model.
+                    if (kind != SessionKind.EXPLORE && !kind.isTest && kind != SessionKind.ENDLESS) {
                         val states = assemble(dao.tracks(), dao.cards())
                         val scored = answers.map { ScoredAnswer(it.item.skillId, it.item.track, it.item.tier, it.item.answerKind, it.correct, it.hintsUsed) }
                         for (skillId in scored.map { it.skillId }.distinct()) {
@@ -153,6 +152,60 @@ class CourseRepository @Inject constructor(
                 assemble(dao.tracks(), dao.cards())
             }
         }
+
+    private suspend fun insert(kind: SessionKind, lessonId: String, answers: List<AnsweredItem>, now: Long) {
+        dao.insertAttempts(answers.map { a ->
+            CourseAttemptEntity(
+                sessionKind = kind.key, lessonId = lessonId, problemId = a.item.problem.id, stepId = a.item.step.id,
+                variant = a.item.variant, skillId = a.item.skillId, track = a.item.track.key, tier = a.item.tier,
+                correct = a.correct, hintsUsed = a.hintsUsed, response = a.response.take(500), eediMisconception = a.eediId,
+                answeredAtMillis = now
+            )
+        })
+    }
+
+    /**
+     * Applies a finished Test (or review Test) to mastery, in one transaction: BKT for every answer, then each tested
+     * skill is mastered exactly when the rule passes. The answers themselves were already stored by [record].
+     * This is the only place mastery changes.
+     */
+    suspend fun applyTest(kind: SessionKind, skills: List<String>, answers: List<TestAnswer>, passed: Set<String>? = null): Map<String, SkillState> =
+        withContext(Dispatchers.IO + NonCancellable) {
+            require(kind.isTest)
+            writeLock.withLock {
+                val now = clock.nowMillis()
+                database.withTransaction {
+                    val states = assemble(dao.tracks(), dao.cards())
+                    val scored = answers.map { it.scored() }
+                    for (skillId in skills) {
+                        val before = states.getValue(skillId)
+                        val after = LearnerModel.apply(before, kind, scored, now, params(skillId), scheduler, passed?.let { skillId in it })
+                        if (after != before) save(after, now)
+                    }
+                }
+                assemble(dao.tracks(), dao.cards())
+            }
+        }
+
+    fun observeEndless(): Flow<EndlessState> = coursePreferences.endless()
+
+    /** Stores an Endless answer and moves the Endless tier. Never touches BKT or mastery. */
+    suspend fun recordEndless(lessonId: String, answer: AnsweredItem): EndlessOutcome = withContext(Dispatchers.IO + NonCancellable) {
+        writeLock.withLock {
+            val now = clock.nowMillis()
+            database.withTransaction { insert(SessionKind.ENDLESS, lessonId, listOf(answer), now) }
+            var outcome: EndlessOutcome? = null
+            coursePreferences.updateEndless { st ->
+                EndlessLadder.apply(st, answer.item.tier, answer.correct, answer.hintsUsed).also { outcome = it }.state
+            }
+            outcome!!
+        }
+    }
+
+    /** Recent problem ids answered in Endless, oldest first (to avoid repeats). */
+    suspend fun recentEndlessProblems(limit: Int = 10): List<String> = withContext(Dispatchers.IO) {
+        dao.recentProblems(SessionKind.ENDLESS.key, limit).reversed()
+    }
 
     suspend fun startLesson(lessonId: String, path: LessonPath) = withContext(Dispatchers.IO) {
         val now = clock.nowMillis()
@@ -215,6 +268,7 @@ class CourseRepository @Inject constructor(
         writeLock.withLock {
             database.clearAllTables()
             preferences.resetAllLearnerData()
+            coursePreferences.clearEndless()
             coursePreferences.setUpgradeResolved(true)
         }
     }

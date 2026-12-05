@@ -1,0 +1,41 @@
+{
+  "id": "im611w9a",
+  "stepTitle": "",
+  "stepBody": "Mai makes a 2-by-3 rectangle from 6 unit squares. Then she moves the same 6 squares into one long row. How do the areas compare?",
+  "stepAnswer": [
+    "They have the same area, because each is covered by the same 6 unit squares with no gaps or overlaps."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 1,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "Being longer doesn't add any squares. Count the unit squares in each shape.",
+      "value": "The long thin shape has more area, because it is longer.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "How neat a shape looks doesn't change its area. Both shapes use the same squares.",
+      "value": "The rectangle has more area, because it is a neater shape.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "The distance around is the perimeter. Area is the number of unit squares that cover the shape.",
+      "value": "You can't tell without measuring the distance around each shape.",
+      "source": "IM"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Both shapes are covered by the same 6 unit squares with no gaps or overlaps, so both have an area of 6 square units. Rearranging doesn't change area.",
+  "choices": [
+    "They have the same area, because each is covered by the same 6 unit squares with no gaps or overlaps.",
+    "The long thin shape has more area, because it is longer.",
+    "The rectangle has more area, because it is a neater shape.",
+    "You can't tell without measuring the distance around each shape."
+  ]
+}

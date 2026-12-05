@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -254,7 +255,7 @@ private fun CheckView(vm: CourseViewModel, l: LessonUi, b: Block.Check) {
         EditorialCard(modifier = Modifier.testTag("check_done")) {
             Text("Check complete: ${check.correctCount} of ${check.items.size} correct", style = MaterialTheme.typography.titleMedium)
             Text(
-                "Mastery needs correct answers on both kinds of question, without hints. You'll get a short skill check or review on the Today tab.",
+                "This check helps you learn; it doesn't decide mastery. When you're ready, take the lesson's Test (Test tab): it decides mastery.",
                 style = MaterialTheme.typography.bodyMedium
             )
         }
@@ -280,55 +281,142 @@ private fun LessonDone(lesson: Lesson, l: LessonUi, onDone: () -> Unit) {
             Text(lesson.title, style = MaterialTheme.typography.titleMedium)
             l.check?.let { Text("Check: ${it.correctCount} of ${it.items.size} correct", style = MaterialTheme.typography.bodyLarge) }
             Text("Learning target: ${lesson.learningTargets.joinToString(" ")}", style = MaterialTheme.typography.bodyMedium)
-            Text("What's next: the Today tab shows a skill check or a review when one is due. Practice is open any time.", style = MaterialTheme.typography.bodyMedium)
+            Text("What's next: the lesson's Test is now open (Test tab), and it decides mastery. Endless is open any time.", style = MaterialTheme.typography.bodyMedium)
             Button(onClick = onDone, modifier = Modifier.fillMaxWidth().testTag("lesson_done_button")) { Text("Done") }
         }
     }
 }
 
-/** Today's skill check, a review, or practice: one question at a time, then a summary. */
+/** A Test or review Test (adaptive, feedback at the end), or an Endless run. */
 @Composable
 fun SessionScreen(vm: CourseViewModel, onExit: () -> Unit) {
     val state by vm.session.collectAsStateWithLifecycle()
     val s = state ?: run { LaunchedEffect(Unit) { onExit() }; return }
-    BackHandler { vm.closeSession(); onExit() }
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    // Leaving a Test part-way changes nothing (mastery is applied only at the end), but ask first anyway.
+    val leave = { if (s.isTest && !s.finished && !s.loading && s.answeredCount > 0) confirmLeave = true else { vm.closeSession(); onExit() } }
+    BackHandler { leave() }
+    val pack = vm.pack
     val title = when (s.kind) {
-        SessionKind.SKILL_CHECK -> "Skill check"
-        SessionKind.REVIEW -> "Review"
-        SessionKind.PRACTICE -> "Practice"
+        SessionKind.TEST -> "Test"
+        SessionKind.REVIEW -> "Review Test"
+        SessionKind.ENDLESS -> "Endless"
         else -> "Questions"
+    }
+    if (confirmLeave) {
+        AlertDialog(
+            onDismissRequest = { confirmLeave = false },
+            title = { Text("Leave the Test?") },
+            text = { Text("Your answers so far won't count, and your mastery won't change. You can start the Test again any time.") },
+            confirmButton = { TextButton(onClick = { confirmLeave = false; vm.closeSession(); onExit() }, modifier = Modifier.testTag("test_leave_confirm")) { Text("Leave") } },
+            dismissButton = { TextButton(onClick = { confirmLeave = false }, modifier = Modifier.testTag("test_leave_cancel")) { Text("Keep going") } },
+            modifier = Modifier.testTag("test_leave_dialog")
+        )
     }
     Column(Modifier.fillMaxSize().testTag("session_${s.kind.name.lowercase()}")) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            TextButton(onClick = { vm.closeSession(); onExit() }, modifier = Modifier.testTag("session_close")) { Text("Close") }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (s.isTest && s.lessonId.isNotEmpty()) Text(vm.lessonOf(s.lessonId).title, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            TextButton(onClick = leave, modifier = Modifier.testTag("session_close")) { Text(if (s.kind == SessionKind.ENDLESS && !s.finished) "Stop" else "Close") }
         }
-        LinearProgressIndicator(progress = { (s.index + if (s.finished) 1f else 0f) / s.items.size.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
+        if (s.isTest) {
+            val max = s.test?.limits?.maxQuestions ?: 1
+            LinearProgressIndicator(progress = { if (s.finished) 1f else s.answeredCount.toFloat() / max }, modifier = Modifier.fillMaxWidth())
+        } else if (s.kind == SessionKind.ENDLESS) {
+            val e = s.endlessLast?.state ?: vm.ui.collectAsStateWithLifecycle().value.endless
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(e.level.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("endless_session_level"))
+                LinearProgressIndicator(progress = { e.progress }, modifier = Modifier.weight(1f).padding(start = 10.dp).testTag("endless_session_bar"))
+            }
+        }
         Column(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                if (s.kind == SessionKind.PRACTICE) Text(
-                    "Practice keeps skills fresh. It never raises mastery; a miss on a mastered skill brings back a skill check.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("practice_note")
-                )
-                if (s.loading) {
-                    androidx.compose.material3.CircularProgressIndicator(Modifier.testTag("session_loading"))
-                } else if (s.finished) {
-                    EditorialCard(modifier = Modifier.testTag("session_done")) {
-                        Text("$title complete: ${s.correctCount} of ${s.items.size} correct", style = MaterialTheme.typography.titleMedium)
-                        if (s.saving) Text("Saving…", style = MaterialTheme.typography.bodySmall)
+                when {
+                    s.loading -> androidx.compose.material3.CircularProgressIndicator(Modifier.testTag("session_loading"))
+                    s.error != null && s.items.isEmpty() -> {
+                        Text(s.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("session_error"))
+                        Button(onClick = { vm.closeSession(); onExit() }, modifier = Modifier.fillMaxWidth().testTag("session_done_button")) { Text("Close") }
                     }
-                    Button(onClick = { vm.closeSession(); onExit() }, enabled = !s.saving, modifier = Modifier.fillMaxWidth().testTag("session_done_button")) { Text("Done") }
-                } else s.current?.let { cur ->
-                    ItemCard(cur, CourseViewModel.Target.SESSION, vm, scored = s.kind != SessionKind.PRACTICE,
-                        header = "Question ${s.index + 1} of ${s.items.size} · ${cur.item.track.label}")
-                    if (cur.submitted) Button(onClick = { vm.nextItem(CourseViewModel.Target.SESSION) }, modifier = Modifier.fillMaxWidth().testTag("session_next")) {
-                        Text(if (s.index == s.items.lastIndex) "Finish" else "Next question")
+                    s.isTest && s.finished -> TestResults(vm, s, onDone = { vm.closeSession(); onExit() })
+                    s.isTest -> s.current?.let { cur ->
+                        Text("No hints in a Test. You'll see how you did, with every answer explained, at the end.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("test_note"))
+                        ItemCard(cur, CourseViewModel.Target.SESSION, vm, scored = true, mode = CardMode.TEST,
+                            header = "Question ${s.index + 1} · ${cur.item.track.label}")
+                    }
+                    s.finished -> {
+                        EditorialCard(modifier = Modifier.testTag("session_done")) {
+                            Text("Endless: ${s.correctCount} of ${s.answeredCount} correct this time", style = MaterialTheme.typography.titleMedium)
+                            Text("Your tier is saved. Endless never changes mastery.", style = MaterialTheme.typography.bodySmall)
+                        }
+                        Button(onClick = { vm.closeSession(); onExit() }, modifier = Modifier.fillMaxWidth().testTag("session_done_button")) { Text("Done") }
+                    }
+                    else -> s.current?.let { cur ->
+                        ItemCard(cur, CourseViewModel.Target.SESSION, vm, scored = false,
+                            header = "Question ${s.index + 1} · ${cur.item.track.label} · difficulty ${cur.item.tier}")
+                        s.endlessLast?.let { o -> EndlessChangeBanner(o) }
+                        if (cur.submitted) {
+                            Button(onClick = { vm.nextItem(CourseViewModel.Target.SESSION) }, modifier = Modifier.fillMaxWidth().testTag("session_next")) { Text("Next question") }
+                            OutlinedButton(onClick = { vm.finishSession() }, modifier = Modifier.fillMaxWidth().testTag("endless_stop")) { Text("Stop for now") }
+                        }
                     }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun EndlessChangeBanner(o: com.example.course.domain.EndlessOutcome) {
+    val text = when (o.change) {
+        com.example.course.domain.EndlessChange.LEVEL_UP -> "Tier up: you're now ${o.state.level.label}!"
+        com.example.course.domain.EndlessChange.LEVEL_DOWN -> "${com.example.course.domain.EndlessConfig.DEMOTE_AFTER_MISSES} misses in a row: back to ${o.state.level.label} for now."
+        com.example.course.domain.EndlessChange.NONE -> if (o.state.missStreak > 0) "Misses in a row: ${o.state.missStreak} of ${com.example.course.domain.EndlessConfig.DEMOTE_AFTER_MISSES} before the tier drops." else null
+    } ?: return
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = if (o.change == com.example.course.domain.EndlessChange.LEVEL_DOWN) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        modifier = Modifier.testTag("endless_change"))
+}
+
+/** The end of a Test: the result, what changed, and a review of every question. */
+@Composable
+private fun TestResults(vm: CourseViewModel, s: SessionUi, onDone: () -> Unit) {
+    val pack = vm.pack
+    val after = s.masteredAfter
+    EditorialCard(modifier = Modifier.testTag("test_result")) {
+        Text("${if (s.kind == SessionKind.REVIEW) "Review Test" else "Test"} complete: ${s.correctCount} of ${s.answeredCount} correct",
+            style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("test_score"))
+        if (after == null) {
+            Text("Saving…", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("test_saving"))
+        } else {
+            s.test?.skills?.forEach { sk ->
+                val now = after[sk] == true
+                val before = s.masteredBefore[sk] == true
+                val change = when {
+                    now && !before -> "Mastered"
+                    now -> "Still mastered"
+                    before -> "Not mastered any more: take the Test again when you're ready"
+                    else -> "Not mastered yet"
+                }
+                Text("${pack.course.skill(sk).title}: $change", style = MaterialTheme.typography.bodyMedium,
+                    color = if (now) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(top = 4.dp).testTag("test_verdict_$sk"))
+            }
+            if (after.values.all { it }) Text("Mastered lessons come back as a short review Test on Today when they're due.", style = MaterialTheme.typography.bodySmall)
+            else Text("Look through your answers below. You can retake the Test with new questions straight away.", style = MaterialTheme.typography.bodySmall)
+        }
+    }
+    Text("Your answers", style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }.testTag("test_review"))
+    s.items.filter { it.submitted }.forEachIndexed { i, it ->
+        ItemCard(it, CourseViewModel.Target.SESSION, vm, scored = true, mode = CardMode.REVIEW,
+            header = "Question ${i + 1} · ${it.item.track.label}")
+    }
+    if (after != null && com.example.course.domain.TestConfig.RETAKE_IMMEDIATELY && s.kind == SessionKind.TEST && !after.values.all { it }) {
+        Button(onClick = { vm.retakeTest() }, modifier = Modifier.fillMaxWidth().testTag("test_retake")) { Text("Retake with new questions") }
+    }
+    OutlinedButton(onClick = onDone, enabled = after != null, modifier = Modifier.fillMaxWidth().testTag("session_done_button")) { Text("Done") }
 }

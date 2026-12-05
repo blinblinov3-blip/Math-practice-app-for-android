@@ -21,11 +21,13 @@ import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.Calculate
-import androidx.compose.material.icons.outlined.FitnessCenter
+import androidx.compose.material.icons.outlined.AllInclusive
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Calculate
-import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.AllInclusive
+import androidx.compose.material.icons.automirrored.rounded.FactCheck
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -65,8 +67,13 @@ import com.example.course.data.LegacySummary
 import com.example.course.data.PhetSimCache
 import com.example.course.domain.Bkt
 import com.example.course.domain.CoursePack
+import com.example.course.domain.EndlessConfig
+import com.example.course.domain.EndlessLevel
+import com.example.course.domain.MasteryDisplay
+import com.example.course.domain.MasteryLabel
 import com.example.course.domain.MasteryRule
-import com.example.course.domain.Stage
+import com.example.course.domain.TestConfig
+import com.example.course.domain.UpNext
 import com.example.course.domain.UpNextCard
 import com.example.ui.components.AnswerPadController
 import com.example.ui.components.AnswerPadDock
@@ -84,7 +91,8 @@ object CourseRoutes {
     const val TODAY = "today"
     const val LESSONS = "lessons"
     const val PROGRESS = "progress"
-    const val PRACTICE = "practice"
+    const val TEST = "test"
+    const val ENDLESS = "endless"
     const val LESSON = "lesson"
     const val SESSION = "session"
     const val SETTINGS = "settings"
@@ -100,11 +108,12 @@ private data class Tab(val route: String, val label: String, val on: ImageVector
 private val tabs = listOf(
     Tab(CourseRoutes.TODAY, "Today", Icons.Rounded.Calculate, Icons.Outlined.Calculate),
     Tab(CourseRoutes.LESSONS, "Lessons", Icons.AutoMirrored.Rounded.MenuBook, Icons.AutoMirrored.Outlined.MenuBook),
-    Tab(CourseRoutes.PROGRESS, "Progress", Icons.Rounded.BarChart, Icons.Outlined.BarChart),
-    Tab(CourseRoutes.PRACTICE, "Practice", Icons.Rounded.FitnessCenter, Icons.Outlined.FitnessCenter)
+    Tab(CourseRoutes.TEST, "Test", Icons.AutoMirrored.Rounded.FactCheck, Icons.AutoMirrored.Outlined.FactCheck),
+    Tab(CourseRoutes.ENDLESS, "Endless", Icons.Rounded.AllInclusive, Icons.Outlined.AllInclusive),
+    Tab(CourseRoutes.PROGRESS, "Progress", Icons.Rounded.BarChart, Icons.Outlined.BarChart)
 )
 
-/** The 8.0 pilot app: Today / Lessons / Progress / Practice around one IM lesson. */
+/** The pilot app: Today / Lessons / Test / Endless / Progress around one IM lesson. */
 @Composable
 fun CourseApp(vm: CourseViewModel) {
     val ui by vm.ui.collectAsStateWithLifecycle()
@@ -154,7 +163,8 @@ fun CourseApp(vm: CourseViewModel) {
                 composable(CourseRoutes.TODAY) { TodayScreen(vm, ui, nav) }
                 composable(CourseRoutes.LESSONS) { LessonsScreen(vm, ui, nav) }
                 composable(CourseRoutes.PROGRESS) { ProgressScreen(vm.pack, ui, nav) }
-                composable(CourseRoutes.PRACTICE) { PracticeScreen(vm, ui, nav) }
+                composable(CourseRoutes.TEST) { TestScreen(vm, ui, nav) }
+                composable(CourseRoutes.ENDLESS) { EndlessScreen(vm, ui, nav) }
                 composable(CourseRoutes.LESSON) { LessonScreen(vm) { nav.leave(CourseRoutes.LESSON) } }
                 composable(CourseRoutes.SESSION) { SessionScreen(vm) { nav.leave(CourseRoutes.SESSION) } }
                 composable(CourseRoutes.SETTINGS) { SettingsScreen(ui.themeMode, vm::setTheme, nav) }
@@ -244,21 +254,21 @@ private fun TodayScreen(vm: CourseViewModel, ui: CourseUi, nav: NavHostControlle
                     Text("Short (about ${vm.lessonOf(c.lessonId).minutesFor(com.example.course.domain.LessonPath.SHORT)} min) or Full (about ${vm.lessonOf(c.lessonId).minutesFor(com.example.course.domain.LessonPath.FULL)} min).", style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { vm.openLesson(c.lessonId); nav.navigate(CourseRoutes.LESSON) }, modifier = Modifier.padding(top = 8.dp).testTag("upnext_start_lesson")) { Text("Start") }
                 }
-                is UpNextCard.Review -> EditorialCard(modifier = Modifier.testTag("upnext_review_${c.skillId}")) {
-                    Text("Review due", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                is UpNextCard.ReviewTest -> EditorialCard(modifier = Modifier.testTag("upnext_review_test_${c.lessonId}")) {
+                    Text("Mastery check due", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(c.title, style = MaterialTheme.typography.titleMedium)
-                    Text("2 questions to keep this skill fresh.", style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { vm.startReview(c.skillId); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("upnext_start_review_${c.skillId}")) { Text("Review") }
+                    Text("A short review Test (at least ${TestConfig.REVIEW_MIN_HOW} How and ${TestConfig.REVIEW_MIN_WHY} Why questions) to confirm you still know it. Your mastery stays until you take it.", style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { vm.startReviewTest(c.lessonId); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("upnext_start_review_test_${c.lessonId}")) { Text("Start review Test") }
                 }
-                is UpNextCard.SkillCheck -> EditorialCard(modifier = Modifier.testTag("upnext_skill_check_${c.skillId}")) {
-                    Text("Skill check", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                is UpNextCard.TakeTest -> EditorialCard(modifier = Modifier.testTag("upnext_test_${c.lessonId}")) {
+                    Text("Test", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text(c.title, style = MaterialTheme.typography.titleMedium)
-                    Text("Still needed for mastery: " + c.missing.joinToString("; "), style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { vm.startSkillCheck(c.skillId); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("upnext_start_check_${c.skillId}")) { Text("Start check") }
+                    Text("The Test decides mastery: ${TestConfig.MIN_HOW}–${TestConfig.MAX_QUESTIONS} questions, no hints, feedback at the end.", style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { vm.startTest(c.lessonId); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("upnext_start_test_${c.lessonId}")) { Text("Take the Test") }
                 }
                 is UpNextCard.AllCaughtUp -> EditorialCard(modifier = Modifier.testTag("upnext_caught_up")) {
                     Text("All caught up", style = MaterialTheme.typography.titleMedium)
-                    Text(c.nextReviewMillis?.let { "Next review: ${formatDate(it)}." } ?: "Practice is open any time.", style = MaterialTheme.typography.bodyMedium)
+                    Text(c.nextReviewMillis?.let { "Next mastery check: ${formatDate(it)}. Endless is open any time." } ?: "Endless is open any time.", style = MaterialTheme.typography.bodyMedium)
                 }
             }
         }
@@ -302,20 +312,21 @@ private fun ProgressScreen(pack: CoursePack, ui: CourseUi, nav: NavHostControlle
         if (ui.upgradeNeeded) { LockedByUpgrade(nav); return@TabPage }
         pack.course.skills.forEach { sk ->
             val s = ui.skills[sk.id] ?: return@forEach
-            val stage = s.stage(sk.lessonId in ui.lessonsDone)
+            val label = MasteryDisplay.label(s, sk.lessonId in ui.lessonsDone)
             EditorialCard(modifier = Modifier.testTag("skill_${sk.id}")) {
                 Text(sk.title, style = MaterialTheme.typography.titleMedium)
-                Text(stage.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("stage_${sk.id}"))
+                Text(label.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("stage_${sk.id}"))
                 Text(sk.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(6.dp))
-                ProbBar("How (solving)", s.how.pLearned)
-                ProbBar("Why (the rules)", s.why.pLearned)
-                if (!s.mastered && stage != Stage.NOT_STARTED) {
-                    Text("Still needed: " + MasteryRule.missing(s.how, s.why).joinToString("; "), style = MaterialTheme.typography.bodySmall)
-                }
-                s.card?.let { c -> if (s.mastered) Text("Next review: ${formatDate(c.dueMillis)}", style = MaterialTheme.typography.bodySmall) }
-                if (s.successfulReviews > 0 || s.lapses > 0) Text("Reviews passed: ${s.successfulReviews} · slips: ${s.lapses}", style = MaterialTheme.typography.bodySmall)
+                MasteryBar(MasteryDisplay.progress(s), "mastery_bar_${sk.id}")
+                s.card?.let { c -> if (s.mastered) Text("Next mastery check: ${formatDate(c.dueMillis)}", style = MaterialTheme.typography.bodySmall) }
             }
+        }
+        EditorialCard(modifier = Modifier.testTag("progress_endless")) {
+            Text("Endless tier", style = MaterialTheme.typography.titleSmall)
+            Text(ui.endless.level.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            MasteryBar(ui.endless.progress, "progress_endless_bar")
+            Text("Endless never changes mastery.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (ui.recentMisconceptions.isNotEmpty()) EditorialCard(modifier = Modifier.testTag("recent_misconceptions")) {
             Text("Mistakes to watch for", style = MaterialTheme.typography.titleSmall)
@@ -323,36 +334,90 @@ private fun ProgressScreen(pack: CoursePack, ui: CourseUi, nav: NavHostControlle
             Text("From the Eedi Misconceptions Graph (CC BY 4.0).", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Text(
-            "Mastery means at least ${(Bkt.MASTERY_THRESHOLD * 100).toInt()}% estimated chance you've learned both How and Why, from answers given without hints. " +
-                "Stages: Learned → Practiced → Mastered → Retained (still remembered after spaced reviews).",
+            "Only a lesson's Test decides mastery. Mastered means the Test is confident " +
+                "that you know both How to solve and Why the rules work, with at least ${MasteryRule.MIN_CORRECT_WHY} correct why answers. " +
+                "Mastered lessons come back as a short review Test on Today when they're due.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
+/** A progress bar with no number on it. */
 @Composable
-private fun ProbBar(label: String, p: Double) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-        Row { Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f)); Text("${(p * 100).toInt()}%", style = MaterialTheme.typography.bodySmall) }
-        LinearProgressIndicator(progress = { p.toFloat() }, modifier = Modifier.fillMaxWidth())
+private fun MasteryBar(progress: Float, tag: String) {
+    LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag(tag))
+}
+
+@Composable
+private fun TestScreen(vm: CourseViewModel, ui: CourseUi, nav: NavHostController) {
+    TabPage("Test", nav, "course_test") {
+        if (ui.upgradeNeeded) { LockedByUpgrade(nav); return@TabPage }
+        Text(
+            "Each lesson has one Test, and only the Test decides mastery. It adapts: at least ${TestConfig.MIN_HOW} solving (How) and ${TestConfig.MIN_WHY} Why questions, " +
+                "up to ${TestConfig.MAX_QUESTIONS}, and it stops as soon as the result is clear. No hints. You see every answer at the end.",
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("test_intro")
+        )
+        vm.pack.course.units.forEach { unit ->
+            unit.lessons.forEach { ref ->
+                val lesson = vm.lessonOf(ref.id)
+                val done = ref.id in ui.lessonsDone
+                val states = lesson.skills.mapNotNull { ui.skills[it] }
+                val label = MasteryDisplay.lessonLabel(states, done)
+                val due = UpNext.dueSkills(vm.pack, ref.id, ui.skills, ui.nowMillis)
+                EditorialCard(modifier = Modifier.testTag("test_card_${ref.id}")) {
+                    Text("Lesson ${lesson.number}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(lesson.title, style = MaterialTheme.typography.titleMedium)
+                    Text(label.label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("test_mastery_${ref.id}"))
+                    MasteryBar(MasteryDisplay.lessonProgress(states), "test_bar_${ref.id}")
+                    when {
+                        !done -> {
+                            Text("Finish the lesson to unlock its Test.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("test_locked_${ref.id}"))
+                            OutlinedButton(onClick = { nav.goTab(CourseRoutes.LESSONS) }, modifier = Modifier.padding(top = 8.dp)) { Text("Go to Lessons") }
+                        }
+                        due.isNotEmpty() -> Button(onClick = { vm.startReviewTest(ref.id); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("start_review_test_${ref.id}")) { Text("Start review Test (due)") }
+                        else -> Button(onClick = { vm.startTest(ref.id); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("start_test_${ref.id}")) {
+                            Text(if (label == MasteryLabel.MASTERED) "Take the Test again" else "Take the Test")
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun PracticeScreen(vm: CourseViewModel, ui: CourseUi, nav: NavHostController) {
-    TabPage("Practice", nav, "course_practice") {
+private fun EndlessScreen(vm: CourseViewModel, ui: CourseUi, nav: NavHostController) {
+    TabPage("Endless", nav, "course_endless") {
         if (ui.upgradeNeeded) { LockedByUpgrade(nav); return@TabPage }
+        val e = ui.endless
+        EditorialCard(modifier = Modifier.testTag("endless_tier")) {
+            Text("Your tier", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            Text(e.level.label, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("endless_level"))
+            MasteryBar(e.progress, "endless_progress")
+            Text(
+                if (e.atTop) "Top tier open in this version." else "Next: ${EndlessLevel.entries[e.level.ordinal + 1].label}",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Text(
+                EndlessLevel.entries.joinToString(" → ") { it.label } + (if (!EndlessConfig.ELITE_UNLOCKED) " (Elite opens with Grades 7–8)" else ""),
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         if (ui.lessonsDone.isEmpty()) {
-            EditorialCard(modifier = Modifier.testTag("practice_locked")) {
-                Text("Practice opens after your first lesson.", style = MaterialTheme.typography.titleSmall)
+            EditorialCard(modifier = Modifier.testTag("endless_locked")) {
+                Text("Endless opens after your first lesson.", style = MaterialTheme.typography.titleSmall)
                 Button(onClick = { nav.goTab(CourseRoutes.LESSONS) }, modifier = Modifier.padding(top = 8.dp)) { Text("Go to Lessons") }
             }
             return@TabPage
         }
         EditorialCard {
-            Text("5 mixed questions from the lessons you've done", style = MaterialTheme.typography.titleSmall)
-            Text("Practice never raises mastery. If you miss a question on a mastered skill, that skill gets a fresh skill check.", style = MaterialTheme.typography.bodySmall)
-            Button(onClick = { vm.startPractice(); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("start_practice")) { Text("Practice") }
+            Text("Questions from the lessons you've finished, as many as you like", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Questions get harder as your tier goes up. Right answers fill the bar; a slip costs a little. " +
+                    "You only drop a tier after ${EndlessConfig.DEMOTE_AFTER_MISSES} misses in a row. Hints are allowed. Endless never changes mastery.",
+                style = MaterialTheme.typography.bodySmall
+            )
+            Button(onClick = { vm.startEndless(); nav.navigate(CourseRoutes.SESSION) }, modifier = Modifier.padding(top = 8.dp).testTag("start_endless")) { Text("Start Endless") }
         }
     }
 }
@@ -477,7 +542,7 @@ private fun CourseResetStepOne() {
     Text("Start over from the very beginning?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.testTag("reset_step_1"))
     Spacer(Modifier.height(10.dp))
     EditorialCard {
-        Text("A reset erases all lesson progress, mastery, spaced reviews and answers on this phone. Your theme is kept.", style = MaterialTheme.typography.bodyMedium)
+        Text("A reset erases all lesson progress, mastery, mastery checks, your Endless tier and answers on this phone. Your theme is kept.", style = MaterialTheme.typography.bodyMedium)
     }
 }
 

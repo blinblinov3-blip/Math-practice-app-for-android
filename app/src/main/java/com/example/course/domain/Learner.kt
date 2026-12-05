@@ -5,8 +5,20 @@ import com.example.course.domain.fsrs.FsrsRating
 import com.example.course.domain.fsrs.FsrsScheduler
 import com.example.course.domain.fsrs.FsrsState
 
+/**
+ * Kinds of answering session, stored by [key] in `course_attempt.sessionKind`.
+ *  - TEST: a lesson's mastery Test. REVIEW: the FSRS recheck of a mastered lesson (a shorter Test). These two are
+ *    the only sessions that change mastery.
+ *  - LESSON_CHECK: the check inside a lesson (learning evidence for BKT; never changes mastery).
+ *  - ENDLESS: Endless mode; changes only the Endless tier, never BKT or mastery.
+ *  - EXPLORE: guided lesson questions, never scored.
+ *  - SKILL_CHECK and PRACTICE: 8.0 sessions, no longer started; kept so old rows still parse.
+ */
 enum class SessionKind(val key: String) {
-    LESSON_CHECK("lesson_check"), SKILL_CHECK("skill_check"), REVIEW("review"), PRACTICE("practice"), EXPLORE("explore");
+    LESSON_CHECK("lesson_check"), SKILL_CHECK("skill_check"), REVIEW("review"), PRACTICE("practice"), EXPLORE("explore"),
+    TEST("test"), ENDLESS("endless");
+
+    val isTest: Boolean get() = this == TEST || this == REVIEW
 
     companion object {
         fun of(key: String) = entries.first { it.key == key }
@@ -76,15 +88,14 @@ data class ScoredAnswer(
 }
 
 /**
- * How a finished session changes a skill (docs/COURSE_PILOT.md):
- *  - LESSON_CHECK / SKILL_CHECK: BKT update per answer (correct only if no hint was used); mastery is granted when
- *    [MasteryRule] passes, and the FSRS card is (re)started with a Good review. A wrong answer on a mastered skill
- *    demotes it.
- *  - REVIEW: BKT update per answer; the FSRS rating is Again if any answer was wrong, Hard if all were right but a
- *    hint was used, otherwise Good. A wrong answer demotes the skill (it must be re-mastered through skill checks).
- *  - PRACTICE: never promotes. On a mastered skill, a wrong answer demotes it (BKT wrong update, FSRS Again).
- *    On a skill that is not mastered, practice changes nothing.
- *  - EXPLORE: guided lesson questions; never scored.
+ * How a session changes a skill (docs/COURSE_PILOT.md, 8.1):
+ *  - TEST / REVIEW (a review Test): applied once, when the Test finishes, with all its answers (no hints exist in a
+ *    Test). BKT update per answer; then the skill is mastered exactly when [MasteryRule] passes. A pass on a skill
+ *    that was not mastered starts its FSRS card (Good); a pass on a mastered skill is a successful recheck (Good);
+ *    a fail on a mastered skill demotes it (FSRS Again, a lapse). The Test is the only thing that moves mastery.
+ *  - LESSON_CHECK (and the retired SKILL_CHECK): BKT evidence only (a hinted answer counts as wrong). Never grants or
+ *    removes mastery.
+ *  - ENDLESS, EXPLORE, and the retired PRACTICE: no change at all.
  */
 object LearnerModel {
 
@@ -94,48 +105,49 @@ object LearnerModel {
         answers: List<ScoredAnswer>,
         nowMillis: Long,
         params: BktParams,
-        scheduler: FsrsScheduler
+        scheduler: FsrsScheduler,
+        /** For a Test: the Test's own verdict (it also requires How and Why to be asked in this Test). Null = use [MasteryRule] alone. */
+        testVerdict: Boolean? = null
     ): SkillState {
         val mine = answers.filter { it.skillId == state.skillId }
-        if (mine.isEmpty() || kind == SessionKind.EXPLORE) return state
+        if (mine.isEmpty()) return state
         var s = state
-        val anyWrong = mine.any { !it.correct }
-        when (kind) {
-            SessionKind.PRACTICE -> {
-                if (!s.mastered || !anyWrong) return s
-                for (a in mine.filter { !it.correct }) s = bkt(s, a, params)
-                return demote(s, nowMillis, scheduler).copy(sessionsAfterLesson = s.sessionsAfterLesson + 1)
-            }
-            SessionKind.REVIEW -> {
-                for (a in mine) s = bkt(s, a, params)
-                val rating = when {
-                    anyWrong -> FsrsRating.AGAIN
-                    mine.any { it.hintsUsed > 0 } -> FsrsRating.HARD
-                    else -> FsrsRating.GOOD
-                }
-                val card = s.card ?: FsrsCard(dueMillis = nowMillis)
-                s = s.copy(card = scheduler.review(card, rating, nowMillis), sessionsAfterLesson = s.sessionsAfterLesson + 1)
-                return if (rating == FsrsRating.AGAIN) s.copy(masteredAtMillis = null, lapses = s.lapses + 1)
-                else s.copy(successfulReviews = s.successfulReviews + 1)
-            }
+        return when (kind) {
+            SessionKind.EXPLORE, SessionKind.ENDLESS, SessionKind.PRACTICE -> state
             SessionKind.LESSON_CHECK, SessionKind.SKILL_CHECK -> {
-                val wasMastered = s.mastered
                 for (a in mine) s = bkt(s, a, params)
-                if (kind == SessionKind.SKILL_CHECK) s = s.copy(sessionsAfterLesson = s.sessionsAfterLesson + 1)
-                if (wasMastered) {
-                    return if (anyWrong) demote(s, nowMillis, scheduler) else s
-                }
-                if (MasteryRule.isMastered(s.how, s.why)) {
-                    val card = s.card ?: FsrsCard(dueMillis = nowMillis)
-                    s = s.copy(masteredAtMillis = nowMillis, card = scheduler.review(card, FsrsRating.GOOD, nowMillis))
-                }
-                return s
+                s
             }
-            SessionKind.EXPLORE -> return s
+            SessionKind.TEST, SessionKind.REVIEW -> {
+                val wasMastered = s.mastered
+                s = testStart(s)
+                for (a in mine) s = bkt(s, a, params)
+                s = s.copy(sessionsAfterLesson = s.sessionsAfterLesson + 1)
+                val passed = testVerdict ?: MasteryRule.isMastered(s.how, s.why)
+                when {
+                    passed && !wasMastered -> {
+                        val card = s.card ?: FsrsCard(dueMillis = nowMillis)
+                        s.copy(masteredAtMillis = nowMillis, card = scheduler.review(card, FsrsRating.GOOD, nowMillis))
+                    }
+                    passed -> {
+                        val card = s.card ?: FsrsCard(dueMillis = nowMillis)
+                        s.copy(card = scheduler.review(card, FsrsRating.GOOD, nowMillis), successfulReviews = s.successfulReviews + 1)
+                    }
+                    wasMastered -> demote(s, nowMillis, scheduler)
+                    else -> s
+                }
+            }
         }
     }
 
-    private fun bkt(s: SkillState, a: ScoredAnswer, params: BktParams): SkillState {
+    /** The evidence a Test starts from: the stored evidence with each track capped at [TestConfig.START_CAP]. */
+    fun testStart(s: SkillState): SkillState = s.copy(
+        how = s.how.copy(pLearned = minOf(s.how.pLearned, TestConfig.START_CAP)),
+        why = s.why.copy(pLearned = minOf(s.why.pLearned, TestConfig.START_CAP))
+    )
+
+    /** One BKT observation on the answer's track (shared with [MasteryTest] so the live verdict equals what is saved). */
+    fun bkt(s: SkillState, a: ScoredAnswer, params: BktParams): SkillState {
         val e = s.track(a.track)
         val updated = e.copy(
             pLearned = Bkt.update(e.pLearned, a.cleanCorrect, a.kind, params),

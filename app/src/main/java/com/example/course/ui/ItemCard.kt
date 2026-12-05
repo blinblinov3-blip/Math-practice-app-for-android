@@ -20,6 +20,10 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -34,10 +38,22 @@ import com.example.ui.components.AnswerField
 import com.example.ui.components.EditorialCard
 import com.example.ui.theme.LocalAxiomColors
 
+/** How a question card behaves. */
+enum class CardMode {
+    /** Lessons and Endless: hints available, verdict and feedback right after Check. */
+    LEARN,
+    /** A Test question: no hints and no verdict (feedback comes in the review at the end). */
+    TEST,
+    /** The end-of-Test review of one answered question. */
+    REVIEW
+}
+
 /**
  * One question. Before Check it shows only the prompt, figure, choices and the hints the learner opened
  * (never a bottom-out hint). After Check it shows the verdict, the answer, specific misconception
- * feedback, every hint, the worked steps and the explanation.
+ * feedback, the worked steps and the explanation. The hints are then folded away behind "Show hints":
+ * after a correct answer (and in the Test review) they start folded; after a wrong answer they start open,
+ * so the learner can see where the reasoning went off.
  */
 @Composable
 fun ItemCard(
@@ -45,7 +61,8 @@ fun ItemCard(
     target: CourseViewModel.Target,
     vm: CourseViewModel,
     scored: Boolean,
-    header: String? = null
+    header: String? = null,
+    mode: CardMode = CardMode.LEARN
 ) {
     val item = ui.item
     val key = item.key
@@ -73,7 +90,8 @@ fun ItemCard(
                     enabled = enabled,
                     canSubmit = ui.canSubmit,
                     onSubmit = { vm.submit(target, key) },
-                    label = item.step.unit?.let { "Your answer ($it)" } ?: "Your answer"
+                    label = item.step.unit?.let { "Your answer ($it)" } ?: "Your answer",
+                    submitLabel = if (mode == CardMode.TEST) "Submit" else "Check"
                 )
             }
             StepType.MULTIPLE_CHOICE -> Column(Modifier.testTag("item_choices")) {
@@ -93,9 +111,11 @@ fun ItemCard(
         if (!ui.submitted) {
             Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = { vm.submit(target, key) }, enabled = ui.canSubmit, modifier = Modifier.testTag("item_check")) { Text("Check") }
+                Button(onClick = { vm.submit(target, key) }, enabled = ui.canSubmit, modifier = Modifier.testTag("item_check")) {
+                    Text(if (mode == CardMode.TEST) "Submit" else "Check")
+                }
                 Spacer(Modifier.width(8.dp))
-                val next = HintGate(item.hints).next(ui.openedHints.toSet(), submitted = false)
+                val next = if (mode == CardMode.TEST) null else HintGate(item.hints).next(ui.openedHints.toSet(), submitted = false)
                 if (next != null) {
                     TextButton(onClick = { vm.openNextHint(target, key) }, modifier = Modifier.testTag("item_hint")) {
                         Text(if (ui.openedHints.isEmpty()) "Hint" else "Another hint")
@@ -104,24 +124,36 @@ fun ItemCard(
             }
             if (scored && ui.openedHints.isNotEmpty()) {
                 Text(
-                    "Hints are there to help. A question answered with a hint doesn't count toward mastery.",
+                    "Hints are there to help. An answer given after a hint doesn't count as evidence that you've learned it.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp).testTag("hint_note")
                 )
             }
         }
+        if (mode == CardMode.TEST && ui.submitted) return@EditorialCard
+        if (ui.submitted) PostSubmit(ui)
         // Hints opened so far (before submit), or all hints including the bottom-out one (after submit).
         val shown = HintGate(item.hints).visible(ui.openedHints.toSet(), ui.submitted)
             .let { all -> if (ui.submitted) all else ui.openedHints.mapNotNull { id -> all.firstOrNull { it.id == id } } }
         if (shown.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            if (ui.submitted) Text("Hints", style = MaterialTheme.typography.labelLarge)
-            shown.forEach { h ->
-                HintView(h.id, h.title, h.text, h.kind, h.bottomOut, h.scaffoldType, h.scaffoldChoices, ui.scaffolds[h.id], ui.submitted,
+            if (ui.submitted) {
+                val startOpen = mode == CardMode.LEARN && ui.result?.correct == false
+                var open by rememberSaveable(key, ui.submitted) { mutableStateOf(startOpen) }
+                TextButton(onClick = { open = !open }, modifier = Modifier.testTag("hints_toggle")) {
+                    Text(if (open) "Hide hints" else "Show hints (${shown.size})")
+                }
+                if (open) Column(Modifier.testTag("hints_after_check")) {
+                    shown.forEach { h ->
+                        HintView(h.id, h.title, h.text, h.kind, h.bottomOut, h.scaffoldType, h.scaffoldChoices, ui.scaffolds[h.id], true,
+                            answerAfterSubmit = h.scaffoldAnswers.firstOrNull(), target = target, itemKey = key, vm = vm)
+                    }
+                }
+            } else shown.forEach { h ->
+                HintView(h.id, h.title, h.text, h.kind, h.bottomOut, h.scaffoldType, h.scaffoldChoices, ui.scaffolds[h.id], false,
                     answerAfterSubmit = h.scaffoldAnswers.firstOrNull(), target = target, itemKey = key, vm = vm)
             }
         }
-        if (ui.submitted) PostSubmit(ui)
     }
 }
 

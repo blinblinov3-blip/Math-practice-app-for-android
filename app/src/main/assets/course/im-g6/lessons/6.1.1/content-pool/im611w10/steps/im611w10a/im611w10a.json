@@ -1,0 +1,41 @@
+{
+  "id": "im611w10a",
+  "stepTitle": "",
+  "stepBody": "A shape on grid paper is covered by unit squares. Elena finds its area by counting only the squares that touch the outline of the shape. Is that right?",
+  "stepAnswer": [
+    "No. Area counts the whole region inside, so the squares in the middle count too."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 2,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "The squares along the edge are only part of the region. Area counts every square that covers it.",
+      "value": "Yes. Area means the squares along the edge.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "Counting a square twice would make the area too big, and the middle squares would still be missing.",
+      "value": "Yes, as long as she counts the corner squares twice.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "Counting edges measures length around the shape (perimeter), not area.",
+      "value": "No. She should count the edges of the squares instead.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Area is the number of unit squares that cover the whole region, without gaps or overlaps. The squares inside count as well as the squares along the edge.",
+  "choices": [
+    "No. Area counts the whole region inside, so the squares in the middle count too.",
+    "Yes. Area means the squares along the edge.",
+    "Yes, as long as she counts the corner squares twice.",
+    "No. She should count the edges of the squares instead."
+  ]
+}

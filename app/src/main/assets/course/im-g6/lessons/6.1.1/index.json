@@ -140,6 +140,41 @@
         "im611w8a"
       ],
       "role": "check"
+    },
+    {
+      "id": "im611w9",
+      "steps": [
+        "im611w9a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w10",
+      "steps": [
+        "im611w10a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w11",
+      "steps": [
+        "im611w11a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w12",
+      "steps": [
+        "im611w12a"
+      ],
+      "role": "check"
+    },
+    {
+      "id": "im611w13",
+      "steps": [
+        "im611w13a"
+      ],
+      "role": "check"
     }
   ]
 }

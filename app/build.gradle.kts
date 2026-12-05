@@ -17,8 +17,8 @@ android {
     applicationId = "com.aistudio.axiom.math.rtxkqm"
     minSdk = 24
     targetSdk = 36
-    versionCode = 12
-    versionName = "8.0-pilot"
+    versionCode = 13
+    versionName = "8.1-pilot"
     // 8.0 pilot: show only the new one-lesson course (the 7.x Grade 6 shell stays in the code, dormant).
     buildConfigField("boolean", "COURSE_PILOT", "true")
 

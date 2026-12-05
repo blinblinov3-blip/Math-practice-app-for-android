@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w12a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Equal counts only mean equal area when the pieces are the same size. Write both in the same unit, such as green triangles.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

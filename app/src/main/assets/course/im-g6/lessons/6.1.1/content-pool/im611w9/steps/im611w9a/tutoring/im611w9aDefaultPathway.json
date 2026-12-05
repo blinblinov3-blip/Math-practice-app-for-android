@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w9a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Area counts the unit squares that cover a region. Did the number of squares change?",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

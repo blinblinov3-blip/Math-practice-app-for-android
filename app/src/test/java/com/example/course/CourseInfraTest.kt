@@ -78,6 +78,9 @@ class CourseInfraTest {
             val html = File("src/main/assets/course/jsx/$page").readText()
             assertFalse("$page must not load remote resources", Regex("""(src|href)\s*=\s*["']https?://""").containsMatchIn(html))
             assertTrue(html.contains("jsxgraph/jsxgraphcore.js"))
+            // 8.0 bug: a drag selected the caption and opened the WebView's Copy/Share toolbar.
+            assertTrue("$page must disable text selection", html.contains("user-select: none") && html.contains("-webkit-touch-callout: none"))
+            assertTrue("$page must cancel selection and the context menu", html.contains("'selectstart'") && html.contains("'contextmenu'"))
         }
         assertTrue(File("src/main/assets/course/jsx/jsxgraph/LICENSE.MIT").readText().contains("MIT"))
     }
@@ -126,6 +129,37 @@ class CourseInfraTest {
         assertTrue(offline.download(sim(good)).isFailure)
     }
 
+    /** The element a Cloudflare edge added to the PhET page on Firebase Test Lab (8.0 bug: hash mismatch). */
+    private val cfBeacon = "<script type=\"module\" src=\"https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092\" " +
+        "integrity=\"sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==\" " +
+        "data-cf-beacon='{\"version\":\"2024.11.0\",\"token\":\"57ed97624d4c401fb934c2dd728ace72\",\"spa\":2}' crossorigin=\"anonymous\"></script>\n"
+
+    @Test
+    fun phetAcceptsThePinnedBuildWhenTheEdgeInjectsItsBeacon() = runBlocking {
+        val dir = Files.createTempDirectory("phet").toFile()
+        val pristine = "<html><script>sim()</script>\n</body>\n</html>\n".toByteArray()
+        val injected = String(pristine).replace("</body>", cfBeacon + "</body>").toByteArray()
+        assertEquals(361, injected.size - pristine.size)
+        val cache = PhetSimCache(dir) { ByteArrayInputStream(injected) }
+        val f = cache.download(sim(pristine)).getOrThrow()
+        assertTrue("the cached file is byte-for-byte the pinned build", f.readBytes().contentEquals(pristine))
+        assertNotNull(cache.cached(sim(pristine)))
+    }
+
+    @Test
+    fun phetBeaconRepairNeverAcceptsOtherChanges() = runBlocking {
+        val dir = Files.createTempDirectory("phet").toFile()
+        val pristine = "<html><script>sim()</script>\n</body>\n</html>\n".toByteArray()
+        // Beacon plus any other edit: still rejected by the pinned hash.
+        val tampered = String(pristine).replace("sim()", "evil()").replace("</body>", cfBeacon + "</body>").toByteArray()
+        assertTrue(PhetSimCache(dir) { ByteArrayInputStream(tampered) }.download(sim(pristine)).isFailure)
+        // A look-alike script from another host is not removed.
+        val other = String(pristine).replace("</body>", cfBeacon.replace("static.cloudflareinsights.com", "evil.example") + "</body>").toByteArray()
+        assertNull(PhetSimCache.stripCloudflareBeacon(other))
+        assertTrue(PhetSimCache(dir) { ByteArrayInputStream(other) }.download(sim(pristine)).isFailure)
+        assertNull(PhetSimCache(dir).cached(sim(pristine)))
+    }
+
     @Test
     fun phetPinIsTheCcByBuild() {
         val s = PhetSimCache.AREA_BUILDER
@@ -170,7 +204,7 @@ class CourseInfraTest {
     // ------------------------------------------------------------------ Today's "Up next"
 
     @Test
-    fun upNextOrdersLessonReviewsAndChecks() {
+    fun upNextOrdersReviewTestsLessonsAndTests() {
         val pack = CourseTestSupport.pack
         val skills = pack.course.skills.associate { it.id to SkillState(it.id, TrackEvidence(0.1), TrackEvidence(0.1)) }
         assertEquals(listOf(UpNextCard.FinishUpgrade), UpNext.compute(pack, skills, emptySet(), upgradeNeeded = true, nowMillis = 0))
@@ -179,13 +213,14 @@ class CourseInfraTest {
 
         val done = setOf("6.1.1")
         val afterLesson = UpNext.compute(pack, skills, done, false, 0)
-        assertEquals(2, afterLesson.count { it is UpNextCard.SkillCheck })
+        assertEquals(listOf(UpNextCard.TakeTest("6.1.1", pack.lessons.getValue("6.1.1").title)), afterLesson)
 
         val t = pack.course.skills.first().id
         val mastered = skills + (t to skills.getValue(t).copy(masteredAtMillis = 1, card = FsrsCard(dueMillis = 100)))
         val due = UpNext.compute(pack, mastered, done, false, 200)
-        assertTrue(due.first() is UpNextCard.Review)
-        assertEquals(1, due.count { it is UpNextCard.SkillCheck })
+        assertEquals(UpNextCard.ReviewTest("6.1.1", pack.lessons.getValue("6.1.1").title, listOf(t)), due.first())
+        assertEquals(1, due.count { it is UpNextCard.TakeTest })
+        assertEquals(listOf(t), UpNext.dueSkills(pack, "6.1.1", mastered, 200))
 
         val allMastered = pack.course.skills.associate { it.id to SkillState(it.id, TrackEvidence(0.99), TrackEvidence(0.99), masteredAtMillis = 1, card = FsrsCard(dueMillis = 5_000)) }
         val caught = UpNext.compute(pack, allMastered, done, false, 1_000).single()

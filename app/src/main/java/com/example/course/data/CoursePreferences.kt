@@ -4,6 +4,9 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.example.course.domain.EndlessConfig
+import com.example.course.domain.EndlessState
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -32,6 +35,27 @@ class CoursePreferences @Inject constructor(@ApplicationContext private val cont
 
     suspend fun setUpgradeResolved(value: Boolean) {
         context.courseStore.edit { it[Keys.UPGRADE_RESOLVED] = value }
+    }
+
+    private fun endlessKey(scope: String) = stringPreferencesKey("endless_$scope")
+
+    /** The Endless tier for [scope] (one overall scope for now; see [EndlessConfig.SCOPE_OVERALL]). */
+    fun endless(scope: String = EndlessConfig.SCOPE_OVERALL): Flow<EndlessState> =
+        context.courseStore.data.map { EndlessState.decode(it[endlessKey(scope)]) }
+
+    /** Atomically reads, changes and writes the Endless tier. Returns the new state. */
+    suspend fun updateEndless(scope: String = EndlessConfig.SCOPE_OVERALL, f: (EndlessState) -> EndlessState): EndlessState {
+        var out = EndlessState()
+        context.courseStore.edit { prefs ->
+            out = f(EndlessState.decode(prefs[endlessKey(scope)]))
+            prefs[endlessKey(scope)] = out.encode()
+        }
+        return out
+    }
+
+    /** Part of Settings > Start over: forgets every Endless tier. The upgrade flag is kept. */
+    suspend fun clearEndless() {
+        context.courseStore.edit { prefs -> prefs.asMap().keys.filter { it.name.startsWith("endless_") }.forEach { prefs.remove(it) } }
     }
 
     /** Test helper: forget everything (as on a fresh install). */

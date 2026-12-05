@@ -9,6 +9,14 @@ import com.example.course.data.PhetSimCache
 import com.example.course.domain.CourseItem
 import com.example.course.domain.CoursePack
 import com.example.course.domain.CourseResponse
+import com.example.course.domain.EndlessLadder
+import com.example.course.domain.EndlessOutcome
+import com.example.course.domain.EndlessState
+import com.example.course.domain.MasteryTest
+import com.example.course.domain.SkillVerdict
+import com.example.course.domain.TestAnswer
+import com.example.course.domain.TestConfig
+import com.example.course.domain.TestRun
 import com.example.course.domain.GradeResult
 import com.example.course.domain.HintGate
 import com.example.course.domain.Lesson
@@ -87,10 +95,23 @@ data class SessionUi(
     val finished: Boolean = false,
     val saving: Boolean = false,
     /** True for the moment between tapping Start and the questions being picked. */
-    val loading: Boolean = false
+    val loading: Boolean = false,
+    /** A running Test or review Test (null for other sessions). */
+    val test: TestRun? = null,
+    /** After a Test is saved: whether each tested skill is mastered now. */
+    val masteredAfter: Map<String, Boolean>? = null,
+    /** Mastery of the tested skills when the Test began (to say what changed). */
+    val masteredBefore: Map<String, Boolean> = emptyMap(),
+    /** Step id -> times seen, kept current during the session so new questions rotate variants. */
+    val seen: Map<String, Int> = emptyMap(),
+    /** Endless: the result of the last answer (tier change banner). */
+    val endlessLast: EndlessOutcome? = null,
+    val error: String? = null
 ) {
     val current: ItemUi? get() = items.getOrNull(index)
     val correctCount: Int get() = items.count { it.result?.correct == true }
+    val answeredCount: Int get() = items.count { it.submitted }
+    val isTest: Boolean get() = kind.isTest
 }
 
 data class LessonUi(
@@ -118,10 +139,14 @@ data class CourseUi(
     val upNext: List<UpNextCard> = emptyList(),
     val totalAnswers: Int = 0,
     val recentMisconceptions: List<String> = emptyList(),
-    val nowMillis: Long = 0L
+    val nowMillis: Long = 0L,
+    val endless: EndlessState = EndlessState()
 )
 
 enum class PhetStatus { NOT_DOWNLOADED, DOWNLOADING, READY, FAILED }
+
+/** Logcat tag for PhET download outcomes (the cause of a failure is logged, never swallowed). */
+const val PHET_LOG_TAG = "PhetDownload"
 
 @HiltViewModel
 class CourseViewModel @Inject constructor(
@@ -142,9 +167,9 @@ class CourseViewModel @Inject constructor(
 
     val ui: StateFlow<CourseUi> = combine(
         combine(repo.observeSkillStates(), repo.observeLessons(), repo.observeRecentAttempts(200)) { a, b, c -> Triple(a, b, c) },
-        preferences.preferencesFlow.map { it.themeMode },
+        combine(preferences.preferencesFlow.map { it.themeMode }, repo.observeEndless()) { t, e -> t to e },
         _upgradeNeeded, _legacy, combine(_tick, _error) { t, e -> t to e }
-    ) { (skills, lessons, attempts), theme, upgrade, legacy, (now, error) ->
+    ) { (skills, lessons, attempts), (theme, endless), upgrade, legacy, (now, error) ->
         // Nothing touches the pack until init has loaded it off the main thread.
         if (upgrade == null) return@combine CourseUi(loading = true, error = error, themeMode = theme)
         val done = lessons.filter { it.completedAtMillis != null }.map { it.lessonId }.toSet()
@@ -157,7 +182,8 @@ class CourseViewModel @Inject constructor(
             upNext = UpNext.compute(repo.pack, skills, done, upgrade == true, now),
             totalAnswers = attempts.size,
             recentMisconceptions = attempts.mapNotNull { it.eediMisconception }.distinct().take(5).mapNotNull { eedi[it]?.description },
-            nowMillis = now
+            nowMillis = now,
+            endless = endless
         )
     }.stateIn(viewModelScope, SharingStarted.Eagerly, CourseUi())
 
@@ -268,27 +294,65 @@ class CourseViewModel @Inject constructor(
         return CourseItem.resolve(problem, problem.steps.first { it.id == p.stepId }, p.variant, p.shuffleSeed)
     }
 
-    // ---------------------------------------------------------------- sessions (Today / Practice)
+    // ---------------------------------------------------------------- sessions: Test, review Test, Endless
 
-    fun startSkillCheck(skillId: String) = startSession(SessionKind.SKILL_CHECK, skillId)
-    fun startReview(skillId: String) = startSession(SessionKind.REVIEW, skillId)
-    fun startPractice() = startSession(SessionKind.PRACTICE, null)
+    /** A lesson's mastery Test (opens once the lesson is completed). */
+    fun startTest(lessonId: String) {
+        if (lessonId !in ui.value.lessonsDone) return
+        startTestSession(SessionKind.TEST, lessonId) { lessonOf(lessonId).skills }
+    }
 
-    private fun startSession(kind: SessionKind, skillId: String?) {
+    /** The FSRS mastery recheck for a lesson's due skills (shown on Today). */
+    fun startReviewTest(lessonId: String) = startTestSession(SessionKind.REVIEW, lessonId) { states ->
+        UpNext.dueSkills(repo.pack, lessonId, states, repo.now()).ifEmpty { lessonOf(lessonId).skills.filter { states[it]?.mastered == true } }
+    }
+
+    /** After the end-of-Test review: the same Test again, with fresh questions (least-seen first). */
+    fun retakeTest() {
+        val s = _session.value ?: return
+        if (!s.isTest || s.masteredAfter == null || !TestConfig.RETAKE_IMMEDIATELY) return
+        startTestSession(SessionKind.TEST, s.lessonId) { lessonOf(s.lessonId).skills }
+    }
+
+    private fun startTestSession(kind: SessionKind, lessonId: String, skillsOf: (Map<String, SkillState>) -> List<String>) {
         // Set synchronously so the session screen never sees "no session" and closes itself.
-        _session.value = SessionUi(kind, "", skillId, emptyList(), loading = true)
+        _session.value = SessionUi(kind, lessonId, null, emptyList(), loading = true)
         viewModelScope.launch(handler) {
+            val states = repo.skillStates()
             val seen = repo.seen()
-            val pack = repo.pack
-            val lessonId = skillId?.let { pack.course.skill(it).lessonId } ?: pack.course.units.first().lessons.first().id
-            val plan = when (kind) {
-                SessionKind.SKILL_CHECK -> Planner.skillCheck(pack, repo.skillStates().getValue(skillId!!), seen)
-                SessionKind.REVIEW -> Planner.review(pack, skillId!!, seen)
-                else -> Planner.practice(pack, ui.value.lessonsDone.flatMap { id -> pack.lessons.getValue(id).skills }.ifEmpty { pack.course.skills.map { it.id } }, seen)
-            }
-            _session.value = SessionUi(kind, lessonId, skillId, plan.map { ItemUi(resolve(it)) })
+            val skills = skillsOf(states)
+            val run = TestRun(kind, lessonId, skills, states.filterKeys { it in skills })
+            val first = if (skills.isEmpty()) null else MasteryTest.next(repo.pack, run, seen)
+            _session.value = SessionUi(
+                kind, lessonId, null, listOfNotNull(first?.let { ItemUi(resolve(it)) }), test = run, seen = seen,
+                masteredBefore = skills.associateWith { states[it]?.mastered == true },
+                error = if (first == null) "No questions are available for this Test." else null
+            )
         }
     }
+
+    /** Endless: one question after another from completed lessons; moves only the Endless tier. */
+    fun startEndless() {
+        val done = ui.value.lessonsDone
+        if (done.isEmpty()) return
+        _session.value = SessionUi(SessionKind.ENDLESS, "", null, emptyList(), loading = true)
+        viewModelScope.launch(handler) {
+            val seen = repo.seen()
+            val recent = repo.recentEndlessProblems()
+            val first = nextEndless(ui.value.endless, recent, 0, seen)
+            _session.value = SessionUi(SessionKind.ENDLESS, first?.let { lessonForProblem(it.problemId) } ?: "", null,
+                listOfNotNull(first?.let { ItemUi(resolve(it)) }), seen = seen,
+                error = if (first == null) "No questions are available yet." else null)
+        }
+    }
+
+    private fun endlessSkills(): List<String> = ui.value.lessonsDone.flatMap { id -> repo.pack.lessons[id]?.skills ?: emptyList() }
+
+    private fun nextEndless(state: EndlessState, recent: List<String>, served: Int, seen: Map<String, Int>): Planner.Planned? =
+        EndlessLadder.next(repo.pack, state.level, endlessSkills(), recent, served, seen)
+
+    private fun lessonForProblem(problemId: String): String =
+        repo.pack.problems[problemId]?.steps?.firstOrNull()?.skillId?.let { repo.pack.course.skill(it).lessonId } ?: ""
 
     fun closeSession() { _session.value = null; refreshClock() }
 
@@ -318,6 +382,7 @@ class CourseViewModel @Inject constructor(
 
     /** Opens the next hint in the pathway. Bottom-out hints can never be opened here. */
     fun openNextHint(target: Target, key: String) = mutate(target, key) { ui ->
+        if (target == Target.SESSION && _session.value?.isTest == true && !TestConfig.HINTS_IN_TEST) return@mutate ui
         val next = HintGate(ui.item.hints).next(ui.openedHints.toSet(), ui.submitted) ?: return@mutate ui
         ui.copy(openedHints = ui.openedHints + next.id)
     }
@@ -354,15 +419,45 @@ class CourseViewModel @Inject constructor(
             val worked = withContext(Dispatchers.Default) { StepTracer.worked(before.item.workedSteps, source) }
             mutate(target, key) { it.copy(worked = worked) }
         }
-        viewModelScope.launch(handler) {
-            when (target) {
-                Target.EXPLORE -> repo.record(SessionKind.EXPLORE, _lesson.value?.lessonId ?: "", listOf(answered))
-                Target.LESSON_CHECK -> repo.record(SessionKind.LESSON_CHECK, _lesson.value?.lessonId ?: "", listOf(answered))
-                Target.SESSION -> {
-                    val s = _session.value ?: return@launch
-                    // A review is rated on all its answers together, at the end.
-                    if (s.kind != SessionKind.REVIEW) repo.record(s.kind, s.lessonId, listOf(answered))
+        when (target) {
+            Target.EXPLORE -> viewModelScope.launch(handler) { repo.record(SessionKind.EXPLORE, _lesson.value?.lessonId ?: "", listOf(answered)) }
+            Target.LESSON_CHECK -> viewModelScope.launch(handler) { repo.record(SessionKind.LESSON_CHECK, _lesson.value?.lessonId ?: "", listOf(answered)) }
+            Target.SESSION -> {
+                val s = _session.value ?: return
+                when {
+                    s.isTest -> afterTestAnswer(s, before, answered)
+                    s.kind == SessionKind.ENDLESS -> viewModelScope.launch(handler) {
+                        val outcome = repo.recordEndless(lessonForProblem(before.item.problem.id), answered)
+                        _session.update { it?.copy(endlessLast = outcome) }
+                    }
+                    else -> viewModelScope.launch(handler) { repo.record(s.kind, s.lessonId, listOf(answered)) }
                 }
+            }
+        }
+    }
+
+    /**
+     * A Test shows no verdict until the end: each answer is stored at once (nothing is lost if the app closes), the
+     * adaptive engine picks the next question or ends the Test, and mastery is applied only when it ends.
+     */
+    private fun afterTestAnswer(s: SessionUi, before: ItemUi, answered: AnsweredItem) {
+        val run = s.test ?: return
+        val item = before.item
+        val newRun = run.record(TestAnswer(item.skillId, item.track, item.tier, item.answerKind, item.problem.id, item.step.id, answered.correct))
+        val seen = s.seen + (item.step.id to ((s.seen[item.step.id] ?: 0) + 1))
+        viewModelScope.launch(handler) { repo.record(s.kind, s.lessonId, listOf(answered)) }
+        val pack = repo.pack
+        if (MasteryTest.isFinished(pack, newRun, seen)) {
+            _session.update { it?.copy(test = newRun, seen = seen, finished = true, saving = true) }
+            viewModelScope.launch(handler) {
+                val passed = MasteryTest.verdicts(pack, newRun).filterValues { it == SkillVerdict.MASTERED }.keys
+                val after = repo.applyTest(s.kind, newRun.skills, newRun.answers, passed)
+                _session.update { it?.copy(saving = false, masteredAfter = newRun.skills.associateWith { sk -> after[sk]?.mastered == true }) }
+            }
+        } else {
+            val next = MasteryTest.next(pack, newRun, seen)!!
+            _session.update { cur ->
+                cur?.copy(test = newRun, seen = seen, items = cur.items + ItemUi(resolve(next)), index = cur.items.size)
             }
         }
     }
@@ -371,7 +466,14 @@ class CourseViewModel @Inject constructor(
         when (target) {
             Target.SESSION -> {
                 val s = _session.value ?: return
-                if (s.current?.submitted != true) return
+                if (s.current?.submitted != true || s.isTest) return
+                if (s.kind == SessionKind.ENDLESS) {
+                    val seen = s.items.fold(s.seen) { m, it -> m + (it.item.step.id to ((m[it.item.step.id] ?: 0) + if (it.submitted) 1 else 0)) }
+                    val level = s.endlessLast?.state ?: ui.value.endless
+                    val next = nextEndless(level, s.items.map { it.item.problem.id }, s.items.size, seen) ?: run { finishSession(); return }
+                    _session.value = s.copy(items = s.items + ItemUi(resolve(next)), index = s.items.size, endlessLast = null)
+                    return
+                }
                 if (s.index + 1 < s.items.size) _session.value = s.copy(index = s.index + 1)
                 else finishSession()
             }
@@ -384,18 +486,9 @@ class CourseViewModel @Inject constructor(
         }
     }
 
-    private fun finishSession() {
-        val s = _session.value ?: return
-        _session.value = s.copy(finished = true, saving = s.kind == SessionKind.REVIEW)
-        if (s.kind == SessionKind.REVIEW) {
-            viewModelScope.launch(handler) {
-                repo.record(SessionKind.REVIEW, s.lessonId, s.items.filter { it.submitted }.map {
-                    AnsweredItem(it.item, it.responseText(), it.result?.correct == true, it.hintsUsed,
-                        it.result?.feedback?.firstOrNull { f -> f.eedi != null }?.eedi?.publisherId)
-                })
-                _session.update { it?.copy(saving = false) }
-            }
-        }
+    /** Ends an Endless run (its answers are already saved). */
+    fun finishSession() {
+        _session.update { it?.copy(finished = true) }
     }
 
     // ---------------------------------------------------------------- PhET
@@ -405,6 +498,8 @@ class CourseViewModel @Inject constructor(
         _phetStatus.value = PhetStatus.DOWNLOADING
         viewModelScope.launch(handler) {
             val r = phetCache.download(PhetSimCache.AREA_BUILDER) { p -> _phetProgress.value = p }
+            r.exceptionOrNull()?.let { e -> runCatching { android.util.Log.w(PHET_LOG_TAG, "PhET download failed: $e", e) } }
+            if (r.isSuccess) runCatching { android.util.Log.i(PHET_LOG_TAG, "PhET download ok: ${r.getOrNull()?.length()} bytes") }
             _phetStatus.value = if (r.isSuccess) PhetStatus.READY else PhetStatus.FAILED
         }
     }

@@ -1,0 +1,41 @@
+{
+  "id": "im611w13a",
+  "stepTitle": "",
+  "stepBody": "One yellow hexagon can be covered exactly by 6 green triangles, or exactly by 2 red trapezoids, with no gaps or overlaps. What does this tell you?",
+  "stepAnswer": [
+    "The region has the same area either way: 6 triangles cover exactly what 2 trapezoids cover."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 3,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "More pieces doesn't mean more area: the triangles are smaller. Both cover the same hexagon.",
+      "value": "The 6 triangles cover more, because 6 is more than 2.",
+      "source": "IM"
+    },
+    {
+      "when": "answer",
+      "feedback": "Bigger pieces just means fewer of them. Both tilings cover exactly the same hexagon.",
+      "value": "The 2 trapezoids cover more, because they are bigger pieces.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "The area of a region doesn't depend on the shapes used to cover it, as long as there are no gaps or overlaps.",
+      "value": "The area changes depending on which shapes you use to tile it.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "Both tilings cover exactly the same hexagon, so they cover the same area. That also shows 1 trapezoid matches 3 triangles.",
+  "choices": [
+    "The region has the same area either way: 6 triangles cover exactly what 2 trapezoids cover.",
+    "The 6 triangles cover more, because 6 is more than 2.",
+    "The 2 trapezoids cover more, because they are bigger pieces.",
+    "The area changes depending on which shapes you use to tile it."
+  ]
+}

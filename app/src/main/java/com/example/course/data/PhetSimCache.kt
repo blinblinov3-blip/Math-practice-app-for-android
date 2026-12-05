@@ -57,8 +57,14 @@ class PhetSimCache(
             }
             val hash = digest.digest().joinToString("") { "%02x".format(it) }
             if (total != sim.bytes || hash != sim.sha256) {
-                tmp.delete()
-                throw IOException("The downloaded file did not match the expected PhET build")
+                // Some Cloudflare edges inject their Web Analytics beacon into HTML responses. Remove exactly that
+                // element and check the pinned hash again; anything else is rejected.
+                val repaired = stripCloudflareBeacon(tmp.readBytes())
+                if (repaired == null || repaired.size.toLong() != sim.bytes || sha256(repaired) != sim.sha256) {
+                    tmp.delete()
+                    throw IOException("The downloaded file did not match the pinned PhET build (got $total bytes, sha256 $hash)")
+                }
+                tmp.writeBytes(repaired)
             }
             val dest = file(sim)
             if (!tmp.renameTo(dest)) throw IOException("Could not save the sim")
@@ -76,6 +82,24 @@ class PhetSimCache(
             bytes = 1_258_124L
         )
 
+        fun sha256(bytes: ByteArray): String =
+            MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+        private val CF_BEACON = Regex(
+            "<script type=\"module\" src=\"https://static\\.cloudflareinsights\\.com/beacon\\.min\\.js/[^\"<>]*\"[^<>]*></script>\n(?=</body>)"
+        )
+
+        /**
+         * The file with one Cloudflare Web Analytics beacon element (inserted just before `</body>`) removed, or null
+         * if there is no such element. Only that exact shape is removed; the pinned hash is checked afterwards.
+         */
+        fun stripCloudflareBeacon(bytes: ByteArray): ByteArray? {
+            val text = String(bytes, Charsets.ISO_8859_1) // byte-preserving
+            val matches = CF_BEACON.findAll(text).toList()
+            if (matches.size != 1) return null
+            return text.removeRange(matches[0].range).toByteArray(Charsets.ISO_8859_1)
+        }
+
         fun sha256(f: File): String {
             val d = MessageDigest.getInstance("SHA-256")
             f.inputStream().use { input ->
@@ -90,7 +114,10 @@ class PhetSimCache(
             c.connectTimeout = 15_000
             c.readTimeout = 30_000
             c.instanceFollowRedirects = true
-            c.setRequestProperty("User-Agent", "MathMastery/8.0 (Android; personal use)")
+            c.setRequestProperty("User-Agent", "MathMastery/8.1 (Android; personal use)")
+            // HttpURLConnection's default Accept lists text/html, and for HTML requests Cloudflare's edge adds its
+            // analytics beacon to the page, which changes the bytes. Asking for any type returns PhET's file as built.
+            c.setRequestProperty("Accept", "*/*")
             if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
             return c.inputStream
         }

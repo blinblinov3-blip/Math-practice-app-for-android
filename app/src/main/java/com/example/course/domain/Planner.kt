@@ -37,42 +37,6 @@ object Planner {
         return order(pack, picks, seen)
     }
 
-    /** Two How questions on different tiers (new tiers first) and two Why questions for one skill. */
-    fun skillCheck(pack: CoursePack, state: SkillState, seen: Map<String, Int>): List<Planned> {
-        val picks = mutableListOf<OatStep>()
-        val sk = state.skillId
-        val missingTiers = (1..3).filter { it !in state.how.correctTiers }
-        for (t in missingTiers) if (picks.size < 2) pick(pack, picks, seen) { it.skillId == sk && it.track == Track.HOW && it.tier == t && picks.none { p -> p.tier == t } }
-        while (picks.size < 2) {
-            if (!pick(pack, picks, seen) { it.skillId == sk && it.track == Track.HOW && picks.none { p -> p.tier == it.tier } }) {
-                if (!pick(pack, picks, seen) { it.skillId == sk && it.track == Track.HOW }) break
-            }
-        }
-        repeat(2) { pick(pack, picks, seen) { it.skillId == sk && it.track == Track.WHY } }
-        return order(pack, picks, seen)
-    }
-
-    /** A spaced review: one How and one Why question. */
-    fun review(pack: CoursePack, skillId: String, seen: Map<String, Int>): List<Planned> {
-        val picks = mutableListOf<OatStep>()
-        pick(pack, picks, seen) { it.skillId == skillId && it.track == Track.HOW }
-        pick(pack, picks, seen) { it.skillId == skillId && it.track == Track.WHY }
-        return order(pack, picks, seen)
-    }
-
-    /** Free practice across the given skills (never promotes; see [LearnerModel]). */
-    fun practice(pack: CoursePack, skillIds: List<String>, seen: Map<String, Int>, count: Int = 5): List<Planned> {
-        val picks = mutableListOf<OatStep>()
-        var i = 0
-        while (picks.size < count && i < count * 4) {
-            val sk = skillIds[i % skillIds.size]
-            val track = if (i % 3 == 2) Track.WHY else Track.HOW
-            if (!pick(pack, picks, seen) { it.skillId == sk && it.track == track }) pick(pack, picks, seen) { it.skillId == sk }
-            i++
-        }
-        return order(pack, picks, seen)
-    }
-
     /** Explore (guided) questions of a lesson, in lesson order. */
     fun explore(pack: CoursePack, problemId: String, seen: Map<String, Int>): Planned {
         val p = pack.problems.getValue(problemId)
@@ -96,6 +60,13 @@ object Planner {
             val variants = maxOf(1, pack.problems.getValue(s.problemId).variantCount)
             Planned(s.problemId, s.id, n % variants, seed(s.id, n))
         }
+
+    /** A step with its variant rotated by how often it has been seen. */
+    fun plannedFor(pack: CoursePack, s: OatStep, seen: Map<String, Int>): Planned {
+        val n = seen[s.id] ?: 0
+        val variants = maxOf(1, pack.problems.getValue(s.problemId).variantCount)
+        return Planned(s.problemId, s.id, n % variants, seed(s.id, n))
+    }
 
     private fun seed(stepId: String, n: Int): Long = (stepId.hashCode().toLong() shl 16) xor n.toLong()
 }

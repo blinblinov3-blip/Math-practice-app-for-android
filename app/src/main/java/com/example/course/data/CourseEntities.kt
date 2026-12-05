@@ -108,6 +108,9 @@ interface CourseDao {
     @Query("SELECT * FROM course_attempt ORDER BY answeredAtMillis DESC LIMIT :limit")
     fun observeRecentAttempts(limit: Int): Flow<List<CourseAttemptEntity>>
 
+    @Query("SELECT problemId FROM course_attempt WHERE sessionKind = :kind ORDER BY answeredAtMillis DESC, id DESC LIMIT :limit")
+    suspend fun recentProblems(kind: String, limit: Int): List<String>
+
     @Query("SELECT COUNT(*) FROM course_attempt")
     suspend fun attemptCount(): Int
 

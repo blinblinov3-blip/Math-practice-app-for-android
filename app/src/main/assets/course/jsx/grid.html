@@ -8,6 +8,9 @@
 <link rel="stylesheet" href="jsxgraph/jsxgraph.css">
 <script src="jsxgraph/jsxgraphcore.js"></script>
 <style>
+  /* Dragging must never select text or open the WebView's Copy/Share toolbar. */
+  html, body, * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  #box { touch-action: none; }
   html, body { overflow-x: hidden; }
   body { margin: 0; font-family: sans-serif; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; align-items: center; }
@@ -26,6 +29,10 @@
 </div>
 <div id="box" class="jxgbox"></div>
 <div id="counts" aria-live="polite"></div>
+<script>
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+document.addEventListener('selectstart', function (e) { e.preventDefault(); });
+</script>
 <script>
 (function () {
   var N = 10, colors = { 1: '#f28c28', 2: '#7d4cc2' }, pen = 1, cells = {};

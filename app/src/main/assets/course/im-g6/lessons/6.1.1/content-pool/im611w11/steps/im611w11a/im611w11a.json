@@ -1,0 +1,41 @@
+{
+  "id": "im611w11a",
+  "stepTitle": "",
+  "stepBody": "A 4-by-4 rectangle and a 7-by-1 rectangle each have a perimeter of 16 units. Do they have the same area?",
+  "stepAnswer": [
+    "No. The first rectangle covers 16 square units and the second covers 7, so they have different areas."
+  ],
+  "problemType": "MultipleChoice",
+  "answerType": "string",
+  "variabilization": {},
+  "track": "why",
+  "tier": 3,
+  "misconceptions": [
+    {
+      "when": "answer",
+      "feedback": "Shapes with the same perimeter can cover different amounts of the plane. Count the unit squares inside each rectangle.",
+      "value": "Yes. The same distance around always means the same area.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "Being the same kind of shape doesn't make two areas equal. Count the unit squares inside each one.",
+      "value": "Yes. Both are rectangles, so they cover the same amount of the plane.",
+      "source": "Math Mastery"
+    },
+    {
+      "when": "answer",
+      "feedback": "A longer rectangle isn't always bigger. Count the unit squares inside each one.",
+      "value": "No. The second rectangle has more area because it is longer.",
+      "source": "Math Mastery"
+    }
+  ],
+  "workedSteps": [],
+  "explanation": "The 4-by-4 rectangle is covered by 16 unit squares, and the 7-by-1 rectangle by 7. Same perimeter, different areas: area measures the inside, not the distance around.",
+  "choices": [
+    "No. The first rectangle covers 16 square units and the second covers 7, so they have different areas.",
+    "Yes. The same distance around always means the same area.",
+    "Yes. Both are rectangles, so they cover the same amount of the plane.",
+    "No. The second rectangle has more area because it is longer."
+  ]
+}

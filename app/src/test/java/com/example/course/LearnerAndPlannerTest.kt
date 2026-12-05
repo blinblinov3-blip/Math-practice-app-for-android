@@ -38,7 +38,7 @@ class LearnerAndPlannerTest {
         var s = SkillState.fresh(skill)
         val p = pack.bktFor(skill)
         s = LearnerModel.apply(s, SessionKind.LESSON_CHECK, listOf(a(Track.HOW, 1), a(Track.HOW, 2), a(Track.WHY, 1)), t0, p, sched)
-        repeat(3) { s = LearnerModel.apply(s, SessionKind.SKILL_CHECK, listOf(a(Track.HOW, 2), a(Track.HOW, 3), a(Track.WHY, 1), a(Track.WHY, 2)), t0 + 60_000, p, sched) }
+        repeat(3) { s = LearnerModel.apply(s, SessionKind.TEST, listOf(a(Track.HOW, 2), a(Track.HOW, 3), a(Track.WHY, 1), a(Track.WHY, 2)), t0 + 60_000, p, sched) }
         return s
     }
 
@@ -52,7 +52,7 @@ class LearnerAndPlannerTest {
     }
 
     @Test
-    fun skillChecksMasterAndStartFsrs() {
+    fun testsMasterAndStartFsrs() {
         val s = masteredState()
         assertTrue(s.mastered)
         assertTrue(s.how.pLearned >= Bkt.MASTERY_THRESHOLD && s.why.pLearned >= Bkt.MASTERY_THRESHOLD)
@@ -66,42 +66,39 @@ class LearnerAndPlannerTest {
     @Test
     fun hintedCorrectAnswersDoNotCountTowardMastery() {
         var s = SkillState.fresh(skill)
-        repeat(6) { s = LearnerModel.apply(s, SessionKind.SKILL_CHECK, listOf(a(Track.HOW, 1, hints = 1), a(Track.HOW, 2, hints = 2), a(Track.WHY, 1, hints = 1), a(Track.WHY, 2, hints = 1)), t0, pack.bktFor(skill), sched) }
+        repeat(6) { s = LearnerModel.apply(s, SessionKind.LESSON_CHECK, listOf(a(Track.HOW, 1, hints = 1), a(Track.HOW, 2, hints = 2), a(Track.WHY, 1, hints = 1), a(Track.WHY, 2, hints = 1)), t0, pack.bktFor(skill), sched) }
         assertFalse(s.mastered)
         assertEquals(0, s.why.correct)
         assertTrue(s.how.correctTiers.isEmpty())
-        assertEquals(Stage.PRACTICED, s.stage(true))
     }
 
     @Test
-    fun practiceNeverPromotesButDemotesAMasteredSkill() {
+    fun legacyPracticeAndEndlessNeverChangeMastery() {
         var s = SkillState.fresh(skill)
         repeat(10) { s = LearnerModel.apply(s, SessionKind.PRACTICE, listOf(a(Track.HOW, 1), a(Track.WHY, 2)), t0, pack.bktFor(skill), sched) }
+        repeat(10) { s = LearnerModel.apply(s, SessionKind.ENDLESS, listOf(a(Track.HOW, 1), a(Track.WHY, 2)), t0, pack.bktFor(skill), sched) }
         assertEquals(SkillState.fresh(skill), s)
         val m = masteredState()
-        val after = LearnerModel.apply(m, SessionKind.PRACTICE, listOf(a(Track.HOW, 2, correct = true)), t0 + day, pack.bktFor(skill), sched)
-        assertEquals(m, after)
-        val demoted = LearnerModel.apply(m, SessionKind.PRACTICE, listOf(a(Track.HOW, 2, correct = false)), t0 + day, pack.bktFor(skill), sched)
-        assertFalse(demoted.mastered)
-        assertEquals(m.lapses + 1, demoted.lapses)
-        assertTrue(demoted.how.pLearned < m.how.pLearned)
-        assertEquals(Stage.PRACTICED, demoted.stage(true))
+        assertEquals(m, LearnerModel.apply(m, SessionKind.ENDLESS, listOf(a(Track.HOW, 2, correct = false)), t0 + day, pack.bktFor(skill), sched))
+        assertEquals(m, LearnerModel.apply(m, SessionKind.PRACTICE, listOf(a(Track.HOW, 2, correct = false)), t0 + day, pack.bktFor(skill), sched))
     }
 
     @Test
-    fun reviewRatingsAgainHardGood() {
+    fun reviewTestPassIsGoodAndFailIsAgain() {
         val m = masteredState()
         val due = m.card!!.dueMillis
         val good = LearnerModel.apply(m, SessionKind.REVIEW, listOf(a(Track.HOW, 2), a(Track.WHY, 1)), due, pack.bktFor(skill), sched)
-        val hard = LearnerModel.apply(m, SessionKind.REVIEW, listOf(a(Track.HOW, 2, hints = 1), a(Track.WHY, 1)), due, pack.bktFor(skill), sched)
         val again = LearnerModel.apply(m, SessionKind.REVIEW, listOf(a(Track.HOW, 2, correct = false), a(Track.WHY, 1)), due, pack.bktFor(skill), sched)
         assertEquals(sched.review(m.card!!, FsrsRating.GOOD, due), good.card)
-        assertEquals(sched.review(m.card!!, FsrsRating.HARD, due), hard.card)
         assertEquals(sched.review(m.card!!, FsrsRating.AGAIN, due), again.card)
-        assertTrue(good.card!!.dueMillis > hard.card!!.dueMillis)
-        assertTrue(good.mastered && hard.mastered)
+        assertTrue(good.mastered)
         assertFalse(again.mastered)
-        assertEquals(1, good.successfulReviews)
+        assertEquals(m.lapses + 1, again.lapses)
+        assertEquals(m.successfulReviews + 1, good.successfulReviews)
+        // However strong the history, a Test starts from a capped estimate, so one wrong answer is felt.
+        assertTrue(again.how.pLearned < 0.6)
+        // The Test's own verdict wins when given (e.g. Why was never asked in this Test).
+        assertFalse(LearnerModel.apply(m, SessionKind.REVIEW, listOf(a(Track.HOW, 2)), due, pack.bktFor(skill), sched, testVerdict = false).mastered)
     }
 
     @Test
@@ -143,22 +140,8 @@ class LearnerAndPlannerTest {
         first.forEach { seen[it.stepId] = (seen[it.stepId] ?: 0) + 1 }
         val second = Planner.lessonCheck(pack, lesson, seen)
         assertTrue("second check should mostly use new questions", second.count { s -> first.any { it.stepId == s.stepId } } <= 1)
-        val skillPlan = Planner.skillCheck(pack, SkillState.fresh(skill), seen)
-        assertEquals(4, skillPlan.size)
-        val tiers = skillPlan.map { p -> pack.problems.getValue(p.problemId).steps.first { it.id == p.stepId } }.filter { it.track == Track.HOW }.map { it.tier }
-        assertEquals(2, tiers.toSet().size)
-        val review = Planner.review(pack, skill, seen)
-        assertEquals(2, review.size)
         val v = Planner.explore(pack, "im611e3", mapOf("im611e3a" to 1))
         assertEquals(0, v.variant)
         assertNull(pack.problems["nope"])
-    }
-
-    @Test
-    fun practicePlanCoversBothSkillsWithoutDuplicates() {
-        val plan = Planner.practice(pack, pack.lessons.getValue("6.1.1").skills, emptyMap())
-        assertEquals(5, plan.size)
-        assertEquals(plan.size, plan.map { it.problemId }.toSet().size)
-        assertEquals(2, plan.map { p -> pack.problems.getValue(p.problemId).steps.first().skillId }.toSet().size)
     }
 }

@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w11a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Perimeter is the distance around; area is how many unit squares cover the inside. Count the unit squares in each one.",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]

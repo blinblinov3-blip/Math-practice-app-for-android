@@ -96,6 +96,10 @@ object CourseWebHost {
     fun configure(webView: WebView, phet: PhetSimCache) {
         blockServiceWorkers()
         webView.setBackgroundColor(Color.TRANSPARENT)
+        // Drags on a diagram must never start a text selection or open the Copy/Share toolbar (8.0 bug).
+        webView.isLongClickable = false
+        webView.isHapticFeedbackEnabled = false
+        webView.setOnLongClickListener { true }
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true

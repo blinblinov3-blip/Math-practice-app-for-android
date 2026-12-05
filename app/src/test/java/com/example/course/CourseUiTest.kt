@@ -199,7 +199,15 @@ class CourseUiTest {
             }
             answerCorrectly(currentCheckItem(), Target.LESSON_CHECK)
             if (ui.item.workedSteps.isNotEmpty()) waitFor("worked_steps")
-            if (ui.item.hints.any { it.bottomOut }) waitFor("hint_bottom_out")
+            if (ui.item.hints.isNotEmpty()) {
+                // After a correct answer the hints are folded away, and open on request.
+                waitFor("hints_toggle")
+                assertFalse(exists("hint_bottom_out"))
+                assertFalse(exists("hints_after_check"))
+                tap("hints_toggle")
+                waitFor("hints_after_check")
+                if (ui.item.hints.any { it.bottomOut }) waitFor("hint_bottom_out")
+            }
             tap("check_next")
         }
         waitFor("check_done")
@@ -210,7 +218,7 @@ class CourseUiTest {
         waitFor("lesson_done")
         tap("lesson_done_button")
         waitFor("course_today")
-        waitFor("upnext_skill_check_g6.1.1.area-meaning")
+        waitFor("upnext_test_6.1.1")
 
         // The chooser comes back every time, with last time's path picked.
         tap("tab_lessons")
@@ -340,33 +348,88 @@ class CourseUiTest {
         waitFor("course_today")
     }
 
+    /** Answers the current Test question correctly; a Test shows no verdict and moves straight on. */
+    private fun answerTestQuestion(correct: Boolean = true) {
+        val before = vm().session.value!!.answeredCount
+        val ui = vm().session.value!!.current!!
+        val item = ui.item
+        waitFor("item_prompt")
+        assertFalse("no hints in a Test", exists("item_hint"))
+        assertNothingLeaksBeforeSubmit(ui)
+        if (correct) when (item.type) {
+            StepType.TEXT_BOX -> rule.runOnIdle { vm().type(Target.SESSION, item.key, item.answers.first()) }
+            StepType.MULTIPLE_CHOICE -> tap("choice_${item.choices.indexOf(item.answers.first())}")
+            StepType.MULTIPLE_SELECT -> item.answers.forEach { tap("choice_${item.choices.indexOf(it)}") }
+        } else when (item.type) {
+            StepType.TEXT_BOX -> rule.runOnIdle { vm().type(Target.SESSION, item.key, "999") }
+            else -> tap("choice_${item.choices.indexOfFirst { it !in item.answers }}")
+        }
+        tap("item_check")
+        rule.waitUntil(10_000) { vm().session.value!!.answeredCount == before + 1 }
+        rule.waitForIdle()
+        if (vm().session.value?.finished != true) assertFalse("no verdict during a Test", exists("verdict_correct") || exists("verdict_wrong"))
+    }
+
     @Test
-    fun afterTheLessonTodayOffersSkillChecksAndPracticeIsDemoteOnly() {
+    fun afterTheLessonOnlyTheTestDecidesMasteryAndEndlessOnlyMovesTheTier() {
         launch()
-        waitFor("tab_practice"); tap("tab_practice"); waitFor("practice_locked")
+        waitFor("tab_test"); tap("tab_test"); waitFor("test_locked_6.1.1")
+        tap("tab_endless"); waitFor("endless_locked")
         tap("tab_today")
         finishShortLessonQuickly()
-        tap("upnext_start_check_g6.1.1.tile-compare")
-        waitFor("session_skill_check")
-        rule.waitUntil(10_000) { vm().session.value?.items?.size == 4 }
-        val s = vm().session.value!!
-        assertEquals(2, s.items.count { it.item.track == com.example.course.domain.Track.HOW })
-        assertEquals(2, s.items.count { it.item.track == com.example.course.domain.Track.WHY })
-        repeat(4) {
-            answerCorrectly(vm().session.value!!.current!!, Target.SESSION)
-            tap("session_next")
-        }
-        waitFor("session_done")
-        tap("session_done_button")
-        waitFor("course_today")
+        assertTrue("the lesson check never masters", vm().ui.value.skills.values.none { it.mastered })
 
-        tap("tab_practice"); tap("start_practice")
-        waitFor("session_practice"); waitFor("practice_note")
-        rule.waitUntil(10_000) { vm().session.value?.items?.size == 5 }
-        tap("session_close")
-        waitFor("course_practice")
+        // Endless: tier only. Hints fold after a correct answer.
+        tap("tab_endless"); waitFor("endless_level")
+        rule.onNodeWithTag("endless_level").assertTextContains("Beginner")
+        tap("start_endless"); waitFor("session_endless")
+        rule.waitUntil(10_000) { vm().session.value?.current != null }
+        val e = vm().session.value!!.current!!
+        assertTrue(e.item.tier in com.example.course.domain.EndlessLevel.BEGINNER.tiers)
+        answerCorrectly(e, Target.SESSION)
+        if (e.item.hints.isNotEmpty()) { waitFor("hints_toggle"); assertFalse(exists("hint_bottom_out")) }
+        rule.waitUntil(10_000) { vm().ui.value.endless.answered == 1 }
+        tap("session_next")
+        rule.waitUntil(10_000) { vm().session.value?.items?.size == 2 }
+        assertTrue("no repeat of the same problem", vm().session.value!!.items[1].item.problem.id != e.item.problem.id)
+        answerCorrectly(vm().session.value!!.current!!, Target.SESSION)
+        tap("endless_stop"); waitFor("session_done"); tap("session_done_button")
+        waitFor("course_endless")
+        assertTrue("Endless never masters", vm().ui.value.skills.values.none { it.mastered })
+        assertTrue(vm().ui.value.endless.points > 0)
+
+        // The Test: adaptive, no hints, no feedback until the end, then a review of every answer.
+        tap("tab_test"); tap("start_test_6.1.1"); waitFor("session_test")
+        waitFor("test_note")
+        var guard = 0
+        while (vm().session.value?.finished != true) {
+            rule.waitUntil(10_000) { vm().session.value?.current != null }
+            answerTestQuestion()
+            assertTrue(++guard <= com.example.course.domain.TestConfig.MAX_QUESTIONS)
+        }
+        val run = vm().session.value!!.test!!
+        assertTrue(run.howAsked >= com.example.course.domain.TestConfig.MIN_HOW && run.whyAsked >= com.example.course.domain.TestConfig.MIN_WHY)
+        waitFor("test_result")
+        rule.waitUntil(10_000) { vm().session.value?.masteredAfter != null }
+        waitFor("test_verdict_g6.1.1.tile-compare")
+        waitFor("test_review")
+        assertTrue(vm().session.value!!.masteredAfter!!.values.all { it })
+        assertFalse("no retake offered once mastered", exists("test_retake"))
+        tap("session_done_button")
+        waitFor("course_test")
+        assertTrue(vm().ui.value.skills.values.all { it.mastered })
+        rule.onNodeWithTag("test_mastery_6.1.1", useUnmergedTree = true).assertTextContains("Mastered")
+
+        // Leaving a Test part-way asks first and changes nothing.
+        tap("start_test_6.1.1"); waitFor("session_test")
+        rule.waitUntil(10_000) { vm().session.value?.current != null }
+        answerTestQuestion(correct = false)
+        tap("session_close"); waitFor("test_leave_dialog"); tap("test_leave_confirm")
+        waitFor("course_test")
+        assertTrue(vm().ui.value.skills.values.all { it.mastered })
 
         tap("tab_progress"); waitFor("course_progress")
+        assertTrue("no percentages on Progress", rule.onAllNodesWithText("%", substring = true).fetchSemanticsNodes().isEmpty())
         waitFor("stage_g6.1.1.tile-compare")
         tap("open_settings"); waitFor("course_settings")
         tap("open_credits"); waitFor("course_credits")

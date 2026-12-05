@@ -17,10 +17,12 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.printToString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import com.example.MainActivity
 import org.json.JSONArray
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -29,10 +31,12 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Device walk-through of the 8.0 pilot on a fresh install: chooser, warm-up, the JSXGraph diagram, the
- * Short path's 5-question check (number pad, hint lock, a wrong answer with misconception feedback,
- * Check, worked steps), and the end of the lesson. Uses only test tags and the lesson's own asset
- * files, never app classes, so it runs against the minified release build.
+ * Device walk-through of the 8.1 pilot on a fresh install: chooser, warm-up, the JSXGraph diagram (a drag must not
+ * select text), the PhET download (pinned file, then reopened offline from the cache), the Short path's 5-question
+ * check (number pad, hint lock, a wrong answer with misconception feedback, hints folded after a correct answer,
+ * worked steps), the end of the lesson, the lesson's Test (no hints, no verdicts until the end, then mastery and a
+ * review) and Endless (tier only). Uses only test tags and the lesson's own asset files, never app classes, so it
+ * runs against the minified release build.
  */
 @RunWith(AndroidJUnit4::class)
 class PilotShortPathTest {
@@ -161,17 +165,38 @@ class PilotShortPathTest {
         device.drag(w / 4, (h * 0.70).toInt(), w / 2, h / 2, 30)
         Thread.sleep(1_000)
         screenshot("jsx_after_drag")
+        // A long press used to select the caption and pop up the Copy / Share toolbar.
+        device.swipe(w / 2, (h * 0.62).toInt(), w / 2 + 1, (h * 0.62).toInt() + 1, 200)
+        Thread.sleep(1_000)
+        screenshot("jsx_after_long_press")
+        assertTrue("text selection toolbar appeared over the diagram", device.findObject(By.text("Copy")) == null && device.findObject(By.text("Select all")) == null)
         tap("jsx_web_close")
         waitFor("phet_card")
         screenshot("phet_card")
         tap("phet_download")
-        try { rule.waitUntil(60_000) { exists("phet_open") || exists("phet_failed") } } catch (_: ComposeTimeoutException) {}
+        try { rule.waitUntil(90_000) { exists("phet_open") || exists("phet_failed") } } catch (_: ComposeTimeoutException) {}
         screenshot("phet_after_download")
-        if (exists("phet_open")) {
-            tap("phet_open"); waitFor("phet_web_dialog"); Thread.sleep(8_000)
-            screenshot("phet_sim"); tap("phet_web_close")
-        }
         Log.i("PilotTest", "phet open=${exists("phet_open")} failed=${exists("phet_failed")}")
+        assertTrue("PhET download failed", exists("phet_open"))
+        tap("phet_open"); waitFor("phet_web_dialog"); Thread.sleep(8_000)
+        screenshot("phet_sim"); tap("phet_web_close")
+
+        // Offline: the cached simulation opens with no download.
+        val offline = setNetwork(false)
+        try {
+            tap("lesson_close"); waitFor("course_today")
+            tap("upnext_start_lesson"); waitFor("path_chooser")
+            tap("path_full"); tap("path_start"); waitFor("lesson_player")
+            tap("pick_choice_D"); waitFor("pick_feedback")
+            tap("section_next")
+            waitFor("phet_card")
+            assertTrue("PhET not cached", exists("phet_open"))
+            assertFalse(exists("phet_download"))
+            tap("phet_open"); waitFor("phet_web_dialog"); Thread.sleep(6_000)
+            screenshot(if (offline) "phet_offline" else "phet_cached")
+            tap("phet_web_close")
+        } finally { setNetwork(true) }
+        Log.i("PilotTest", "phet reopened from cache, network off=$offline")
 
         // Back to the chooser, then the Short path.
         tap("lesson_close")
@@ -186,6 +211,7 @@ class PilotShortPathTest {
 
         var wrongShown = false
         var padShown = false
+        var foldedShown = false
         for (i in 1..5) {
             waitFor("item_prompt")
             val prompt = text("item_prompt")
@@ -212,7 +238,13 @@ class PilotShortPathTest {
                 waitFor("misconception_feedback")
                 screenshot("misconception_feedback")
                 wrongShown = true
-            } else waitFor("verdict_correct")
+            } else {
+                waitFor("verdict_correct")
+                if (exists("hints_toggle")) {
+                    assertFalse("hints should be folded after a correct answer", exists("hints_after_check") || exists("hint_bottom_out"))
+                    if (!foldedShown) { screenshot("hints_folded"); tap("hints_toggle"); waitFor("hints_after_check"); screenshot("hints_unfolded"); foldedShown = true }
+                }
+            }
             if (k.worked) {
                 waitFor("worked_steps", 30_000)
                 screenshot("worked_steps_q$i")
@@ -227,10 +259,77 @@ class PilotShortPathTest {
         screenshot("lesson_done")
         tap("lesson_done_button")
         waitFor("course_today")
+
+        // The Test decides mastery: no hints, no verdicts until the end, then a full review.
+        tap("tab_test"); waitFor("course_test"); screenshot("test_tab")
+        tap("start_test_6.1.1"); waitFor("session_test")
+        var asked = 0
+        fun takeTest() { while (!exists("test_result")) {
+            waitFor("item_prompt")
+            assertFalse("hints offered in a Test", exists("item_hint"))
+            assertNoLeak()
+            val prompt = text("item_prompt")
+            val k = known(prompt)
+            when (k.type) {
+                "TextBox" -> { typeOnPad(k.answers.first()); if (asked == 0) screenshot("test_question_pad"); tap("pad_check") }
+                "MultipleChoice" -> { choose(k, k.answers.first()); if (asked == 0) screenshot("test_question"); tap("item_check") }
+                else -> { k.answers.forEach { choose(k, it) }; tap("item_check") }
+            }
+            asked++
+            rule.waitUntil(20_000) { exists("test_result") || (exists("item_prompt") && text("item_prompt") != prompt) }
+            if (!exists("test_result")) assertFalse("verdict shown during a Test", exists("verdict_correct") || exists("verdict_wrong"))
+            assertTrue("Test longer than 12 questions", asked <= 12)
+        } }
+        takeTest()
+        assertTrue("Test shorter than its minimum", asked >= 7)
+        rule.waitUntil(20_000) { exists("test_verdict_g6.1.1.tile-compare") }
+        screenshot("test_result")
+        tap("test_review"); screenshot("test_review")
+        if (exists("test_retake")) {
+            // Not decided within 12 (possible after a slip in the lesson check): one retake with new questions.
+            Log.i("PilotTest", "first Test not mastered after $asked; retaking")
+            tap("test_retake"); waitFor("session_test"); asked = 0; takeTest()
+            rule.waitUntil(20_000) { exists("test_verdict_g6.1.1.tile-compare") }
+            screenshot("test_retake_result")
+        }
+        tap("session_done_button"); waitFor("course_test")
+        assertTrue(text("test_mastery_6.1.1").contains("Mastered"))
+        screenshot("test_tab_mastered")
+        Log.i("PilotTest", "test asked=$asked")
+
+        // Endless moves only the tier.
+        tap("tab_endless"); waitFor("endless_level"); screenshot("endless_tab")
+        assertEquals("Beginner", text("endless_level"))
+        tap("start_endless"); waitFor("session_endless")
+        repeat(2) { n ->
+            waitFor("item_prompt")
+            val k = known(text("item_prompt"))
+            when (k.type) {
+                "TextBox" -> { typeOnPad(k.answers.first()); tap("pad_check") }
+                "MultipleChoice" -> { choose(k, k.answers.first()); tap("item_check") }
+                else -> { k.answers.forEach { choose(k, it) }; tap("item_check") }
+            }
+            waitFor("verdict_correct")
+            if (n == 0) { screenshot("endless_answered"); tap("session_next") }
+        }
+        tap("endless_stop"); waitFor("session_done"); screenshot("endless_done"); tap("session_done_button")
+        waitFor("course_endless")
+
         tap("tab_progress"); waitFor("course_progress"); screenshot("progress")
-        tap("tab_practice"); waitFor("course_practice"); screenshot("practice")
         tap("open_settings"); tap("open_credits"); waitFor("course_credits"); screenshot("credits")
         assertTrue(padShown)
         assertTrue("no wrong answer with misconception feedback was exercised", wrongShown)
+    }
+
+    /** Turns Wi-Fi and mobile data off or on; returns whether the device reports it worked. */
+    private fun setNetwork(on: Boolean): Boolean {
+        val mode = if (on) "enable" else "disable"
+        runCatching { device.executeShellCommand("svc wifi $mode") }
+        runCatching { device.executeShellCommand("svc data $mode") }
+        Thread.sleep(3_000)
+        val cm = InstrumentationRegistry.getInstrumentation().targetContext.getSystemService(android.net.ConnectivityManager::class.java)
+        val online = cm.activeNetwork != null
+        Log.i("PilotTest", "network wanted=${if (on) "on" else "off"} active=$online")
+        return !on && !online
     }
 }

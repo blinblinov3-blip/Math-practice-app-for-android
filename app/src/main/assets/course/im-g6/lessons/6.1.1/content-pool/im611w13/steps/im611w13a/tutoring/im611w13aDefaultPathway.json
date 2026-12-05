@@ -1,0 +1,11 @@
+[
+  {
+    "id": "im611w13a-h1",
+    "type": "hint",
+    "dependencies": [],
+    "title": "Rule",
+    "text": "Both tilings cover the same region with no gaps and no overlaps. Does the region itself change?",
+    "variabilization": {},
+    "bottomOut": false
+  }
+]
